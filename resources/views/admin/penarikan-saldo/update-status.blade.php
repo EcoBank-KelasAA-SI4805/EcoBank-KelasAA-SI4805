@@ -9,7 +9,6 @@
 @section('content')
 <div class="page-heading">
     <div>
-        <div class="eyebrow">P-16 • UBAH STATUS</div>
         <h1>Ubah Status Penarikan #{{ $penarikanSaldo->id }}</h1>
         <p>Perbarui status pengajuan penarikan nasabah.</p>
     </div>

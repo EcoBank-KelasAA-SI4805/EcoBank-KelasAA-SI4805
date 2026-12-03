@@ -9,7 +9,6 @@
 @section('content')
 <div class="page-heading">
     <div>
-        <div class="eyebrow">P-16 • PENARIKAN SALDO</div>
         <h1>Ajukan Penarikan Saldo</h1>
         <p>Buat pengajuan penarikan saldo tabungan nasabah.</p>
     </div>

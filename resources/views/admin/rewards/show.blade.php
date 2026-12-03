@@ -9,13 +9,12 @@
 @section('content')
 <div class="page-heading">
     <div>
-        <div class="eyebrow">P-11 • DETAIL REWARD</div>
         <h1>{{ $reward->nama_reward }}</h1>
-        <p>Informasi detail reward dan stok penukaran nasabah.</p>
+        <p>Detail informasi reward dan stok penukaran.</p>
     </div>
     <div class="heading-actions">
         <a class="btn btn-outline" href="{{ route('admin.rewards.index') }}">← Daftar</a>
-        <a class="btn btn-primary" href="{{ route('admin.rewards.edit', $reward) }}">Edit reward</a>
+        <a class="btn btn-primary" href="{{ route('admin.rewards.edit', $reward) }}">Edit Reward</a>
     </div>
 </div>
 
@@ -29,21 +28,21 @@
 <div class="panel">
     <div class="detail-grid">
         <div class="detail-item">
-            <small>NAMA REWARD</small>
+            <small>Nama Reward</small>
             <strong>{{ $reward->nama_reward }}</strong>
         </div>
         <div class="detail-item">
-            <small>STATUS</small>
+            <small>Status</small>
             <span class="status {{ $reward->status_aktif ? 'success' : 'inactive' }}" style="margin-top:4px;display:inline-flex;">
                 {{ $reward->status_aktif ? 'Aktif' : 'Nonaktif' }}
             </span>
         </div>
         <div class="detail-item">
-            <small>POIN DIBUTUHKAN</small>
+            <small>Poin Dibutuhkan</small>
             <strong>{{ number_format($reward->poin_harga, 0, ',', '.') }} poin</strong>
         </div>
         <div class="detail-item">
-            <small>SISA STOK</small>
+            <small>Sisa Stok</small>
             @if($reward->stok > 0)
                 <strong style="color:#065f46;">{{ $reward->stok }} unit</strong>
             @else
@@ -51,15 +50,15 @@
             @endif
         </div>
         <div class="detail-item detail-full">
-            <small>DESKRIPSI</small>
+            <small>Deskripsi</small>
             <p>{{ $reward->deskripsi ?: 'Tidak ada deskripsi tambahan.' }}</p>
         </div>
         <div class="detail-item">
-            <small>DITAMBAHKAN PADA</small>
+            <small>Ditambahkan</small>
             <strong>{{ $reward->created_at?->format('d M Y, H:i') }} WIB</strong>
         </div>
         <div class="detail-item">
-            <small>TERAKHIR DIPERBARUI</small>
+            <small>Terakhir Diperbarui</small>
             <strong>{{ $reward->updated_at?->format('d M Y, H:i') }} WIB</strong>
         </div>
     </div>
