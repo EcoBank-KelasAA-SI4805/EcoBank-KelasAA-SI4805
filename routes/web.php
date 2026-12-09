@@ -20,6 +20,7 @@ use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
+use App\Http\Controllers\SetoranController;
 
 /*
 |--------------------------------------------------------------------------
@@ -116,6 +117,9 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     // 9. P-12 CRUD Metode Penarikan (Gracia Gebriella Sianturi)
     Route::patch('/metode-penarikan/{metode_penarikan}/status', [MetodePenarikanController::class, 'toggleStatus'])->name('admin.metode-penarikan.status');
     Route::resource('/metode-penarikan', MetodePenarikanController::class)->names('admin.metode-penarikan');
+
+    // P-15 CRUD Setoran Sampah (Muhamad Malik Zhafran Badarudin)
+    Route::resource('/setoran', SetoranController::class)->names('admin.setoran');
 
     // P-16 CRUD Penarikan Saldo (Gracia Gebriella Sianturi)
     Route::get('/penarikan-saldo/export-csv', [PenarikanSaldoController::class, 'exportCsv'])->name('admin.penarikan-saldo.export-csv');
