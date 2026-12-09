@@ -14,6 +14,7 @@
     </div>
     <div class="heading-actions">
         <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.index') }}">← Daftar</a>
+        <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.struk', $penarikanSaldo) }}">Cetak Struk</a>
         @if($penarikanSaldo->status === 'diajukan')
             <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.edit', $penarikanSaldo) }}">Ubah Status</a>
         @endif

@@ -15,17 +15,15 @@ use Illuminate\Support\Facades\DB;
  */
 class PenarikanSaldoController extends Controller
 {
-    // R: Daftar penarikan + filter status (Admin & Petugas)
+    // R: Daftar penarikan + filter status, cari & rentang tanggal (Admin & Petugas)
     public function index(Request $request)
     {
-        $status = $request->input('status', '');
-        $q      = $request->input('q', '');
+        $status       = $request->string('status')->trim()->toString();
+        $q            = $request->string('q')->trim()->toString();
+        $dariTanggal  = $request->string('dari_tanggal')->trim()->toString();
+        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
 
-        $penarikan = PenarikanSaldo::with(['nasabah', 'metodePenarikan'])
-            ->when($status, fn($query) => $query->where('status', $status))
-            ->when($q, fn($query) => $query->whereHas('nasabah', fn($q2) =>
-                $q2->where(fn($sub) => $sub->where('nama', 'like', "%{$q}%")->orWhere('nik', 'like', "%{$q}%"))
-            ))
+        $penarikan = $this->buildAdminQuery($request)
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
@@ -39,11 +37,53 @@ class PenarikanSaldoController extends Controller
             'penarikan',
             'status',
             'q',
+            'dariTanggal',
+            'sampaiTanggal',
             'totalPengajuan',
             'totalDiajukan',
             'totalDicairkan',
             'totalDitolak'
         ));
+    }
+
+    public function exportCsv(Request $request)
+    {
+        $rows     = $this->buildAdminQuery($request)->latest('id')->get();
+        $filename = 'rekap-penarikan-saldo-' . now()->format('Ymd-His') . '.csv';
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            // UTF-8 BOM agar Excel Windows membaca karakter Indonesia dengan benar
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['ID', 'Tanggal Pengajuan', 'Nama Nasabah', 'NIK', 'Metode Penarikan', 'Nominal (Rp)', 'Status', 'Catatan']);
+
+            foreach ($rows as $row) {
+                fputcsv($out, [
+                    $row->id,
+                    $row->created_at?->format('Y-m-d H:i'),
+                    $row->nasabah?->nama ?? '-',
+                    $row->nasabah?->nik ?? '-',
+                    $row->metodePenarikan?->nama_metode ?? '-',
+                    (int) $row->jumlah,
+                    $row->statusLabel(),
+                    $row->catatan ?: '-',
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function cetakStruk(PenarikanSaldo $penarikanSaldo)
+    {
+        $penarikanSaldo->load(['nasabah', 'metodePenarikan']);
+
+        return view('penarikan-saldo.struk', [
+            'penarikanSaldo' => $penarikanSaldo,
+            'backUrl'        => route('admin.penarikan-saldo.show', $penarikanSaldo),
+        ]);
     }
 
     // C: Form ajukan penarikan (Admin & Petugas)
@@ -206,6 +246,18 @@ class PenarikanSaldoController extends Controller
         ]);
     }
 
+    public function nasabahCetakStruk(PenarikanSaldo $penarikanSaldo)
+    {
+        abort_if($penarikanSaldo->nasabah_id !== Auth::id(), 403, 'Anda tidak berhak mencetak struk milik nasabah lain.');
+
+        $penarikanSaldo->load(['nasabah', 'metodePenarikan']);
+
+        return view('penarikan-saldo.struk', [
+            'penarikanSaldo' => $penarikanSaldo,
+            'backUrl'        => route('penarikan-saldo.public.show', $penarikanSaldo),
+        ]);
+    }
+
     public function nasabahDestroy(PenarikanSaldo $penarikanSaldo)
     {
         abort_if($penarikanSaldo->nasabah_id !== Auth::id(), 403, 'Anda tidak berhak membatalkan pengajuan milik nasabah lain.');
@@ -245,5 +297,21 @@ class PenarikanSaldoController extends Controller
         ]);
 
         return null;
+    }
+
+    private function buildAdminQuery(Request $request)
+    {
+        $status        = $request->string('status')->trim()->toString();
+        $q             = $request->string('q')->trim()->toString();
+        $dariTanggal   = $request->string('dari_tanggal')->trim()->toString();
+        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
+
+        return PenarikanSaldo::with(['nasabah', 'metodePenarikan'])
+            ->when($status, fn($query) => $query->where('status', $status))
+            ->when($q, fn($query) => $query->whereHas('nasabah', fn($q2) =>
+                $q2->where(fn($sub) => $sub->where('nama', 'like', "%{$q}%")->orWhere('nik', 'like', "%{$q}%"))
+            ))
+            ->when($dariTanggal, fn($query) => $query->whereDate('created_at', '>=', $dariTanggal))
+            ->when($sampaiTanggal, fn($query) => $query->whereDate('created_at', '<=', $sampaiTanggal));
     }
 }

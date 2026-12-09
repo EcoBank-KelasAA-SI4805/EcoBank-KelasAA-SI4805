@@ -12,7 +12,10 @@
         <h1>Pengajuan Penarikan #{{ $penarikanSaldo->id }}</h1>
         <p>Rincian status dan metode pencairan saldo tabungan Anda.</p>
     </div>
-    <a class="btn btn-outline" href="{{ route('penarikan-saldo.public') }}">← Kembali ke Riwayat</a>
+    <div class="heading-actions">
+        <a class="btn btn-outline" href="{{ route('penarikan-saldo.public') }}">← Kembali ke Riwayat</a>
+        <a class="btn btn-primary" href="{{ route('penarikan-saldo.public.struk', $penarikanSaldo) }}">Cetak Struk</a>
+    </div>
 </div>
 
 <div class="panel" style="max-width:780px;">
