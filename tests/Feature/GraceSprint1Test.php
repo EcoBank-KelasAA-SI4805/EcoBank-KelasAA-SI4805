@@ -322,4 +322,95 @@ class GraceSprint1Test extends TestCase
         $this->get(route('rewards.public.show', $nonaktif))->assertStatus(404);
         $this->get(route('admin.rewards.index'))->assertStatus(403);
     }
+
+    /**
+     * P-12: Filter kategori, status, dan pencarian tidak membocorkan metode lain
+     */
+    public function test_p12_filter_kategori_status_dan_pencarian_terkelompok()
+    {
+        MetodePenarikan::create([
+            'nama_metode' => 'Transfer Bank Mandiri',
+            'kategori' => 'transfer',
+            'minimal_tarik' => 25000,
+            'deskripsi' => 'Pencairan cepat 1x24 jam',
+            'status_aktif' => true,
+        ]);
+
+        MetodePenarikan::create([
+            'nama_metode' => 'Tunai Loket Lama',
+            'kategori' => 'tunai',
+            'minimal_tarik' => 10000,
+            'deskripsi' => 'Pencairan cepat di loket lama',
+            'status_aktif' => false,
+        ]);
+
+        $response = $this->get(route('admin.metode-penarikan.index', [
+            'q' => 'Pencairan cepat',
+            'kategori' => 'transfer',
+            'status' => 'aktif',
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('Transfer Bank Mandiri');
+        $response->assertDontSee('Tunai Loket Lama');
+    }
+
+    /**
+     * P-12: Toggle status aktif/nonaktif metode penarikan dalam satu klik
+     */
+    public function test_p12_toggle_status_metode_penarikan()
+    {
+        $metode = MetodePenarikan::create([
+            'nama_metode' => 'Dana E-Wallet',
+            'kategori' => 'ewallet',
+            'minimal_tarik' => 15000,
+            'status_aktif' => true,
+        ]);
+
+        $response = $this->from(route('admin.metode-penarikan.index'))
+            ->patch(route('admin.metode-penarikan.status', $metode));
+
+        $response->assertRedirect(route('admin.metode-penarikan.index'));
+        $this->assertDatabaseHas('metode_penarikans', [
+            'id' => $metode->id,
+            'status_aktif' => false,
+        ]);
+    }
+
+    /**
+     * P-12: Nasabah hanya melihat metode penarikan aktif dan ditolak akses panel admin
+     */
+    public function test_p12_metode_penarikan_nasabah_dan_pembatasan_role()
+    {
+        MetodePenarikan::create([
+            'nama_metode' => 'OVO Dompet Digital',
+            'kategori' => 'ewallet',
+            'minimal_tarik' => 15000,
+            'status_aktif' => true,
+        ]);
+
+        MetodePenarikan::create([
+            'nama_metode' => 'Metode Nonaktif',
+            'kategori' => 'tunai',
+            'minimal_tarik' => 5000,
+            'status_aktif' => false,
+        ]);
+
+        $nasabah = Nasabah::create([
+            'nama' => 'Budi Nasabah Test',
+            'email' => 'budi.p12@ecobank.test',
+            'password' => bcrypt('password'),
+            'role' => 'Nasabah',
+            'status' => 'Aktif',
+        ]);
+
+        $this->actingAs($nasabah);
+
+        $response = $this->get(route('metode-penarikan.public'));
+        $response->assertStatus(200);
+        $response->assertSee('OVO Dompet Digital');
+        $response->assertDontSee('Metode Nonaktif');
+
+        $this->get(route('admin.metode-penarikan.index'))->assertStatus(403);
+    }
 }

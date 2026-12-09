@@ -1,17 +1,16 @@
 @extends('layouts.admin')
 @section('title', $isEdit ? 'Edit Metode Penarikan' : 'Tambah Metode Penarikan')
-@section('breadcrumb', 'Metode Penarikan')
+@section('breadcrumb', $isEdit ? 'Metode Penarikan / Edit' : 'Metode Penarikan / Tambah')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/gracia_p11_p12.css') }}">
+<link rel="stylesheet" href="{{ asset('css/gracia_p11_p12.css') }}?v={{ file_exists(public_path('css/gracia_p11_p12.css')) ? filemtime(public_path('css/gracia_p11_p12.css')) : '1' }}">
 @endpush
 
 @section('content')
 <div class="page-heading">
     <div>
-        <div class="eyebrow">P-12 • METODE PENARIKAN</div>
-        <h1>{{ $isEdit ? 'Edit metode penarikan' : 'Tambah metode penarikan' }}</h1>
-        <p>{{ $isEdit ? 'Perbarui informasi jalur penarikan atau status aktif/nonaktif.' : 'Masukkan jalur penarikan baru untuk pencairan saldo tabungan nasabah.' }}</p>
+        <h1>{{ $isEdit ? 'Edit Metode Penarikan' : 'Tambah Metode Penarikan' }}</h1>
+        <p>{{ $isEdit ? 'Perbarui informasi jalur penarikan atau status keaktifannya.' : 'Masukkan jalur penarikan baru untuk pencairan saldo tabungan nasabah.' }}</p>
     </div>
     <a class="btn btn-outline" href="{{ $isEdit ? route('admin.metode-penarikan.show', $metode) : route('admin.metode-penarikan.index') }}">← Kembali</a>
 </div>
@@ -47,8 +46,19 @@
 
             <label class="form-field">
                 Minimal penarikan (Rp) <span style="color:#dc2626">*</span>
-                <input type="number" name="minimal_tarik" value="{{ old('minimal_tarik', $metode->minimal_tarik ? (int)$metode->minimal_tarik : 10000) }}" required min="0" step="1000" placeholder="Contoh: 10000">
+                <input type="number" name="minimal_tarik" value="{{ old('minimal_tarik', $metode->minimal_tarik !== null ? (int) $metode->minimal_tarik : 10000) }}" required min="0" placeholder="Contoh: 10000">
                 @error('minimal_tarik')
+                    <small class="field-error">{{ $message }}</small>
+                @enderror
+            </label>
+
+            <label class="form-field">
+                Status metode
+                <select name="status_aktif">
+                    <option value="1" @selected((int) old('status_aktif', $metode->status_aktif ?? 1) === 1)>Aktif (Dapat dipilih nasabah)</option>
+                    <option value="0" @selected((int) old('status_aktif', $metode->status_aktif ?? 1) === 0)>Nonaktif (Disembunyikan)</option>
+                </select>
+                @error('status_aktif')
                     <small class="field-error">{{ $message }}</small>
                 @enderror
             </label>
@@ -60,21 +70,11 @@
                     <small class="field-error">{{ $message }}</small>
                 @enderror
             </label>
-
-            @if($isEdit)
-                <label class="form-field">
-                    Status metode
-                    <select name="status_aktif">
-                        <option value="1" @selected(old('status_aktif', (int)$metode->status_aktif) == 1)>Aktif (Dapat dipilih nasabah)</option>
-                        <option value="0" @selected(old('status_aktif', (int)$metode->status_aktif) == 0)>Nonaktif (Tidak dapat dipilih)</option>
-                    </select>
-                </label>
-            @endif
         </div>
 
         <div class="modal-actions">
             <a class="btn btn-outline" href="{{ $isEdit ? route('admin.metode-penarikan.show', $metode) : route('admin.metode-penarikan.index') }}">Batal</a>
-            <button class="btn btn-primary" type="submit">{{ $isEdit ? 'Simpan perubahan' : 'Simpan metode' }}</button>
+            <button class="btn btn-primary" type="submit">{{ $isEdit ? 'Simpan Perubahan' : 'Simpan Metode' }}</button>
         </div>
     </form>
 </div>

@@ -113,6 +113,7 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::resource('/rewards', RewardController::class)->names('admin.rewards');
 
     // 9. P-12 CRUD Metode Penarikan (Gracia Gebriella Sianturi)
+    Route::patch('/metode-penarikan/{metode_penarikan}/status', [MetodePenarikanController::class, 'toggleStatus'])->name('admin.metode-penarikan.status');
     Route::resource('/metode-penarikan', MetodePenarikanController::class)->names('admin.metode-penarikan');
 
     // 10. P-13 CRUD Pengeluaran Operasional
@@ -127,8 +128,9 @@ Route::get('/daftar-harga', [HargaSampahController::class, 'index'])
     ->middleware('auth')
     ->name('admin.harga.index');
 
-// Katalog Reward untuk Nasabah (P-11 / Gracia)
+// Katalog Reward & Metode Penarikan untuk Nasabah (P-11 & P-12 / Gracia)
 Route::middleware('auth')->group(function () {
     Route::get('/katalog-reward', [RewardController::class, 'nasabahIndex'])->name('rewards.public');
     Route::get('/katalog-reward/{reward}', [RewardController::class, 'nasabahShow'])->name('rewards.public.show');
+    Route::get('/metode-penarikan', [MetodePenarikanController::class, 'nasabahIndex'])->name('metode-penarikan.public');
 });
