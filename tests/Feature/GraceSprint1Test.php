@@ -217,4 +217,200 @@ class GraceSprint1Test extends TestCase
             'id' => $metode->id,
         ]);
     }
+
+    /**
+     * P-11: Filter status dan pencarian tidak membocorkan reward nonaktif
+     */
+    public function test_p11_filter_status_dan_pencarian_terkelompok()
+    {
+        Reward::create([
+            'nama_reward' => 'Totebag Kanvas Hijau',
+            'poin_harga' => 120,
+            'stok' => 10,
+            'deskripsi' => 'Tas belanja eco friendly',
+            'status_aktif' => true,
+        ]);
+
+        Reward::create([
+            'nama_reward' => 'Produk Arsip Lama',
+            'poin_harga' => 200,
+            'stok' => 0,
+            'deskripsi' => 'Tas belanja eco friendly versi lama',
+            'status_aktif' => false,
+        ]);
+
+        $response = $this->get(route('admin.rewards.index', [
+            'q' => 'eco friendly',
+            'status' => 'aktif',
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('Totebag Kanvas Hijau');
+        $response->assertDontSee('Produk Arsip Lama');
+
+        $habisResponse = $this->get(route('admin.rewards.index', ['status' => 'habis']));
+        $habisResponse->assertStatus(200);
+        $habisResponse->assertSee('Produk Arsip Lama');
+        $habisResponse->assertDontSee('Totebag Kanvas Hijau');
+    }
+
+    /**
+     * P-11: Tambah stok cepat dan toggle status reward
+     */
+    public function test_p11_tambah_stok_cepat_dan_toggle_status()
+    {
+        $reward = Reward::create([
+            'nama_reward' => 'Sabun Jelantah',
+            'poin_harga' => 50,
+            'stok' => 4,
+            'status_aktif' => true,
+        ]);
+
+        $stockResponse = $this->patch(route('admin.rewards.tambah-stok', $reward), [
+            'jumlah_stok' => 6,
+        ]);
+        $stockResponse->assertRedirect(route('admin.rewards.show', $reward));
+        $this->assertDatabaseHas('rewards', [
+            'id' => $reward->id,
+            'stok' => 10,
+        ]);
+
+        $toggleResponse = $this->from(route('admin.rewards.index'))
+            ->patch(route('admin.rewards.status', $reward));
+        $toggleResponse->assertRedirect(route('admin.rewards.index'));
+        $this->assertDatabaseHas('rewards', [
+            'id' => $reward->id,
+            'status_aktif' => false,
+        ]);
+    }
+
+    /**
+     * P-11: Nasabah dapat melihat katalog reward aktif dan dilarang akses panel admin
+     */
+    public function test_p11_katalog_reward_nasabah_dan_pembatasan_role()
+    {
+        $aktif = Reward::create([
+            'nama_reward' => 'Botol Minum Bambu',
+            'poin_harga' => 180,
+            'stok' => 8,
+            'status_aktif' => true,
+        ]);
+
+        $nonaktif = Reward::create([
+            'nama_reward' => 'Reward Rahasia Nonaktif',
+            'poin_harga' => 999,
+            'stok' => 3,
+            'status_aktif' => false,
+        ]);
+
+        $nasabah = Nasabah::create([
+            'nama' => 'Siti Nasabah',
+            'email' => 'siti.test@ecobank.test',
+            'password' => bcrypt('password'),
+            'role' => 'Nasabah',
+            'status' => 'Aktif',
+        ]);
+
+        $this->actingAs($nasabah);
+
+        $indexResponse = $this->get(route('rewards.public'));
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertSee('Botol Minum Bambu');
+        $indexResponse->assertDontSee('Reward Rahasia Nonaktif');
+
+        $this->get(route('rewards.public.show', $aktif))->assertStatus(200);
+        $this->get(route('rewards.public.show', $nonaktif))->assertStatus(404);
+        $this->get(route('admin.rewards.index'))->assertStatus(403);
+    }
+
+    /**
+     * P-12: Filter kategori, status, dan pencarian tidak membocorkan metode lain
+     */
+    public function test_p12_filter_kategori_status_dan_pencarian_terkelompok()
+    {
+        MetodePenarikan::create([
+            'nama_metode' => 'Transfer Bank Mandiri',
+            'kategori' => 'transfer',
+            'minimal_tarik' => 25000,
+            'deskripsi' => 'Pencairan cepat 1x24 jam',
+            'status_aktif' => true,
+        ]);
+
+        MetodePenarikan::create([
+            'nama_metode' => 'Tunai Loket Lama',
+            'kategori' => 'tunai',
+            'minimal_tarik' => 10000,
+            'deskripsi' => 'Pencairan cepat di loket lama',
+            'status_aktif' => false,
+        ]);
+
+        $response = $this->get(route('admin.metode-penarikan.index', [
+            'q' => 'Pencairan cepat',
+            'kategori' => 'transfer',
+            'status' => 'aktif',
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('Transfer Bank Mandiri');
+        $response->assertDontSee('Tunai Loket Lama');
+    }
+
+    /**
+     * P-12: Toggle status aktif/nonaktif metode penarikan dalam satu klik
+     */
+    public function test_p12_toggle_status_metode_penarikan()
+    {
+        $metode = MetodePenarikan::create([
+            'nama_metode' => 'Dana E-Wallet',
+            'kategori' => 'ewallet',
+            'minimal_tarik' => 15000,
+            'status_aktif' => true,
+        ]);
+
+        $response = $this->from(route('admin.metode-penarikan.index'))
+            ->patch(route('admin.metode-penarikan.status', $metode));
+
+        $response->assertRedirect(route('admin.metode-penarikan.index'));
+        $this->assertDatabaseHas('metode_penarikans', [
+            'id' => $metode->id,
+            'status_aktif' => false,
+        ]);
+    }
+
+    /**
+     * P-12: Nasabah hanya melihat metode penarikan aktif dan ditolak akses panel admin
+     */
+    public function test_p12_metode_penarikan_nasabah_dan_pembatasan_role()
+    {
+        MetodePenarikan::create([
+            'nama_metode' => 'OVO Dompet Digital',
+            'kategori' => 'ewallet',
+            'minimal_tarik' => 15000,
+            'status_aktif' => true,
+        ]);
+
+        MetodePenarikan::create([
+            'nama_metode' => 'Metode Nonaktif',
+            'kategori' => 'tunai',
+            'minimal_tarik' => 5000,
+            'status_aktif' => false,
+        ]);
+
+        $nasabah = Nasabah::create([
+            'nama' => 'Budi Nasabah Test',
+            'email' => 'budi.p12@ecobank.test',
+            'password' => bcrypt('password'),
+            'role' => 'Nasabah',
+            'status' => 'Aktif',
+        ]);
+
+        $this->actingAs($nasabah);
+
+        $response = $this->get(route('metode-penarikan.public'));
+        $response->assertStatus(200);
+        $response->assertSee('OVO Dompet Digital');
+        $response->assertDontSee('Metode Nonaktif');
+
+        $this->get(route('admin.metode-penarikan.index'))->assertStatus(403);
+    }
 }

@@ -20,4 +20,22 @@ class MetodePenarikan extends Model
         'minimal_tarik' => 'decimal:2',
         'status_aktif' => 'boolean',
     ];
+
+    public function kategoriLabel(): string
+    {
+        return match ($this->kategori) {
+            'transfer' => 'Transfer Bank',
+            'ewallet' => 'E-Wallet',
+            default => 'Kasir Tunai',
+        };
+    }
+
+    public function kategoriClass(): string
+    {
+        return match ($this->kategori) {
+            'transfer' => 'cat-transfer',
+            'ewallet' => 'cat-ewallet',
+            default => 'cat-tunai',
+        };
+    }
 }

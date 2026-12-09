@@ -6,6 +6,7 @@ use App\Models\MetodePenarikan;
 use App\Models\Nasabah;
 use App\Models\PenarikanSaldo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PenarikanSaldoController extends Controller
 {
-    // R: Daftar penarikan + filter status
+    // R: Daftar penarikan + filter status (Admin & Petugas)
     public function index(Request $request)
     {
         $status = $request->input('status', '');
@@ -25,18 +26,32 @@ class PenarikanSaldoController extends Controller
             ->when($q, fn($query) => $query->whereHas('nasabah', fn($q2) =>
                 $q2->where(fn($sub) => $sub->where('nama', 'like', "%{$q}%")->orWhere('nik', 'like', "%{$q}%"))
             ))
-            ->latest()
+            ->latest('id')
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.penarikan-saldo.index', compact('penarikan', 'status', 'q'));
+        $totalPengajuan = PenarikanSaldo::count();
+        $totalDiajukan  = PenarikanSaldo::where('status', 'diajukan')->count();
+        $totalDicairkan = (float) PenarikanSaldo::where('status', 'selesai')->sum('jumlah');
+        $totalDitolak   = PenarikanSaldo::where('status', 'ditolak')->count();
+
+        return view('admin.penarikan-saldo.index', compact(
+            'penarikan',
+            'status',
+            'q',
+            'totalPengajuan',
+            'totalDiajukan',
+            'totalDicairkan',
+            'totalDitolak'
+        ));
     }
 
-    // C: Form ajukan penarikan
+    // C: Form ajukan penarikan (Admin & Petugas)
     public function create()
     {
         $nasabahList = Nasabah::where('role', 'Nasabah')->orderBy('nama')->get();
         $metodeList  = MetodePenarikan::where('status_aktif', true)->orderBy('nama_metode')->get();
+
         return view('admin.penarikan-saldo.form', [
             'isEdit'      => false,
             'penarikan'   => new PenarikanSaldo(),
@@ -45,7 +60,7 @@ class PenarikanSaldoController extends Controller
         ]);
     }
 
-    // C: Simpan pengajuan baru
+    // C: Simpan pengajuan baru (Admin & Petugas)
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -56,41 +71,31 @@ class PenarikanSaldoController extends Controller
         ]);
 
         $nasabah = Nasabah::findOrFail($validated['nasabah_id']);
-        $metode  = MetodePenarikan::findOrFail($validated['metode_penarikan_id']);
+        $error   = $this->processWithdrawalRequest($nasabah, $validated);
 
-        // Validasi saldo cukup
-        if ($nasabah->saldo < $validated['jumlah']) {
-            return back()->withInput()
-                ->withErrors(['jumlah' => 'Saldo nasabah tidak mencukupi (saldo: Rp ' . number_format($nasabah->saldo, 0, ',', '.') . ').']);
+        if ($error !== null) {
+            return back()->withInput()->withErrors(['jumlah' => $error]);
         }
-
-        // Validasi minimal penarikan
-        if ($validated['jumlah'] < $metode->minimal_tarik) {
-            return back()->withInput()
-                ->withErrors(['jumlah' => 'Jumlah penarikan kurang dari minimal Rp ' . number_format($metode->minimal_tarik, 0, ',', '.') . '.']);
-        }
-
-        PenarikanSaldo::create($validated + ['status' => 'diajukan']);
 
         return redirect()->route('admin.penarikan-saldo.index')
             ->with('success', 'Pengajuan penarikan berhasil dibuat.');
     }
 
-    // R: Detail penarikan
+    // R: Detail penarikan (Admin & Petugas)
     public function show(PenarikanSaldo $penarikanSaldo)
     {
         $penarikanSaldo->load(['nasabah', 'metodePenarikan']);
         return view('admin.penarikan-saldo.show', compact('penarikanSaldo'));
     }
 
-    // U: Form ubah status (petugas)
+    // U: Form ubah status (Petugas)
     public function edit(PenarikanSaldo $penarikanSaldo)
     {
         $penarikanSaldo->load(['nasabah', 'metodePenarikan']);
         return view('admin.penarikan-saldo.update-status', compact('penarikanSaldo'));
     }
 
-    // U: Simpan perubahan status
+    // U: Simpan perubahan status (Petugas)
     public function update(Request $request, PenarikanSaldo $penarikanSaldo)
     {
         $validated = $request->validate([
@@ -127,5 +132,118 @@ class PenarikanSaldoController extends Controller
 
         return redirect()->route('admin.penarikan-saldo.index')
             ->with('success', 'Pengajuan penarikan berhasil dibatalkan.');
+    }
+
+    // =========================================================================
+    // SISI NASABAH (Daftar, Ajukan, Detail, Batalkan Pengajuan Milik Sendiri)
+    // =========================================================================
+
+    public function nasabahIndex(Request $request)
+    {
+        $nasabah = Auth::user();
+        $status  = $request->string('status')->trim()->toString();
+
+        $penarikan = PenarikanSaldo::with('metodePenarikan')
+            ->where('nasabah_id', $nasabah->id)
+            ->when($status, fn($query) => $query->where('status', $status))
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $totalMenunggu  = PenarikanSaldo::where('nasabah_id', $nasabah->id)->where('status', 'diajukan')->count();
+        $totalDicairkan = (float) PenarikanSaldo::where('nasabah_id', $nasabah->id)->where('status', 'selesai')->sum('jumlah');
+
+        return view('penarikan-saldo.index', compact(
+            'nasabah',
+            'penarikan',
+            'status',
+            'totalMenunggu',
+            'totalDicairkan'
+        ));
+    }
+
+    public function nasabahCreate()
+    {
+        $nasabah    = Auth::user();
+        $metodeList = MetodePenarikan::where('status_aktif', true)->orderBy('minimal_tarik')->get();
+
+        return view('penarikan-saldo.form', compact('nasabah', 'metodeList'));
+    }
+
+    public function nasabahStore(Request $request)
+    {
+        $nasabah   = Auth::user();
+        $validated = $request->validate([
+            'metode_penarikan_id' => 'required|exists:metode_penarikans,id',
+            'jumlah'              => 'required|numeric|min:1',
+            'catatan'             => 'nullable|string|max:500',
+        ], [
+            'metode_penarikan_id.required' => 'Metode penarikan wajib dipilih.',
+            'jumlah.required'              => 'Nominal penarikan wajib diisi.',
+            'jumlah.numeric'               => 'Nominal penarikan harus berupa angka.',
+            'jumlah.min'                   => 'Nominal penarikan minimal Rp 1.',
+        ]);
+
+        $error = $this->processWithdrawalRequest($nasabah, $validated);
+
+        if ($error !== null) {
+            return back()->withInput()->withErrors(['jumlah' => $error]);
+        }
+
+        return redirect()->route('penarikan-saldo.public')
+            ->with('success', 'Pengajuan penarikan saldo berhasil dikirim dan menunggu verifikasi petugas.');
+    }
+
+    public function nasabahShow(PenarikanSaldo $penarikanSaldo)
+    {
+        abort_if($penarikanSaldo->nasabah_id !== Auth::id(), 403, 'Anda tidak berhak melihat pengajuan milik nasabah lain.');
+
+        $penarikanSaldo->load('metodePenarikan');
+
+        return view('penarikan-saldo.show', [
+            'nasabah'        => Auth::user(),
+            'penarikanSaldo' => $penarikanSaldo,
+        ]);
+    }
+
+    public function nasabahDestroy(PenarikanSaldo $penarikanSaldo)
+    {
+        abort_if($penarikanSaldo->nasabah_id !== Auth::id(), 403, 'Anda tidak berhak membatalkan pengajuan milik nasabah lain.');
+
+        if (!$penarikanSaldo->bisaDibatalkan()) {
+            return back()->with('error', 'Hanya pengajuan dengan status "Diajukan" yang dapat dibatalkan.');
+        }
+
+        $penarikanSaldo->delete();
+
+        return redirect()->route('penarikan-saldo.public')
+            ->with('success', 'Pengajuan penarikan saldo berhasil dibatalkan.');
+    }
+
+    private function processWithdrawalRequest(Nasabah $nasabah, array $data): ?string
+    {
+        $metode = MetodePenarikan::findOrFail($data['metode_penarikan_id']);
+
+        if (!$metode->status_aktif) {
+            return 'Metode penarikan yang dipilih sedang nonaktif.';
+        }
+
+        if ($nasabah->saldo < $data['jumlah']) {
+            return 'Saldo nasabah tidak mencukupi (saldo: Rp ' . number_format($nasabah->saldo, 0, ',', '.') . ').';
+        }
+
+        if ($data['jumlah'] < $metode->minimal_tarik) {
+            return 'Jumlah penarikan kurang dari minimal Rp ' . number_format($metode->minimal_tarik, 0, ',', '.') . '.';
+        }
+
+        PenarikanSaldo::create([
+            'nasabah_id'          => $nasabah->id,
+            'metode_penarikan_id' => $metode->id,
+            'jumlah'              => $data['jumlah'],
+            'catatan'             => isset($data['catatan']) ? trim($data['catatan']) : null,
+            'status'              => 'diajukan',
+        ]);
+
+        return null;
     }
 }

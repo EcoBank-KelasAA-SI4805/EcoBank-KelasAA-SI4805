@@ -109,9 +109,12 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::resource('/wilayah', WilayahController::class)->names('admin.wilayah');
 
     // 8. P-11 CRUD Katalog Reward (Gracia Gebriella Sianturi)
+    Route::patch('/rewards/{reward}/status', [RewardController::class, 'toggleStatus'])->name('admin.rewards.status');
+    Route::patch('/rewards/{reward}/tambah-stok', [RewardController::class, 'tambahStok'])->name('admin.rewards.tambah-stok');
     Route::resource('/rewards', RewardController::class)->names('admin.rewards');
 
     // 9. P-12 CRUD Metode Penarikan (Gracia Gebriella Sianturi)
+    Route::patch('/metode-penarikan/{metode_penarikan}/status', [MetodePenarikanController::class, 'toggleStatus'])->name('admin.metode-penarikan.status');
     Route::resource('/metode-penarikan', MetodePenarikanController::class)->names('admin.metode-penarikan');
 
     // P-16 CRUD Penarikan Saldo (Gracia Gebriella Sianturi)
@@ -128,3 +131,16 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
 Route::get('/daftar-harga', [HargaSampahController::class, 'index'])
     ->middleware('auth')
     ->name('admin.harga.index');
+
+// Katalog Reward, Metode Penarikan & Penarikan Saldo untuk Nasabah (P-11, P-12, P-16 / Gracia)
+Route::middleware('auth')->group(function () {
+    Route::get('/katalog-reward', [RewardController::class, 'nasabahIndex'])->name('rewards.public');
+    Route::get('/katalog-reward/{reward}', [RewardController::class, 'nasabahShow'])->name('rewards.public.show');
+    Route::get('/metode-penarikan', [MetodePenarikanController::class, 'nasabahIndex'])->name('metode-penarikan.public');
+
+    Route::get('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahIndex'])->name('penarikan-saldo.public');
+    Route::get('/penarikan-saldo/ajukan', [PenarikanSaldoController::class, 'nasabahCreate'])->name('penarikan-saldo.public.create');
+    Route::post('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahStore'])->name('penarikan-saldo.public.store');
+    Route::get('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahShow'])->name('penarikan-saldo.public.show');
+    Route::delete('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahDestroy'])->name('penarikan-saldo.public.destroy');
+});
