@@ -7,10 +7,16 @@ use Illuminate\Http\Request;
 
 class PengeluaranController extends Controller
 {
-    /**
-     * Daftar pengeluaran operasional (P-13 - Read)
-     */
-    public function index(Request $request)
+    private const DAFTAR_KATEGORI = [
+        'Operasional Kantor',
+        'BBM & Transportasi',
+        'Pemeliharaan & Servis',
+        'Konsumsi Kegiatan',
+        'Peralatan & ATK',
+        'Lainnya',
+    ];
+
+    private function buildFilteredQuery(Request $request)
     {
         $q = $request->string('q')->trim()->toString();
         $kategori = $request->string('kategori')->trim()->toString();
@@ -38,23 +44,37 @@ class PengeluaranController extends Controller
             $query->whereDate('tanggal', '<=', $endDate);
         }
 
+        return [$query, $q, $kategori, $startDate, $endDate];
+    }
+
+    /**
+     * Daftar pengeluaran operasional (P-13 - Read)
+     */
+    public function index(Request $request)
+    {
+        [$query, $q, $kategori, $startDate, $endDate] = $this->buildFilteredQuery($request);
+
+        $isFiltered = $q !== '' || ($kategori !== '' && $kategori !== 'Semua') || $startDate !== '' || $endDate !== '';
+
+        // Hitung total pengeluaran mengikuti filter aktif
+        $totalNominal = (clone $query)->sum('nominal');
+        $totalTransaksi = (clone $query)->count();
+        $totalBulanIni = Pengeluaran::whereYear('tanggal', now()->year)
+            ->whereMonth('tanggal', now()->month)
+            ->sum('nominal');
+
+        $ringkasanKategori = (clone $query)
+            ->selectRaw('kategori, COUNT(*) as jumlah, SUM(nominal) as total')
+            ->groupBy('kategori')
+            ->orderByDesc('total')
+            ->get();
+
         $pengeluaran = $query->orderBy('tanggal', 'desc')
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
 
-        // Hitung total pengeluaran ringkas untuk kartu statistik
-        $totalNominal = Pengeluaran::sum('nominal');
-        $totalTransaksi = Pengeluaran::count();
-
-        $daftarKategori = [
-            'Operasional Kantor',
-            'BBM & Transportasi',
-            'Pemeliharaan & Servis',
-            'Konsumsi Kegiatan',
-            'Peralatan & ATK',
-            'Lainnya'
-        ];
+        $daftarKategori = self::DAFTAR_KATEGORI;
 
         return view('admin.pengeluaran.index', compact(
             'pengeluaran',
@@ -62,9 +82,70 @@ class PengeluaranController extends Controller
             'kategori',
             'startDate',
             'endDate',
+            'isFiltered',
             'totalNominal',
             'totalTransaksi',
+            'totalBulanIni',
+            'ringkasanKategori',
             'daftarKategori'
+        ));
+    }
+
+    /**
+     * Export laporan pengeluaran operasional ke CSV (P-13)
+     */
+    public function exportCsv(Request $request)
+    {
+        [$query] = $this->buildFilteredQuery($request);
+        $items = $query->orderBy('tanggal', 'desc')->latest('id')->get();
+
+        $filename = 'laporan-pengeluaran-' . now()->format('Ymd-His') . '.csv';
+
+        return response()->streamDownload(function () use ($items) {
+            $handle = fopen('php://output', 'w');
+            // UTF-8 BOM agar Excel membaca karakter dengan benar
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($handle, ['No', 'Tanggal', 'Kategori', 'Keterangan', 'Nominal (Rp)']);
+
+            foreach ($items as $index => $item) {
+                fputcsv($handle, [
+                    $index + 1,
+                    $item->tanggal?->format('Y-m-d') ?? $item->tanggal,
+                    $item->kategori,
+                    $item->keterangan ?? '-',
+                    (int) $item->nominal,
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * Cetak laporan pengeluaran operasional (P-13)
+     */
+    public function cetak(Request $request)
+    {
+        [$query, $q, $kategori, $startDate, $endDate] = $this->buildFilteredQuery($request);
+
+        $items = (clone $query)->orderBy('tanggal', 'desc')->latest('id')->get();
+        $totalNominal = $items->sum('nominal');
+        $ringkasanKategori = (clone $query)
+            ->selectRaw('kategori, COUNT(*) as jumlah, SUM(nominal) as total')
+            ->groupBy('kategori')
+            ->orderByDesc('total')
+            ->get();
+
+        return view('admin.pengeluaran.cetak', compact(
+            'items',
+            'q',
+            'kategori',
+            'startDate',
+            'endDate',
+            'totalNominal',
+            'ringkasanKategori'
         ));
     }
 

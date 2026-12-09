@@ -127,9 +127,12 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::resource('/penarikan-saldo', PenarikanSaldoController::class)->names('admin.penarikan-saldo');
 
     // 10. P-13 CRUD Pengeluaran Operasional
+    Route::get('/pengeluaran/export-csv', [PengeluaranController::class, 'exportCsv'])->name('admin.pengeluaran.export-csv');
+    Route::get('/pengeluaran/cetak', [PengeluaranController::class, 'cetak'])->name('admin.pengeluaran.cetak');
     Route::resource('/pengeluaran', PengeluaranController::class)->names('admin.pengeluaran');
 
     // 11. P-14 CRUD Pengumuman & Informasi (Kelola Pengumuman)
+    Route::patch('/pengumuman/{pengumuman}/pin', [PengumumanController::class, 'togglePin'])->name('admin.pengumuman.pin');
     Route::resource('/pengumuman', PengumumanController::class)->names('admin.pengumuman');
 });
 
