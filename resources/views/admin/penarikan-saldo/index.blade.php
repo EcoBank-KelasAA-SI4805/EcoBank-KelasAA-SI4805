@@ -15,13 +15,6 @@
     <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.create') }}">＋ Ajukan Penarikan</a>
 </div>
 
-@if(session('success'))
-    <div class="flash success">{{ session('success') }}</div>
-@endif
-@if(session('error'))
-    <div class="flash error">{{ session('error') }}</div>
-@endif
-
 <div class="panel">
     <div class="data-toolbar">
         <div>

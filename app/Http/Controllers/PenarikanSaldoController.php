@@ -23,7 +23,7 @@ class PenarikanSaldoController extends Controller
         $penarikan = PenarikanSaldo::with(['nasabah', 'metodePenarikan'])
             ->when($status, fn($query) => $query->where('status', $status))
             ->when($q, fn($query) => $query->whereHas('nasabah', fn($q2) =>
-                $q2->where('nama', 'like', "%{$q}%")->orWhere('nik', 'like', "%{$q}%")
+                $q2->where(fn($sub) => $sub->where('nama', 'like', "%{$q}%")->orWhere('nik', 'like', "%{$q}%"))
             ))
             ->latest()
             ->paginate(10)
@@ -35,7 +35,7 @@ class PenarikanSaldoController extends Controller
     // C: Form ajukan penarikan
     public function create()
     {
-        $nasabahList = Nasabah::orderBy('nama')->get();
+        $nasabahList = Nasabah::where('role', 'Nasabah')->orderBy('nama')->get();
         $metodeList  = MetodePenarikan::where('status_aktif', true)->orderBy('nama_metode')->get();
         return view('admin.penarikan-saldo.form', [
             'isEdit'      => false,

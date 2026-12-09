@@ -20,13 +20,6 @@
     </div>
 </div>
 
-@if(session('success'))
-    <div class="flash success">{{ session('success') }}</div>
-@endif
-@if(session('error'))
-    <div class="flash error">{{ session('error') }}</div>
-@endif
-
 <div class="panel">
     <div class="detail-grid">
         <div class="detail-item">

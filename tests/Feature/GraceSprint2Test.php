@@ -23,13 +23,26 @@ class GraceSprint2Test extends TestCase
     {
         parent::setUp();
 
+        $admin = Nasabah::create([
+            'nama'     => 'Admin Gracia',
+            'email'    => 'admin.p16@ecobank.test',
+            'password' => bcrypt('password'),
+            'role'     => 'Admin',
+            'status'   => 'Aktif',
+        ]);
+
+        $this->actingAs($admin);
+
         $this->nasabah = Nasabah::create([
-            'nama'  => 'Budi Santoso',
-            'nik'   => '3201010101010001',
-            'alamat'=> 'Jl. Merdeka No.1',
-            'no_hp' => '081234567890',
-            'rw'    => '001',
-            'saldo' => 500000,
+            'nama'   => 'Budi Santoso',
+            'email'  => 'budi.p16@ecobank.test',
+            'role'   => 'Nasabah',
+            'status' => 'Aktif',
+            'nik'    => '3201010101010001',
+            'alamat' => 'Jl. Merdeka No.1',
+            'no_hp'  => '081234567890',
+            'rw'     => '001',
+            'saldo'  => 500000,
         ]);
 
         $this->metode = MetodePenarikan::create([
