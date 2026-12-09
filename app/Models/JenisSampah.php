@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Schema;
 class JenisSampah extends Model
 {
     protected $table = 'jenis_sampah';
-    protected $fillable = ['nama_jenis', 'kategori', 'satuan', 'harga_per_kg', 'status_aktif'];
-    protected $casts = ['harga_per_kg' => 'decimal:2', 'status_aktif' => 'boolean'];
+    protected $fillable = ['nama_jenis', 'kategori', 'satuan', 'harga_per_kg', 'stok_kg', 'status_aktif'];
+    protected $casts = ['harga_per_kg' => 'decimal:2', 'stok_kg' => 'decimal:2', 'status_aktif' => 'boolean'];
 
     public const KATEGORI = ['Plastik', 'Kertas', 'Logam', 'Kaca', 'Lainnya'];
 
