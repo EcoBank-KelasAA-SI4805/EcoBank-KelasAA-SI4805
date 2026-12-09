@@ -217,4 +217,109 @@ class GraceSprint1Test extends TestCase
             'id' => $metode->id,
         ]);
     }
+
+    /**
+     * P-11: Filter status dan pencarian tidak membocorkan reward nonaktif
+     */
+    public function test_p11_filter_status_dan_pencarian_terkelompok()
+    {
+        Reward::create([
+            'nama_reward' => 'Totebag Kanvas Hijau',
+            'poin_harga' => 120,
+            'stok' => 10,
+            'deskripsi' => 'Tas belanja eco friendly',
+            'status_aktif' => true,
+        ]);
+
+        Reward::create([
+            'nama_reward' => 'Produk Arsip Lama',
+            'poin_harga' => 200,
+            'stok' => 0,
+            'deskripsi' => 'Tas belanja eco friendly versi lama',
+            'status_aktif' => false,
+        ]);
+
+        $response = $this->get(route('admin.rewards.index', [
+            'q' => 'eco friendly',
+            'status' => 'aktif',
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('Totebag Kanvas Hijau');
+        $response->assertDontSee('Produk Arsip Lama');
+
+        $habisResponse = $this->get(route('admin.rewards.index', ['status' => 'habis']));
+        $habisResponse->assertStatus(200);
+        $habisResponse->assertSee('Produk Arsip Lama');
+        $habisResponse->assertDontSee('Totebag Kanvas Hijau');
+    }
+
+    /**
+     * P-11: Tambah stok cepat dan toggle status reward
+     */
+    public function test_p11_tambah_stok_cepat_dan_toggle_status()
+    {
+        $reward = Reward::create([
+            'nama_reward' => 'Sabun Jelantah',
+            'poin_harga' => 50,
+            'stok' => 4,
+            'status_aktif' => true,
+        ]);
+
+        $stockResponse = $this->patch(route('admin.rewards.tambah-stok', $reward), [
+            'jumlah_stok' => 6,
+        ]);
+        $stockResponse->assertRedirect(route('admin.rewards.show', $reward));
+        $this->assertDatabaseHas('rewards', [
+            'id' => $reward->id,
+            'stok' => 10,
+        ]);
+
+        $toggleResponse = $this->from(route('admin.rewards.index'))
+            ->patch(route('admin.rewards.status', $reward));
+        $toggleResponse->assertRedirect(route('admin.rewards.index'));
+        $this->assertDatabaseHas('rewards', [
+            'id' => $reward->id,
+            'status_aktif' => false,
+        ]);
+    }
+
+    /**
+     * P-11: Nasabah dapat melihat katalog reward aktif dan dilarang akses panel admin
+     */
+    public function test_p11_katalog_reward_nasabah_dan_pembatasan_role()
+    {
+        $aktif = Reward::create([
+            'nama_reward' => 'Botol Minum Bambu',
+            'poin_harga' => 180,
+            'stok' => 8,
+            'status_aktif' => true,
+        ]);
+
+        $nonaktif = Reward::create([
+            'nama_reward' => 'Reward Rahasia Nonaktif',
+            'poin_harga' => 999,
+            'stok' => 3,
+            'status_aktif' => false,
+        ]);
+
+        $nasabah = Nasabah::create([
+            'nama' => 'Siti Nasabah',
+            'email' => 'siti.test@ecobank.test',
+            'password' => bcrypt('password'),
+            'role' => 'Nasabah',
+            'status' => 'Aktif',
+        ]);
+
+        $this->actingAs($nasabah);
+
+        $indexResponse = $this->get(route('rewards.public'));
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertSee('Botol Minum Bambu');
+        $indexResponse->assertDontSee('Reward Rahasia Nonaktif');
+
+        $this->get(route('rewards.public.show', $aktif))->assertStatus(200);
+        $this->get(route('rewards.public.show', $nonaktif))->assertStatus(404);
+        $this->get(route('admin.rewards.index'))->assertStatus(403);
+    }
 }

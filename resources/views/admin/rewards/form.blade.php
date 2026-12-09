@@ -1,17 +1,16 @@
 @extends('layouts.admin')
 @section('title', $isEdit ? 'Edit Reward' : 'Tambah Reward')
-@section('breadcrumb', 'Katalog Reward')
+@section('breadcrumb', $isEdit ? 'Katalog Reward / Edit' : 'Katalog Reward / Tambah')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/gracia_p11_p12.css') }}">
+<link rel="stylesheet" href="{{ asset('css/gracia_p11_p12.css') }}?v={{ file_exists(public_path('css/gracia_p11_p12.css')) ? filemtime(public_path('css/gracia_p11_p12.css')) : '1' }}">
 @endpush
 
 @section('content')
 <div class="page-heading">
     <div>
-        <div class="eyebrow">P-11 • REWARD DAN POIN</div>
-        <h1>{{ $isEdit ? 'Edit reward' : 'Tambah reward baru' }}</h1>
-        <p>{{ $isEdit ? 'Perbarui informasi produk reward, poin penukaran, atau stok.' : 'Masukkan item reward baru ke dalam katalog penukaran poin.' }}</p>
+        <h1>{{ $isEdit ? 'Edit Reward' : 'Tambah Reward Baru' }}</h1>
+        <p>{{ $isEdit ? 'Perbarui informasi produk reward, poin penukaran, atau jumlah stok.' : 'Masukkan item reward baru ke dalam katalog penukaran poin nasabah.' }}</p>
     </div>
     <a class="btn btn-outline" href="{{ $isEdit ? route('admin.rewards.show', $reward) : route('admin.rewards.index') }}">← Kembali</a>
 </div>
@@ -48,6 +47,17 @@
                 @enderror
             </label>
 
+            <label class="form-field">
+                Status reward
+                <select name="status_aktif">
+                    <option value="1" @selected((int) old('status_aktif', $reward->status_aktif ?? 1) === 1)>Aktif (Ditampilkan ke nasabah)</option>
+                    <option value="0" @selected((int) old('status_aktif', $reward->status_aktif ?? 1) === 0)>Nonaktif (Disembunyikan)</option>
+                </select>
+                @error('status_aktif')
+                    <small class="field-error">{{ $message }}</small>
+                @enderror
+            </label>
+
             <label class="form-field full">
                 Deskripsi reward
                 <textarea name="deskripsi" maxlength="500" placeholder="Keterangan bahan, manfaat, atau syarat penukaran reward...">{{ old('deskripsi', $reward->deskripsi) }}</textarea>
@@ -55,21 +65,11 @@
                     <small class="field-error">{{ $message }}</small>
                 @enderror
             </label>
-
-            @if($isEdit)
-                <label class="form-field">
-                    Status reward
-                    <select name="status_aktif">
-                        <option value="1" @selected(old('status_aktif', (int)$reward->status_aktif) == 1)>Aktif (Dapat ditukar)</option>
-                        <option value="0" @selected(old('status_aktif', (int)$reward->status_aktif) == 0)>Nonaktif (Disembunyikan)</option>
-                    </select>
-                </label>
-            @endif
         </div>
 
         <div class="modal-actions">
             <a class="btn btn-outline" href="{{ $isEdit ? route('admin.rewards.show', $reward) : route('admin.rewards.index') }}">Batal</a>
-            <button class="btn btn-primary" type="submit">{{ $isEdit ? 'Simpan perubahan' : 'Simpan reward' }}</button>
+            <button class="btn btn-primary" type="submit">{{ $isEdit ? 'Simpan Perubahan' : 'Simpan Reward' }}</button>
         </div>
     </form>
 </div>

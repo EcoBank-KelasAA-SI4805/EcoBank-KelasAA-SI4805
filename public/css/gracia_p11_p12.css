@@ -188,3 +188,315 @@ td.empty-table {
     .data-search  { width: 100%; }
     .data-toolbar { flex-direction: column; align-items: flex-start; }
 }
+
+
+/* =====================================================
+   P-11 Stats, Filter, Quick Stock & Katalog Nasabah
+   ===================================================== */
+.reward-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+.reward-stat-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.reward-stat-card small {
+    display: block;
+    font-size: 10.5px;
+    color: #64748b;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+.reward-stat-card strong {
+    display: block;
+    font-size: 19px;
+    color: #0f172a;
+    margin-top: 2px;
+}
+.reward-stat-card strong span {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.toolbar-select {
+    height: 36px;
+    border: 1px solid #d5dfd9;
+    border-radius: 7px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #334155;
+    background: #fff;
+    outline: none;
+}
+.toolbar-select:focus {
+    border-color: var(--green);
+}
+
+.table-subtext {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 2px;
+}
+.stock-badge {
+    font-weight: 600;
+    font-size: 12px;
+}
+.stock-badge.ok { color: #047857; }
+.stock-badge.empty { color: #dc2626; }
+
+.action-btn.warn:hover {
+    border-color: #fdba74;
+    color: #c2410c;
+    background: #fff7ed;
+}
+.action-btn.activate:hover {
+    border-color: #6ee7b7;
+    color: #047857;
+    background: #ecfdf5;
+}
+
+/* Quick Stock Panel on Show Page */
+.quick-action-panel {
+    margin-top: 16px;
+    padding: 20px;
+}
+.quick-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.quick-action-row h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    color: #0f172a;
+}
+.quick-action-row p {
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+}
+.quick-stock-inputs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.quick-stock-inputs input {
+    width: 110px;
+    height: 36px;
+    border: 1px solid #d5dfd9;
+    border-radius: 7px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+.quick-danger-row {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Katalog Reward untuk Nasabah */
+.reward-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+}
+.reward-catalog-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.reward-catalog-card:hover {
+    border-color: #a7f3d0;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+.reward-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.reward-points-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eaf7f0;
+    color: #16865b;
+    font-size: 12px;
+    font-weight: 700;
+}
+.reward-catalog-card h3 {
+    margin: 0;
+    font-size: 15px;
+    color: #0f172a;
+    line-height: 1.35;
+}
+.reward-catalog-card p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #64748b;
+    line-height: 1.55;
+    flex: 1;
+}
+.reward-card-footer {
+    padding-top: 6px;
+}
+
+/* Pagination Bootstrap 5 fallback styling */
+.table-bottom nav {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.pagination {
+    display: flex;
+    list-style: none;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+}
+.page-item .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #475569;
+    background: #fff;
+    text-decoration: none;
+}
+.page-item.active .page-link {
+    background: var(--green, #16865b);
+    border-color: var(--green, #16865b);
+    color: #fff;
+    font-weight: 700;
+}
+.page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Custom Confirm Modal */
+.gracia-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+    opacity: 0;
+    animation: gracia-fade-in 0.18s ease forwards;
+}
+@keyframes gracia-fade-in {
+    to { opacity: 1; }
+}
+.gracia-modal {
+    background: #fff;
+    border-radius: 16px;
+    width: min(400px, 100%);
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+    transform: translateY(10px);
+    animation: gracia-slide-up 0.2s ease forwards;
+}
+@keyframes gracia-slide-up {
+    to { transform: translateY(0); }
+}
+.gracia-modal-icon {
+    background: #fff5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 26px 20px 16px;
+}
+.gracia-modal-icon span {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.gracia-modal-body {
+    padding: 14px 24px 24px;
+    text-align: center;
+}
+.gracia-modal-body h3 {
+    font-family: Manrope, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px;
+}
+.gracia-modal-body p {
+    font-size: 12.5px;
+    color: #64748b;
+    margin: 0 0 20px;
+    line-height: 1.6;
+}
+.gracia-modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+.gracia-btn-cancel {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.gracia-btn-cancel:hover {
+    border-color: #94a3b8;
+    color: #334155;
+}
+.gracia-btn-confirm {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.gracia-btn-confirm:hover {
+    background: #b91c1c;
+}
