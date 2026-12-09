@@ -17,6 +17,8 @@ use App\Http\Controllers\RewardController;
 use App\Http\Controllers\MetodePenarikanController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
+use App\Http\Controllers\KegiatanController;
+use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
 
@@ -56,12 +58,19 @@ Route::get('/portal-pengumuman', [PengumumanController::class, 'publicIndex'])->
 Route::get('/pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.public.show');
 Route::get('/portal-pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.show');
 
+
 // --------------------------------------------------------------------------
 // MODUL RESIDU (P-15 & P-16: Jenis Residu & Pencatatan Residu)
 // --------------------------------------------------------------------------
 Route::middleware(['auth', 'role:Admin,Petugas'])->group(function () {
     Route::resource('jenis-residu', JenisResiduController::class);
     Route::resource('residu', ResiduController::class);
+
+    // P-21: Kegiatan Penyuluhan & Peserta (Naila)
+    Route::resource('kegiatan', KegiatanController::class);
+    Route::post('kegiatan/{kegiatan}/peserta', [PesertaController::class, 'store'])->name('peserta.store');
+    Route::patch('peserta/{peserta}/hadir', [PesertaController::class, 'updateHadir'])->name('peserta.hadir');
+    Route::delete('peserta/{peserta}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
 });
 
 // --------------------------------------------------------------------------
