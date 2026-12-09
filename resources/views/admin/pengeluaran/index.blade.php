@@ -53,7 +53,7 @@
     /* KPI Grid */
     .kpi-grid-expense {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;
         margin-bottom: 24px;
     }
@@ -543,13 +543,23 @@
         <h1>Pengeluaran Operasional</h1>
         <p>Kelola, pantau, dan catat riwayat pengeluaran kas operasional bank sampah.</p>
     </div>
-    <a class="btn-create-pengeluaran" href="{{ route('admin.pengeluaran.create') }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-        <span>Catat Pengeluaran</span>
-    </a>
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <a class="act-btn view" style="height: 38px; padding: 0 14px; font-size: 12px;" href="{{ route('admin.pengeluaran.export-csv', request()->query()) }}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Export CSV</span>
+        </a>
+        <a class="act-btn view" style="height: 38px; padding: 0 14px; font-size: 12px;" href="{{ route('admin.pengeluaran.cetak', request()->query()) }}" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>Cetak Laporan</span>
+        </a>
+        <a class="btn-create-pengeluaran" href="{{ route('admin.pengeluaran.create') }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Catat Pengeluaran</span>
+        </a>
+    </div>
 </div>
 
 @if(session('success'))
@@ -581,8 +591,27 @@
         <div class="kpi-value" style="color: #b45309;">
             Rp {{ number_format($totalNominal ?? 0, 0, ',', '.') }}
         </div>
-        <div class="kpi-foot">Akumulasi pengeluaran kas</div>
+        <div class="kpi-foot">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Akumulasi pengeluaran kas' }}</div>
         <div class="kpi-accent amber"></div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-title">Pengeluaran Bulan Ini</span>
+            <div class="kpi-icon-wrap" style="background: #ecfdf5; color: #16865b; border: 1px solid #a7f3d0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                    <line x1="16" x2="16" y1="2" y2="6"/>
+                    <line x1="8" x2="8" y1="2" y2="6"/>
+                    <line x1="3" x2="21" y1="10" y2="10"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-value" style="color: #16865b;">
+            Rp {{ number_format($totalBulanIni ?? 0, 0, ',', '.') }}
+        </div>
+        <div class="kpi-foot">{{ now()->translatedFormat('F Y') }}</div>
+        <div class="kpi-accent" style="background: #16865b;"></div>
     </article>
 
     <article class="kpi-card">
@@ -600,10 +629,28 @@
         <div class="kpi-value">
             {{ $totalTransaksi ?? 0 }} <small>transaksi</small>
         </div>
-        <div class="kpi-foot" style="color: #2563eb; font-weight: 600;">Tercatat resmi di sistem</div>
+        <div class="kpi-foot" style="color: #2563eb; font-weight: 600;">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Tercatat resmi di sistem' }}</div>
         <div class="kpi-accent blue"></div>
     </article>
 </div>
+
+@if(isset($ringkasanKategori) && $ringkasanKategori->isNotEmpty())
+<div class="data-panel" style="margin-bottom: 20px; padding: 16px 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <h3 style="font: 700 14px 'Manrope', sans-serif; color: #0f172a; margin: 0;">Ringkasan per Kategori</h3>
+        <span style="font-size: 11px; color: #64748b;">{{ !empty($isFiltered) ? 'Berdasarkan filter aktif' : 'Semua periode' }}</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
+        @foreach($ringkasanKategori as $katRow)
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px;">
+                <div style="font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px;">{{ $katRow->kategori }}</div>
+                <div style="font: 700 15px 'Manrope', sans-serif; color: #0f172a;">Rp {{ number_format($katRow->total, 0, ',', '.') }}</div>
+                <div style="font-size: 11px; color: #64748b; margin-top: 2px;">{{ $katRow->jumlah }} transaksi</div>
+            </div>
+        @endforeach
+    </div>
+</div>
+@endif
 
 <div class="data-panel">
     {{-- Filter Toolbar --}}

@@ -7,6 +7,14 @@ use Illuminate\Http\Request;
 
 class PengumumanController extends Controller
 {
+    private const DAFTAR_KATEGORI = [
+        'Info Umum',
+        'Jadwal',
+        'Promo',
+        'Kegiatan',
+        'Penting',
+    ];
+
     /**
      * Daftar pengumuman (P-14 - Read)
      */
@@ -14,6 +22,7 @@ class PengumumanController extends Controller
     {
         $q = $request->string('q')->trim()->toString();
         $status = $request->string('status')->trim()->toString();
+        $kategori = $request->string('kategori')->trim()->toString();
 
         $query = Pengumuman::query();
 
@@ -30,7 +39,12 @@ class PengumumanController extends Controller
             $query->whereDate('tanggal_tayang', '>', now()->toDateString());
         }
 
-        $pengumuman = $query->orderBy('tanggal_tayang', 'desc')
+        if ($kategori !== '' && $kategori !== 'Semua') {
+            $query->where('kategori', $kategori);
+        }
+
+        $pengumuman = $query->orderByDesc('is_pinned')
+            ->orderBy('tanggal_tayang', 'desc')
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
@@ -38,11 +52,14 @@ class PengumumanController extends Controller
         $totalPengumuman = Pengumuman::count();
         $totalTayang = Pengumuman::whereDate('tanggal_tayang', '<=', now()->toDateString())->count();
         $totalTerjadwal = Pengumuman::whereDate('tanggal_tayang', '>', now()->toDateString())->count();
+        $daftarKategori = self::DAFTAR_KATEGORI;
 
         return view('admin.pengumuman.index', compact(
             'pengumuman',
             'q',
             'status',
+            'kategori',
+            'daftarKategori',
             'totalPengumuman',
             'totalTayang',
             'totalTerjadwal'
@@ -71,9 +88,13 @@ class PengumumanController extends Controller
     {
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:150'],
+            'kategori' => ['nullable', 'string', 'max:50'],
             'tanggal_tayang' => ['required', 'date'],
             'isi' => ['required', 'string', 'max:3000'],
         ]);
+
+        $data['kategori'] = $data['kategori'] ?: 'Info Umum';
+        $data['is_pinned'] = $request->boolean('is_pinned');
 
         Pengumuman::create($data);
 
@@ -108,15 +129,34 @@ class PengumumanController extends Controller
     {
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:150'],
+            'kategori' => ['nullable', 'string', 'max:50'],
             'tanggal_tayang' => ['required', 'date'],
             'isi' => ['required', 'string', 'max:3000'],
         ]);
+
+        $data['kategori'] = $data['kategori'] ?: 'Info Umum';
+        $data['is_pinned'] = $request->boolean('is_pinned');
 
         $pengumuman->update($data);
 
         return redirect()
             ->route('admin.pengumuman.show', $pengumuman)
             ->with('success', 'Data pengumuman berhasil diperbarui.');
+    }
+
+    /**
+     * Toggle pin pengumuman penting (P-14)
+     */
+    public function togglePin(Pengumuman $pengumuman)
+    {
+        $pengumuman->update(['is_pinned' => !$pengumuman->is_pinned]);
+
+        return back()->with(
+            'success',
+            $pengumuman->is_pinned
+                ? 'Pengumuman berhasil disematkan (Pin).'
+                : 'Sematkan (Pin) pengumuman dilepas.'
+        );
     }
 
     /**
@@ -148,7 +188,8 @@ class PengumumanController extends Controller
             });
         }
 
-        $pengumuman = $query->orderBy('tanggal_tayang', 'desc')
+        $pengumuman = $query->orderByDesc('is_pinned')
+            ->orderBy('tanggal_tayang', 'desc')
             ->paginate(9)
             ->withQueryString();
 
@@ -160,6 +201,8 @@ class PengumumanController extends Controller
      */
     public function publicShow(Pengumuman $pengumuman)
     {
+        abort_if(!$pengumuman->is_tayang, 404);
+
         return view('pengumuman.show', compact('pengumuman'));
     }
 }

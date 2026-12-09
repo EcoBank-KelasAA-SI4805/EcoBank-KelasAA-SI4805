@@ -112,6 +112,25 @@
                 @enderror
             </div>
 
+            {{-- Kategori & Pin Pengumuman --}}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                <div class="form-group-field" style="margin-bottom: 0;">
+                    <label>Kategori Pengumuman</label>
+                    <select name="kategori" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #0f172a; background: #ffffff;">
+                        @foreach(['Info Umum', 'Jadwal', 'Promo', 'Kegiatan', 'Penting'] as $kat)
+                            <option value="{{ $kat }}" {{ old('kategori', $pengumuman->kategori ?? 'Info Umum') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group-field" style="margin-bottom: 0; justify-content: center;">
+                    <label>Prioritas Tampil</label>
+                    <label style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; color: #334155; cursor: pointer; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;">
+                        <input type="checkbox" name="is_pinned" value="1" {{ old('is_pinned', $pengumuman->is_pinned) ? 'checked' : '' }}>
+                        <span>Sematkan (Pin) di paling atas</span>
+                    </label>
+                </div>
+            </div>
+
             {{-- Tanggal Mulai Tayang --}}
             <div class="form-group-field">
                 <label>Tanggal Mulai Tayang <span style="color: #e11d48;">*</span></label>
