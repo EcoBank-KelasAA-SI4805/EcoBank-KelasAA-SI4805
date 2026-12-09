@@ -12,7 +12,10 @@
         <h1>Penarikan Saldo</h1>
         <p>Kelola pengajuan dan pencairan saldo tabungan nasabah.</p>
     </div>
-    <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.create') }}">＋ Ajukan Penarikan</a>
+    <div class="heading-actions">
+        <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.export-csv', request()->query()) }}">Export CSV</a>
+        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.create') }}">＋ Ajukan Penarikan</a>
+    </div>
 </div>
 
 <div class="reward-stats-grid">
@@ -60,17 +63,19 @@
             <h3>Daftar Penarikan Saldo</h3>
             <p>{{ $penarikan->total() }} pengajuan terdaftar</p>
         </div>
-        <form class="toolbar-actions" method="GET">
+        <form class="toolbar-actions" method="GET" action="{{ route('admin.penarikan-saldo.index') }}">
             <input class="data-search" type="search" name="q" value="{{ $q }}" placeholder="Cari nama atau NIK nasabah...">
-            <select name="status" class="toolbar-select" onchange="this.form.submit()" aria-label="Filter status pengajuan">
+            <select name="status" class="toolbar-select" aria-label="Filter status pengajuan">
                 <option value="">Semua Status</option>
                 <option value="diajukan"  {{ $status === 'diajukan'  ? 'selected' : '' }}>Diajukan</option>
                 <option value="disetujui" {{ $status === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
                 <option value="ditolak"   {{ $status === 'ditolak'   ? 'selected' : '' }}>Ditolak</option>
                 <option value="selesai"   {{ $status === 'selesai'   ? 'selected' : '' }}>Selesai</option>
             </select>
-            <button class="btn btn-outline" type="submit">Cari</button>
-            @if($q || $status)
+            <input type="date" name="dari_tanggal" value="{{ $dariTanggal }}" class="toolbar-select" aria-label="Dari tanggal">
+            <input type="date" name="sampai_tanggal" value="{{ $sampaiTanggal }}" class="toolbar-select" aria-label="Sampai tanggal">
+            <button class="btn btn-outline" type="submit">Filter</button>
+            @if($q || $status || $dariTanggal || $sampaiTanggal)
                 <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.index') }}">Reset</a>
             @endif
         </form>
