@@ -7,42 +7,24 @@
     <title>@yield('title', 'Dashboard') · EcoBank</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/ecobank.css') }}?v={{ filemtime(public_path('css/ecobank.css')) }}">
-    @stack('styles')
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/ecobank.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        .flash-container { margin-bottom: 20px; }
-        .flash-msg {
-            padding: 14px 18px;
-            border-radius: var(--radius);
-            font-size: 13px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: var(--shadow-sm);
-        }
-        .flash-msg.success { background: #dcfce7; color: #166534; border-left: 4px solid #16a34a; }
-        .flash-msg.error { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
-        .close-flash { background: none; border: none; font-size: 18px; cursor: pointer; opacity: 0.6; line-height: 1; }
-        .close-flash:hover { opacity: 1; }
-        .role-badge.role-guest { background: #f1f5f9; color: #475569; }
-    </style>
 </head>
 <body>
-@php
-    $isNasabah = Auth::check() && Auth::user()->isNasabah();
-    $isAdmin = Auth::check() && Auth::user()->isAdmin();
-    $isPetugas = Auth::check() && Auth::user()->isPetugas();
-    $brandUrl = $isNasabah ? route('pengumuman.public') : route('admin.dashboard');
-@endphp
 <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-        <a class="brand" href="{{ $brandUrl }}">
+        <a class="brand" href="{{ route('admin.dashboard') }}">
             <span class="brand-mark"><span></span><span></span><span></span></span>
-            <span>eco<span class="brand-light">bank</span><small>Sistem Informasi Bank Sampah</small></span>
+            <span>eco<span class="brand-light">bank</span><small>Waste management system</small></span>
         </a>
+        <div class="side-label">MENU UTAMA</div>
+        <nav class="side-nav">
+            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') || request()->path() === '/' ? 'active' : '' }}"><span class="nav-icon">▦</span>Dashboard</a>
+            <a href="{{ route('admin.users') }}" class="{{ request()->routeIs('admin.users') ? 'active' : '' }}"><span class="nav-icon">♙</span>Kelola Pengguna</a>
+            <a href="{{ route('admin.transactions') }}" class="{{ request()->routeIs('admin.transactions') ? 'active' : '' }}"><span class="nav-icon">⇄</span>Transaksi</a>
+            <a href="{{ route('admin.reports') }}" class="{{ request()->routeIs('admin.reports') ? 'active' : '' }}"><span class="nav-icon">▤</span>Laporan</a>
+        </nav>
 
         @if($isNasabah)
             <div class="side-label">MENU NASABAH</div>
@@ -133,99 +115,23 @@
         @endif
 
         <div class="sidebar-bottom">
-            <div class="help-card">
-                <div class="help-icon">✦</div>
-                <strong>EcoBank Terpadu</strong>
-                @if($isNasabah)
-                    <p>Akses informasi resmi dan jadwal operasional bank sampah.</p>
-                    <a href="{{ route('pengumuman.public') }}">Papan Info Publik</a>
-                @else
-                    <p>Seluruh modul bank sampah terhubung dalam satu sistem.</p>
-                    <a href="{{ route('pengumuman.public') }}">Buka Papan Pengumuman</a>
-                @endif
-            </div>
-            <div class="profile-mini">
-                <div class="avatar">{{ Auth::check() ? strtoupper(substr(Auth::user()->name, 0, 2)) : 'EB' }}</div>
-                <div style="flex: 1; min-width: 0;">
-                    <strong style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        {{ Auth::check() ? Auth::user()->name : 'Tamu (Warga)' }}
-                    </strong>
-                    @php
-                        $role = Auth::check() ? Auth::user()->role : 'Tamu';
-                        $roleClass = match(strtolower($role)) {
-                            'admin' => 'role-admin',
-                            'petugas' => 'role-petugas',
-                            'nasabah' => 'role-nasabah',
-                            default => 'role-guest'
-                        };
-                    @endphp
-                    <span class="role-badge {{ $roleClass }}" style="padding: 2px 7px; font-size: 9.5px; margin-top: 3px;">
-                        {{ ucfirst($role) }}
-                    </span>
-                </div>
-                @if(Auth::check())
-                    <a href="{{ route('logout') }}" title="Keluar / Logout" class="action-btn delete" style="padding: 4px 8px; font-size: 11px;">Keluar</a>
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-primary btn-sm" style="padding: 4px 10px; font-size: 11px;">Masuk</a>
-                @endif
-            </div>
+            <div class="help-card"><div class="help-icon">✦</div><strong>Butuh bantuan?</strong><p>Hubungi tim dukungan EcoBank jika mengalami kendala.</p><a href="mailto:support@ecobank.test">Hubungi support ↗</a></div>
+            <div class="profile-mini"><div class="avatar">HM</div><div><strong>Hasbi Admin</strong><small>Administrator</small></div><span class="profile-more">···</span></div>
         </div>
     </aside>
 
     <main class="main-area">
         <header class="topbar">
-            <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu navigasi">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
-            <div class="breadcrumb">
-                <span>EcoBank</span>
-                <span>/</span>
-                <strong>@yield('breadcrumb', $isNasabah ? 'Papan Info Publik' : 'Dashboard')</strong>
-            </div>
-            <div class="top-actions">
-                <a href="{{ route('pengumuman.public') }}" class="icon-button" title="Papan Pengumuman Publik">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-                </a>
-                @if(Auth::check())
-                    <div class="top-user" style="cursor: pointer;" onclick="if(confirm('Apakah Anda ingin keluar (logout)?')) { window.location.href='{{ route('logout') }}'; }" title="Klik untuk keluar akun">
-                        <div class="avatar small">{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</div>
-                        <span>{{ Auth::user()->name }}</span>
-                        <span class="role-badge {{ $roleClass }}" style="font-size: 9px; padding: 2px 6px;">{{ Auth::user()->role }}</span>
-                        <b style="color: #ef4444; margin-left: 4px; font-size: 11px;">Keluar ↗</b>
-                    </div>
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-outline btn-sm">Masuk</a>
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Daftar Nasabah</a>
-                @endif
-            </div>
+            <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button>
+            <div class="breadcrumb">EcoBank <span>/</span> @yield('breadcrumb', 'Dashboard')</div>
+            <div class="top-actions"><button class="icon-button" aria-label="Notifikasi">♧<i></i></button><div class="top-user"><div class="avatar small">HM</div><span>Hasbi Muhammad</span><b>⌄</b></div></div>
         </header>
-
-        <section class="page-content">
-            @if(session('success'))
-                <div class="flash-container">
-                    <div class="flash-msg success">
-                        <span>✓ {{ session('success') }}</span>
-                        <button type="button" class="close-flash" onclick="this.parentElement.parentElement.remove()">✕</button>
-                    </div>
-                </div>
-            @endif
-            @if(session('error'))
-                <div class="flash-container">
-                    <div class="flash-msg error">
-                        <span>⚠ {{ session('error') }}</span>
-                        <button type="button" class="close-flash" onclick="this.parentElement.parentElement.remove()">✕</button>
-                    </div>
-                </div>
-            @endif
-
-            @yield('content')
-        </section>
-
-        <footer class="footer">© {{ date('Y') }} EcoBank · Sistem Informasi Pengelolaan Bank Sampah Terpadu</footer>
+        <section class="page-content">@yield('content')</section>
+        <footer class="footer">© {{ date('Y') }} EcoBank · Sistem Informasi Bank Sampah</footer>
     </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="{{ asset('js/ecobank.js') }}?v={{ filemtime(public_path('js/ecobank.js')) }}"></script>
+<script src="{{ asset('js/ecobank.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

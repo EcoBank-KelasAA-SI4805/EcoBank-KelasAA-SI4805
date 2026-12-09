@@ -2,24 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\DropPoint;
-use App\Models\Jadwal;
-use App\Models\MetodePenarikan;
-use App\Models\Nasabah;
-use App\Models\Pengeluaran;
-use App\Models\Pengumuman;
-use App\Models\Reward;
-use App\Models\Wilayah;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
+        $this->call([
+            JenisResiduSeeder::class,
+            ResiduSeeder::class,
+            KegiatanSeeder::class,
+            // TODO: tambahkan seeder anggota lain di sini
+        ]);
         // 1. Akun Administrator
         Nasabah::firstOrCreate(
             ['email' => 'admin@ecobank.test'],

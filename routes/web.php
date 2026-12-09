@@ -1,11 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NasabahController;
 use App\Http\Controllers\DropPointController;
+use App\Http\Controllers\JenisResiduController;
+use App\Http\Controllers\ResiduController;
 use App\Http\Controllers\PengeluaranController;
 use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\JenisResiduController;
@@ -20,12 +19,10 @@ use App\Http\Controllers\HargaSampahController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes - EcoBank (Sistem Pengelolaan Bank Sampah Terpadu)
-|--------------------------------------------------------------------------
-*/
+Route::view('/', 'admin.dashboard')->name('dashboard');
 
+Route::view('/admin/dashboard', 'admin.dashboard')
+    ->name('admin.dashboard');
 // Redirect halaman utama
 Route::get('/', function () {
     if (Auth::check() && Auth::user()->isNasabah()) {
@@ -39,23 +36,16 @@ Route::get('/', function () {
     return redirect()->route('login');
 })->name('home');
 
-// --------------------------------------------------------------------------
-// AUTENTIKASI PENGGUNA (FR-01: Login, Register, Logout)
-// --------------------------------------------------------------------------
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.post');
-Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+Route::view('/admin/users', 'admin.users')
+    ->name('admin.users');
 
-// --------------------------------------------------------------------------
-// PORTAL INFORMASI PUBLIK / NASABAH (P-14 Read Only)
-// --------------------------------------------------------------------------
-Route::get('/pengumuman', [PengumumanController::class, 'publicIndex'])->name('pengumuman.public');
-Route::get('/portal-pengumuman', [PengumumanController::class, 'publicIndex'])->name('pengumuman.index');
-Route::get('/pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.public.show');
-Route::get('/portal-pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.show');
+// P-01 CRUD Data Nasabah
+Route::resource('/admin/nasabah', NasabahController::class)
+    ->names('admin.nasabah');
 
+// P-02 CRUD Lokasi Drop Point
+Route::resource('/admin/drop-points', DropPointController::class)
+    ->names('admin.drop-points');
 // --------------------------------------------------------------------------
 // MODUL RESIDU (P-15 & P-16: Jenis Residu & Pencatatan Residu)
 // --------------------------------------------------------------------------
@@ -72,12 +62,29 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // 2. P-01 CRUD Data Nasabah
-    Route::resource('/nasabah', NasabahController::class)->names('admin.nasabah');
+// Transaksi
+Route::view('/admin/transactions', 'admin.placeholder', [
+    'pageTitle' => 'Transaksi'
+])->name('admin.transactions');
 
-    // 3. P-02 CRUD Lokasi Drop Point
-    Route::resource('/drop-points', DropPointController::class)->names('admin.drop-points');
+// Laporan
+Route::view('/admin/reports', 'admin.placeholder', [
+    'pageTitle' => 'Laporan'
+])->name('admin.reports');
 
+// Modul Jenis Residu & Pencatatan Residu
+Route::resource('jenis-residu', JenisResiduController::class);
+Route::resource('residu', ResiduController::class);
+
+// P-21: Kegiatan Penyuluhan & Peserta (Naila)
+// TODO: Pasang middleware peran (misal: ->middleware('role:admin,petugas')) saat middleware sudah ada
+use App\Http\Controllers\KegiatanController;
+use App\Http\Controllers\PesertaController;
+
+Route::resource('kegiatan', KegiatanController::class);
+Route::post('kegiatan/{kegiatan}/peserta', [PesertaController::class, 'store'])->name('peserta.store');
+Route::patch('peserta/{peserta}/hadir', [PesertaController::class, 'updateHadir'])->name('peserta.hadir');
+Route::delete('peserta/{peserta}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
     // P-07 CRUD Data Pengepul
     Route::resource('/pengepul', PengepulController::class)->names('admin.pengepul');
 
