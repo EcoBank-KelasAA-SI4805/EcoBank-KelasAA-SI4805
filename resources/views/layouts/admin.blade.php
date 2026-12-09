@@ -111,6 +111,14 @@
                 </a>
             </nav>
 
+            <div class="nav-section-title">TRANSAKSI</div>
+            <nav class="side-nav">
+                <a href="{{ route('admin.setoran.index') }}" class="{{ request()->routeIs('admin.setoran.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m16 11-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                    <span>Setoran Sampah</span>
+                </a>
+            </nav>
+
             <div class="nav-section-title">REWARD & PENARIKAN</div>
             <nav class="side-nav">
                 <a href="{{ route('admin.rewards.index') }}" class="{{ request()->routeIs('admin.rewards.*') ? 'active' : '' }}">
