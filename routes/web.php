@@ -132,9 +132,15 @@ Route::get('/daftar-harga', [HargaSampahController::class, 'index'])
     ->middleware('auth')
     ->name('admin.harga.index');
 
-// Katalog Reward & Metode Penarikan untuk Nasabah (P-11 & P-12 / Gracia)
+// Katalog Reward, Metode Penarikan & Penarikan Saldo untuk Nasabah (P-11, P-12, P-16 / Gracia)
 Route::middleware('auth')->group(function () {
     Route::get('/katalog-reward', [RewardController::class, 'nasabahIndex'])->name('rewards.public');
     Route::get('/katalog-reward/{reward}', [RewardController::class, 'nasabahShow'])->name('rewards.public.show');
     Route::get('/metode-penarikan', [MetodePenarikanController::class, 'nasabahIndex'])->name('metode-penarikan.public');
+
+    Route::get('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahIndex'])->name('penarikan-saldo.public');
+    Route::get('/penarikan-saldo/ajukan', [PenarikanSaldoController::class, 'nasabahCreate'])->name('penarikan-saldo.public.create');
+    Route::post('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahStore'])->name('penarikan-saldo.public.store');
+    Route::get('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahShow'])->name('penarikan-saldo.public.show');
+    Route::delete('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahDestroy'])->name('penarikan-saldo.public.destroy');
 });

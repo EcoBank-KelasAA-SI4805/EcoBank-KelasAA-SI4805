@@ -3,16 +3,55 @@
 @section('breadcrumb', 'Penarikan Saldo')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/gracia_p11_p12.css') }}">
+<link rel="stylesheet" href="{{ asset('css/gracia_p11_p12.css') }}?v={{ file_exists(public_path('css/gracia_p11_p12.css')) ? filemtime(public_path('css/gracia_p11_p12.css')) : '1' }}">
 @endpush
 
 @section('content')
 <div class="page-heading">
     <div>
         <h1>Penarikan Saldo</h1>
-        <p>Kelola pengajuan penarikan saldo tabungan nasabah.</p>
+        <p>Kelola pengajuan dan pencairan saldo tabungan nasabah.</p>
     </div>
     <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.create') }}">＋ Ajukan Penarikan</a>
+</div>
+
+<div class="reward-stats-grid">
+    <div class="mini-stat reward-stat-card">
+        <div class="stat-icon blue">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div>
+            <small>TOTAL PENGAJUAN</small>
+            <strong>{{ $totalPengajuan }} <span>transaksi</span></strong>
+        </div>
+    </div>
+    <div class="mini-stat reward-stat-card">
+        <div class="stat-icon orange">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div>
+            <small>MENUNGGU PROSES</small>
+            <strong>{{ $totalDiajukan }} <span>diajukan</span></strong>
+        </div>
+    </div>
+    <div class="mini-stat reward-stat-card">
+        <div class="stat-icon green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div>
+            <small>TOTAL DICAIRKAN</small>
+            <strong>Rp {{ number_format($totalDicairkan, 0, ',', '.') }}</strong>
+        </div>
+    </div>
+    <div class="mini-stat reward-stat-card">
+        <div class="stat-icon purple">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <div>
+            <small>DITOLAK</small>
+            <strong>{{ $totalDitolak }} <span>pengajuan</span></strong>
+        </div>
+    </div>
 </div>
 
 <div class="panel">
@@ -23,7 +62,7 @@
         </div>
         <form class="toolbar-actions" method="GET">
             <input class="data-search" type="search" name="q" value="{{ $q }}" placeholder="Cari nama atau NIK nasabah...">
-            <select name="status" onchange="this.form.submit()" style="height:36px;border:1px solid #e9eeeb;border-radius:8px;padding:0 10px;font-size:12px;">
+            <select name="status" class="toolbar-select" onchange="this.form.submit()" aria-label="Filter status pengajuan">
                 <option value="">Semua Status</option>
                 <option value="diajukan"  {{ $status === 'diajukan'  ? 'selected' : '' }}>Diajukan</option>
                 <option value="disetujui" {{ $status === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
@@ -54,7 +93,7 @@
                     <tr>
                         <td>
                             <strong>{{ $item->nasabah->nama }}</strong>
-                            <div style="font-size:11px;color:#84918c;margin-top:2px;">NIK {{ $item->nasabah->nik }}</div>
+                            <div class="table-subtext">NIK {{ $item->nasabah->nik ?: '-' }}</div>
                         </td>
                         <td>{{ $item->metodePenarikan->nama_metode }}</td>
                         <td><strong>Rp {{ number_format($item->jumlah, 0, ',', '.') }}</strong></td>
@@ -88,12 +127,14 @@
         </table>
     </div>
 
-    <div class="table-bottom">
-        {{ $penarikan->links() }}
-    </div>
+    @if($penarikan->hasPages())
+        <div class="table-bottom">
+            {{ $penarikan->links() }}
+        </div>
+    @endif
 </div>
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/gracia_p11_p12.js') }}"></script>
+<script src="{{ asset('js/gracia_p11_p12.js') }}?v={{ file_exists(public_path('js/gracia_p11_p12.js')) ? filemtime(public_path('js/gracia_p11_p12.js')) : '1' }}"></script>
 @endpush
