@@ -15,6 +15,7 @@ use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\MetodePenarikanController;
+use App\Http\Controllers\PenarikanSaldoController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
 use App\Http\Controllers\PengepulController;
@@ -112,6 +113,9 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
 
     // 9. P-12 CRUD Metode Penarikan (Gracia Gebriella Sianturi)
     Route::resource('/metode-penarikan', MetodePenarikanController::class)->names('admin.metode-penarikan');
+
+    // P-16 CRUD Penarikan Saldo (Gracia Gebriella Sianturi)
+    Route::resource('/penarikan-saldo', PenarikanSaldoController::class)->names('admin.penarikan-saldo');
 
     // 10. P-13 CRUD Pengeluaran Operasional
     Route::resource('/pengeluaran', PengeluaranController::class)->names('admin.pengeluaran');

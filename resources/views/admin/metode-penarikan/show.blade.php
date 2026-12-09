@@ -9,13 +9,12 @@
 @section('content')
 <div class="page-heading">
     <div>
-        <div class="eyebrow">P-12 • DETAIL METODE</div>
         <h1>{{ $metode->nama_metode }}</h1>
-        <p>Informasi detail jalur dan ketentuan penarikan saldo nasabah.</p>
+        <p>Detail informasi jalur pencairan saldo nasabah.</p>
     </div>
     <div class="heading-actions">
         <a class="btn btn-outline" href="{{ route('admin.metode-penarikan.index') }}">← Daftar</a>
-        <a class="btn btn-primary" href="{{ route('admin.metode-penarikan.edit', $metode) }}">Edit metode</a>
+        <a class="btn btn-primary" href="{{ route('admin.metode-penarikan.edit', $metode) }}">Edit Metode</a>
     </div>
 </div>
 
@@ -29,41 +28,38 @@
 <div class="panel">
     <div class="detail-grid">
         <div class="detail-item">
-            <small>NAMA METODE</small>
+            <small>Nama Metode</small>
             <strong>{{ $metode->nama_metode }}</strong>
         </div>
         <div class="detail-item">
-            <small>STATUS METODE</small>
+            <small>Status</small>
             <span class="status {{ $metode->status_aktif ? 'success' : 'inactive' }}" style="margin-top:4px;display:inline-flex;">
                 {{ $metode->status_aktif ? 'Aktif' : 'Nonaktif' }}
             </span>
         </div>
         <div class="detail-item">
-            <small>KATEGORI</small>
+            <small>Kategori</small>
             <strong>
-                @if($metode->kategori === 'transfer')
-                    Transfer Bank
-                @elseif($metode->kategori === 'ewallet')
-                    E-Wallet
-                @else
-                    Kasir Tunai
+                @if($metode->kategori === 'transfer') Transfer Bank
+                @elseif($metode->kategori === 'ewallet') E-Wallet
+                @else Kasir Tunai
                 @endif
             </strong>
         </div>
         <div class="detail-item">
-            <small>MINIMAL PENARIKAN</small>
+            <small>Minimal Penarikan</small>
             <strong>Rp {{ number_format($metode->minimal_tarik, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item detail-full">
-            <small>PETUNJUK / DESKRIPSI</small>
+            <small>Deskripsi / Petunjuk</small>
             <p>{{ $metode->deskripsi ?: 'Tidak ada petunjuk khusus.' }}</p>
         </div>
         <div class="detail-item">
-            <small>DITAMBAHKAN PADA</small>
+            <small>Ditambahkan</small>
             <strong>{{ $metode->created_at?->format('d M Y, H:i') }} WIB</strong>
         </div>
         <div class="detail-item">
-            <small>TERAKHIR DIPERBARUI</small>
+            <small>Terakhir Diperbarui</small>
             <strong>{{ $metode->updated_at?->format('d M Y, H:i') }} WIB</strong>
         </div>
     </div>

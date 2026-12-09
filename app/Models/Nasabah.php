@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Nasabah extends Authenticatable
@@ -61,5 +62,10 @@ class Nasabah extends Authenticatable
     public function setNameAttribute($value): void
     {
         $this->attributes['nama'] = $value;
+    }
+
+    public function penarikanSaldo(): HasMany
+    {
+        return $this->hasMany(PenarikanSaldo::class, 'nasabah_id');
     }
 }

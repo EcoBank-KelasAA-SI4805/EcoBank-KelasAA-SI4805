@@ -188,3 +188,118 @@ td.empty-table {
     .data-search  { width: 100%; }
     .data-toolbar { flex-direction: column; align-items: flex-start; }
 }
+
+/* Status badge tambahan untuk P-16 Penarikan Saldo */
+.status.pending {
+    background: #fef9c3;
+    color: #854d0e;
+}
+.status.info {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+.status.danger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* =====================================================
+   Custom Confirm Modal – mengganti browser confirm()
+   ===================================================== */
+.gracia-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+    opacity: 0;
+    animation: gracia-fade-in 0.18s ease forwards;
+}
+@keyframes gracia-fade-in {
+    to { opacity: 1; }
+}
+.gracia-modal {
+    background: #fff;
+    border-radius: 16px;
+    width: min(400px, 100%);
+    box-shadow: 0 20px 60px rgba(15,23,42,0.18);
+    overflow: hidden;
+    transform: translateY(10px);
+    animation: gracia-slide-up 0.2s ease forwards;
+}
+@keyframes gracia-slide-up {
+    to { transform: translateY(0); }
+}
+.gracia-modal-icon {
+    background: #fff5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px 20px;
+}
+.gracia-modal-icon span {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #fee2e2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+.gracia-modal-body {
+    padding: 16px 24px 24px;
+    text-align: center;
+}
+.gracia-modal-body h3 {
+    font-family: Manrope, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px;
+}
+.gracia-modal-body p {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0 0 20px;
+    line-height: 1.6;
+}
+.gracia-modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+.gracia-btn-cancel {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all .15s;
+}
+.gracia-btn-cancel:hover {
+    border-color: #94a3b8;
+    color: #334155;
+}
+.gracia-btn-confirm {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: background .15s;
+}
+.gracia-btn-confirm:hover {
+    background: #b91c1c;
+}
