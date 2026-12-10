@@ -16,6 +16,7 @@ use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
+use App\Http\Controllers\PengangkutanController;
 use App\Models\User;
 
 /*
@@ -85,6 +86,13 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::middleware('role:Admin')->group(function () {
         Route::resource('/promo', PromoController::class)->names('admin.promo');
     });
+
+    // P-20 CRUD Pengangkutan ke Pengepul (khusus Admin)
+    Route::middleware('role:Admin')->group(function () {
+    Route::resource('/pengangkutan', PengangkutanController::class)
+        ->parameters(['pengangkutan' => 'pengangkutan'])
+        ->names('admin.pengangkutan');
+});
 
     // P-09 CRUD Jadwal Pengumpulan
     Route::resource('/jadwal', JadwalController::class)->names('admin.jadwal');
