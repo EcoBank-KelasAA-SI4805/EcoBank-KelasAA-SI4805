@@ -413,4 +413,92 @@ class GraceSprint1Test extends TestCase
 
         $this->get(route('admin.metode-penarikan.index'))->assertStatus(403);
     }
+
+    /**
+     * P-12: Admin dapat melihat rekap pencairan per metode penarikan
+     */
+    public function test_p12_admin_rekap_pencairan_per_metode()
+    {
+        $metode = MetodePenarikan::create([
+            'nama_metode'   => 'Transfer Bank BNI',
+            'kategori'      => 'transfer',
+            'minimal_tarik' => 25000,
+            'status_aktif'  => true,
+        ]);
+
+        $nasabah = Nasabah::create([
+            'nama'   => 'Nasabah Rekap',
+            'email'  => 'rekap@ecobank.test',
+            'role'   => 'Nasabah',
+            'status' => 'Aktif',
+            'saldo'  => 300000,
+        ]);
+
+        \App\Models\PenarikanSaldo::create([
+            'nasabah_id'          => $nasabah->id,
+            'metode_penarikan_id' => $metode->id,
+            'jumlah'              => 120000,
+            'status'              => 'selesai',
+        ]);
+
+        $response = $this->get(route('admin.metode-penarikan.rekap'));
+        $response->assertOk();
+        $response->assertSee('Transfer Bank BNI');
+        $response->assertSee('120.000');
+    }
+
+    /**
+     * P-12: Nasabah dapat membuka detail metode aktif dan 404 untuk nonaktif
+     */
+    public function test_p12_nasabah_detail_metode_aktif_dan_nonaktif()
+    {
+        $aktif = MetodePenarikan::create([
+            'nama_metode'   => 'LinkAja Eco',
+            'kategori'      => 'ewallet',
+            'minimal_tarik' => 10000,
+            'status_aktif'  => true,
+        ]);
+
+        $nonaktif = MetodePenarikan::create([
+            'nama_metode'   => 'Jalur Ditutup',
+            'kategori'      => 'tunai',
+            'minimal_tarik' => 10000,
+            'status_aktif'  => false,
+        ]);
+
+        $nasabah = Nasabah::create([
+            'nama'     => 'Nasabah Detail',
+            'email'    => 'detail.p12@ecobank.test',
+            'password' => bcrypt('password'),
+            'role'     => 'Nasabah',
+            'status'   => 'Aktif',
+        ]);
+
+        $this->actingAs($nasabah);
+
+        $this->get(route('metode-penarikan.public.show', $aktif))
+            ->assertOk()
+            ->assertSee('LinkAja Eco');
+
+        $this->get(route('metode-penarikan.public.show', $nonaktif))
+            ->assertStatus(404);
+    }
+
+    /**
+     * P-11 & P-12: Validasi FormRequest menolak input tidak valid
+     */
+    public function test_p11_p12_validasi_form_request()
+    {
+        $this->post(route('admin.rewards.store'), [
+            'nama_reward' => '',
+            'poin_harga'  => 0,
+            'stok'        => -5,
+        ])->assertSessionHasErrors(['nama_reward', 'poin_harga', 'stok']);
+
+        $this->post(route('admin.metode-penarikan.store'), [
+            'nama_metode'   => '',
+            'kategori'      => 'kripto',
+            'minimal_tarik' => -1000,
+        ])->assertSessionHasErrors(['nama_metode', 'kategori', 'minimal_tarik']);
+    }
 }
