@@ -122,7 +122,7 @@ class JenisSampahController extends Controller
     public function destroy(JenisSampah $jenisSampah)
     {
         if ($jenisSampah->sudahDipakai()) {
-            return back()->with('error', 'Jenis sampah tidak dapat dihapus karena sudah dipakai pada setoran. Nonaktifkan saja.');
+            return back()->with('error', 'Jenis sampah tidak dapat dihapus karena sudah dipakai pada setoran atau stok gudang. Nonaktifkan saja.');
         }
 
         $jenisSampah->delete(); // riwayat_harga ikut terhapus (cascade)

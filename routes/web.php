@@ -21,6 +21,7 @@ use App\Http\Controllers\HargaSampahController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
 use App\Http\Controllers\SetoranController;
+use App\Http\Controllers\StokGudangController;
 
 /*
 |--------------------------------------------------------------------------
@@ -118,13 +119,23 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::patch('/metode-penarikan/{metode_penarikan}/status', [MetodePenarikanController::class, 'toggleStatus'])->name('admin.metode-penarikan.status');
     Route::resource('/metode-penarikan', MetodePenarikanController::class)->names('admin.metode-penarikan');
 
-    // P-15 CRUD Setoran Sampah (Muhamad Malik Zhafran Badarudin)
+    // 12. P-15 CRUD Setoran Sampah (Muhamad Malik Zhafran Badarudin)
     Route::resource('/setoran', SetoranController::class)->names('admin.setoran');
 
-    // P-16 CRUD Penarikan Saldo (Gracia Gebriella Sianturi)
+    // 13. P-16 CRUD Penarikan Saldo (Gracia Gebriella Sianturi)
     Route::get('/penarikan-saldo/export-csv', [PenarikanSaldoController::class, 'exportCsv'])->name('admin.penarikan-saldo.export-csv');
     Route::get('/penarikan-saldo/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'cetakStruk'])->name('admin.penarikan-saldo.struk');
     Route::resource('/penarikan-saldo', PenarikanSaldoController::class)->names('admin.penarikan-saldo');
+
+    // 14. P-19 CRUD Inventaris Stok Gudang (Muhammad Dhafin Razaqa)
+    Route::get('/stok', [StokGudangController::class, 'index'])->name('admin.stok.index');
+    Route::get('/stok/riwayat', [StokGudangController::class, 'riwayat'])->name('admin.stok.riwayat');
+    Route::get('/stok/catat', [StokGudangController::class, 'create'])->name('admin.stok.create');
+    Route::post('/stok', [StokGudangController::class, 'store'])->name('admin.stok.store');
+    Route::get('/stok/jenis/{jenisSampah}', [StokGudangController::class, 'show'])->name('admin.stok.show');
+    Route::get('/stok/jenis/{jenisSampah}/opname', [StokGudangController::class, 'opname'])->name('admin.stok.opname');
+    Route::put('/stok/jenis/{jenisSampah}/opname', [StokGudangController::class, 'updateOpname'])->name('admin.stok.opname.update');
+    Route::delete('/stok/mutasi/{mutasi}', [StokGudangController::class, 'destroy'])->name('admin.stok.destroy');
 
     // 10. P-13 CRUD Pengeluaran Operasional
     Route::get('/pengeluaran/export-csv', [PengeluaranController::class, 'exportCsv'])->name('admin.pengeluaran.export-csv');
