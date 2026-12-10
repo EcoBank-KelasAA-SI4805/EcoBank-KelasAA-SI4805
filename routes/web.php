@@ -21,6 +21,7 @@ use App\Http\Controllers\HargaSampahController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
 use App\Http\Controllers\SetoranController;
+use App\Http\Controllers\PenjualanPengepulController;
 
 /*
 |--------------------------------------------------------------------------
@@ -125,6 +126,9 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::get('/penarikan-saldo/export-csv', [PenarikanSaldoController::class, 'exportCsv'])->name('admin.penarikan-saldo.export-csv');
     Route::get('/penarikan-saldo/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'cetakStruk'])->name('admin.penarikan-saldo.struk');
     Route::resource('/penarikan-saldo', PenarikanSaldoController::class)->names('admin.penarikan-saldo');
+
+    // P-17 CRUD Penjualan ke Pengepul (Renaldi)
+    Route::resource('/penjualan', PenjualanPengepulController::class)->names('admin.penjualan');
 
     // 10. P-13 CRUD Pengeluaran Operasional
     Route::get('/pengeluaran/export-csv', [PengeluaranController::class, 'exportCsv'])->name('admin.pengeluaran.export-csv');
