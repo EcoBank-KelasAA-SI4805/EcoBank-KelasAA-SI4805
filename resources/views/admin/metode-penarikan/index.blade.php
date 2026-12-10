@@ -12,7 +12,10 @@
         <h1>Metode Penarikan</h1>
         <p>Kelola jalur pencairan saldo tabungan nasabah (Transfer Bank, E-Wallet, dan Kasir Tunai).</p>
     </div>
-    <a class="btn btn-primary" href="{{ route('admin.metode-penarikan.create') }}">＋ Tambah Metode</a>
+    <div class="heading-actions">
+        <a class="btn btn-outline" href="{{ route('admin.metode-penarikan.rekap') }}">Rekap Pencairan</a>
+        <a class="btn btn-primary" href="{{ route('admin.metode-penarikan.create') }}">＋ Tambah Metode</a>
+    </div>
 </div>
 
 <div class="reward-stats-grid">

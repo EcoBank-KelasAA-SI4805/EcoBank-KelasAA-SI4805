@@ -115,6 +115,7 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::resource('/rewards', RewardController::class)->names('admin.rewards');
 
     // 9. P-12 CRUD Metode Penarikan (Gracia Gebriella Sianturi)
+    Route::get('/metode-penarikan/rekap', [MetodePenarikanController::class, 'rekap'])->name('admin.metode-penarikan.rekap');
     Route::patch('/metode-penarikan/{metode_penarikan}/status', [MetodePenarikanController::class, 'toggleStatus'])->name('admin.metode-penarikan.status');
     Route::resource('/metode-penarikan', MetodePenarikanController::class)->names('admin.metode-penarikan');
 
@@ -143,6 +144,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/katalog-reward', [RewardController::class, 'nasabahIndex'])->name('rewards.public');
     Route::get('/katalog-reward/{reward}', [RewardController::class, 'nasabahShow'])->name('rewards.public.show');
     Route::get('/metode-penarikan', [MetodePenarikanController::class, 'nasabahIndex'])->name('metode-penarikan.public');
+    Route::get('/metode-penarikan/{metodePenarikan}', [MetodePenarikanController::class, 'nasabahShow'])->name('metode-penarikan.public.show');
 
     Route::get('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahIndex'])->name('penarikan-saldo.public');
     Route::get('/penarikan-saldo/ajukan', [PenarikanSaldoController::class, 'nasabahCreate'])->name('penarikan-saldo.public.create');

@@ -49,6 +49,10 @@
                     <strong>Rp {{ number_format($item->minimal_tarik, 0, ',', '.') }}</strong>
                 </div>
                 <p>{{ $item->deskripsi ?: 'Hubungi petugas kasir atau admin bank sampah saat mengajukan pencairan saldo.' }}</p>
+                <div class="reward-card-footer" style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <a class="btn btn-outline" href="{{ route('metode-penarikan.public.show', $item) }}">Lihat Detail</a>
+                    <a class="btn btn-primary" href="{{ route('penarikan-saldo.public.create') }}">Ajukan Tarik</a>
+                </div>
             </article>
         @endforeach
     </div>

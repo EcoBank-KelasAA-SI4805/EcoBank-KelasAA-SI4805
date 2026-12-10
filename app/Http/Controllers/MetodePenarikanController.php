@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MetodePenarikanRequest;
 use App\Models\MetodePenarikan;
+use App\Models\PenarikanSaldo;
 use Illuminate\Http\Request;
 
 class MetodePenarikanController extends Controller
@@ -45,6 +47,30 @@ class MetodePenarikanController extends Controller
         ));
     }
 
+    public function rekap()
+    {
+        $rekapList = MetodePenarikan::query()
+            ->withCount([
+                'penarikanSaldo as total_pengajuan',
+                'penarikanSaldo as jumlah_diajukan' => fn ($query) => $query->where('status', 'diajukan'),
+                'penarikanSaldo as jumlah_selesai' => fn ($query) => $query->where('status', 'selesai'),
+            ])
+            ->withSum([
+                'penarikanSaldo as nominal_dicairkan' => fn ($query) => $query->where('status', 'selesai'),
+            ], 'jumlah')
+            ->orderByDesc('nominal_dicairkan')
+            ->get();
+
+        $totalDicairkan = (float) PenarikanSaldo::where('status', 'selesai')->sum('jumlah');
+        $totalTransaksiSelesai = PenarikanSaldo::where('status', 'selesai')->count();
+
+        return view('admin.metode-penarikan.rekap', compact(
+            'rekapList',
+            'totalDicairkan',
+            'totalTransaksiSelesai'
+        ));
+    }
+
     public function create()
     {
         return view('admin.metode-penarikan.form', [
@@ -53,9 +79,9 @@ class MetodePenarikanController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(MetodePenarikanRequest $request)
     {
-        $data = $this->validateMetode($request);
+        $data = $request->payload();
         $data['status_aktif'] = $request->has('status_aktif')
             ? $request->boolean('status_aktif')
             : true;
@@ -79,9 +105,9 @@ class MetodePenarikanController extends Controller
         ]);
     }
 
-    public function update(Request $request, MetodePenarikan $metodePenarikan)
+    public function update(MetodePenarikanRequest $request, MetodePenarikan $metodePenarikan)
     {
-        $data = $this->validateMetode($request);
+        $data = $request->payload();
         $data['status_aktif'] = $request->boolean('status_aktif');
 
         $metodePenarikan->update($data);
@@ -123,27 +149,12 @@ class MetodePenarikanController extends Controller
         return view('metode-penarikan.index', compact('metodeList', 'kategori'));
     }
 
-    private function validateMetode(Request $request): array
+    public function nasabahShow(MetodePenarikan $metodePenarikan)
     {
-        $validated = $request->validate([
-            'nama_metode' => ['required', 'string', 'max:100'],
-            'kategori' => ['required', 'string', 'in:transfer,ewallet,tunai'],
-            'minimal_tarik' => ['required', 'numeric', 'min:0'],
-            'deskripsi' => ['nullable', 'string', 'max:500'],
-        ], [
-            'nama_metode.required' => 'Nama metode penarikan wajib diisi.',
-            'nama_metode.max' => 'Nama metode penarikan maksimal 100 karakter.',
-            'kategori.required' => 'Kategori jalur penarikan wajib dipilih.',
-            'kategori.in' => 'Kategori jalur harus Tunai, Transfer Bank, atau E-Wallet.',
-            'minimal_tarik.required' => 'Minimal penarikan wajib diisi.',
-            'minimal_tarik.numeric' => 'Minimal penarikan harus berupa angka.',
-            'minimal_tarik.min' => 'Minimal penarikan tidak boleh kurang dari 0.',
-            'deskripsi.max' => 'Deskripsi maksimal 500 karakter.',
-        ]);
+        if (!$metodePenarikan->status_aktif) {
+            abort(404);
+        }
 
-        $validated['nama_metode'] = trim($validated['nama_metode']);
-        $validated['deskripsi'] = isset($validated['deskripsi']) ? trim($validated['deskripsi']) : null;
-
-        return $validated;
+        return view('metode-penarikan.show', ['metode' => $metodePenarikan]);
     }
 }
