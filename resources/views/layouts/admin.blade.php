@@ -93,3 +93,150 @@
                     <span>Jenis Residu</span>
                 </a>
             </nav>
+
+            <div class="nav-section-title">OPERASIONAL</div>
+            <nav class="side-nav">
+                <a href="{{ route('residu.index') }}" class="{{ request()->routeIs('residu.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                    <span>Pencatatan Residu</span>
+                </a>
+                    @if($isAdmin)
+                    <a href="{{ route('admin.pengangkutan.index') }}" class="{{ request()->routeIs('admin.pengangkutan.*') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h11v12H3z"/>
+                            <path d="M14 10h4l3 4v4h-7z"/>
+                            <circle cx="7.5" cy="18" r="2"/>
+                            <circle cx="17.5" cy="18" r="2"/>
+                        </svg>
+                        <span>Pengangkutan</span>
+                    </a>
+                @endif       <a href="{{ route('admin.pengeluaran.index') }}" class="{{ request()->routeIs('admin.pengeluaran.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                    <span>Pengeluaran Kas</span>
+                </a>
+                <a href="{{ route('admin.pengumuman.index') }}" class="{{ request()->routeIs('admin.pengumuman.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                    <span>Pengumuman</span>
+                </a>
+            </nav>
+
+            <div class="nav-section-title">SISTEM & INFORMASI</div>
+            <nav class="side-nav">
+                @if($isAdmin)
+                    <a href="{{ route('admin.users') }}" class="{{ request()->routeIs('admin.users') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+                        <span>Kelola Pengguna</span>
+                    </a>
+                @endif
+                <a href="{{ route('admin.transactions') }}" class="{{ request()->routeIs('admin.transactions') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+                    <span>Transaksi</span>
+                </a>
+                <a href="{{ route('admin.reports') }}" class="{{ request()->routeIs('admin.reports') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    <span>Laporan</span>
+                </a>
+                <a href="{{ route('pengumuman.public') }}" class="{{ request()->routeIs('pengumuman.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                    <span>Papan Info Publik</span>
+                </a>
+            </nav>
+        @endif
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <div class="help-icon">✦</div>
+                <strong>EcoBank Terpadu</strong>
+                @if($isNasabah)
+                    <p>Akses informasi resmi dan jadwal operasional bank sampah.</p>
+                    <a href="{{ route('pengumuman.public') }}">Papan Info Publik</a>
+                @else
+                    <p>Seluruh modul bank sampah terhubung dalam satu sistem.</p>
+                    <a href="{{ route('pengumuman.public') }}">Buka Papan Pengumuman</a>
+                @endif
+            </div>
+            <div class="profile-mini">
+                <div class="avatar">{{ Auth::check() ? strtoupper(substr(Auth::user()->name, 0, 2)) : 'EB' }}</div>
+                <div style="flex: 1; min-width: 0;">
+                    <strong style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        {{ Auth::check() ? Auth::user()->name : 'Tamu (Warga)' }}
+                    </strong>
+                    @php
+                        $role = Auth::check() ? Auth::user()->role : 'Tamu';
+                        $roleClass = match(strtolower($role)) {
+                            'admin' => 'role-admin',
+                            'petugas' => 'role-petugas',
+                            'nasabah' => 'role-nasabah',
+                            default => 'role-guest'
+                        };
+                    @endphp
+                    <span class="role-badge {{ $roleClass }}" style="padding: 2px 7px; font-size: 9.5px; margin-top: 3px;">
+                        {{ ucfirst($role) }}
+                    </span>
+                </div>
+                @if(Auth::check())
+                    <a href="{{ route('logout') }}" title="Keluar / Logout" class="action-btn delete" style="padding: 4px 8px; font-size: 11px;">Keluar</a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-primary btn-sm" style="padding: 4px 10px; font-size: 11px;">Masuk</a>
+                @endif
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu navigasi">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="breadcrumb">
+                <span>EcoBank</span>
+                <span>/</span>
+                <strong>@yield('breadcrumb', $isNasabah ? 'Papan Info Publik' : 'Dashboard')</strong>
+            </div>
+            <div class="top-actions">
+                <a href="{{ route('pengumuman.public') }}" class="icon-button" title="Papan Pengumuman Publik">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                </a>
+                @if(Auth::check())
+                    <div class="top-user" style="cursor: pointer;" onclick="if(confirm('Apakah Anda ingin keluar (logout)?')) { window.location.href='{{ route('logout') }}'; }" title="Klik untuk keluar akun">
+                        <div class="avatar small">{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</div>
+                        <span>{{ Auth::user()->name }}</span>
+                        <span class="role-badge {{ $roleClass }}" style="font-size: 9px; padding: 2px 6px;">{{ Auth::user()->role }}</span>
+                        <b style="color: #ef4444; margin-left: 4px; font-size: 11px;">Keluar ↗</b>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-outline btn-sm">Masuk</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Daftar Nasabah</a>
+                @endif
+            </div>
+        </header>
+
+        <section class="page-content">
+            @if(session('success'))
+                <div class="flash-container">
+                    <div class="flash-msg success">
+                        <span>✓ {{ session('success') }}</span>
+                        <button type="button" class="close-flash" onclick="this.parentElement.parentElement.remove()">✕</button>
+                    </div>
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="flash-container">
+                    <div class="flash-msg error">
+                        <span>⚠ {{ session('error') }}</span>
+                        <button type="button" class="close-flash" onclick="this.parentElement.parentElement.remove()">✕</button>
+                    </div>
+                </div>
+            @endif
+
+            @yield('content')
+        </section>
+
+        <footer class="footer">© {{ date('Y') }} EcoBank · Sistem Informasi Pengelolaan Bank Sampah Terpadu</footer>
+    </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="{{ asset('js/ecobank.js') }}?v={{ filemtime(public_path('js/ecobank.js')) }}"></script>
+@stack('scripts')
+</body>
+</html>
