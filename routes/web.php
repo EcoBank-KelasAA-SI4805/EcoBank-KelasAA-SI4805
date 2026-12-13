@@ -12,6 +12,8 @@ use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\MetodePenarikanController;
+use App\Http\Controllers\JenisResiduController;
+use App\Http\Controllers\ResiduController;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +48,14 @@ Route::get('/pengumuman', [PengumumanController::class, 'publicIndex'])->name('p
 Route::get('/portal-pengumuman', [PengumumanController::class, 'publicIndex'])->name('pengumuman.index');
 Route::get('/pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.public.show');
 Route::get('/portal-pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.show');
+
+// --------------------------------------------------------------------------
+// MODUL RESIDU (P-05 & P-06: Jenis Residu & Pencatatan Residu)
+// --------------------------------------------------------------------------
+Route::middleware(['auth', 'role:Admin,Petugas'])->group(function () {
+    Route::resource('jenis-residu', JenisResiduController::class);
+    Route::resource('residu', ResiduController::class);
+});
 
 // --------------------------------------------------------------------------
 // PANEL OPERASIONAL & MASTER DATA (KHUSUS ADMIN & PETUGAS)
