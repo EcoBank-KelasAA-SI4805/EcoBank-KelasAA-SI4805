@@ -9,7 +9,11 @@ class PengangkutanController extends Controller
 {
     public function index(Request $request)
     {
-        $status = $request->input('status');
+        $validated = $request->validate([
+    'status' => ['nullable', 'in:dijadwalkan,di jalan,selesai'],
+]);
+
+$status = $validated['status'] ?? null;
 
         $angkut = Angkut::query()
             ->when($status, fn ($q) => $q->where('status', $status))
