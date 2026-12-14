@@ -77,12 +77,10 @@ $status = $validated['status'] ?? null;
     private function validated(Request $request): array
     {
         return $request->validate([
-            'id_pengepul' => ['required', 'integer'],
-            'id_kendaraan' => ['required', 'integer'],
-            'sopir' => ['required', 'string', 'max:255'],
-            'muatan_kg' => ['required', 'numeric', 'min:0.01'],
-            'tanggal' => ['required', 'date'],
-            'status' => ['required', 'in:dijadwalkan,di jalan,selesai'],
+    'id_pengepul' => ['required', 'integer', 'min:1'],
+    'id_kendaraan' => ['required', 'integer', 'min:1'],
+    'sopir' => ['required', 'string', 'max:255'],
+    'muatan_kg' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
         ]);
     }
 }
