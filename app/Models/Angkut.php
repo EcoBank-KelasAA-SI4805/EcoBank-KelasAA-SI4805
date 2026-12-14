@@ -6,6 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Angkut extends Model
 {
+        public const STATUS_DIJADWALKAN = 'dijadwalkan';
+    public const STATUS_DI_JALAN = 'di jalan';
+    public const STATUS_SELESAI = 'selesai';
+
+    public const STATUSES = [
+        self::STATUS_DIJADWALKAN,
+        self::STATUS_DI_JALAN,
+        self::STATUS_SELESAI,
+    ];
     protected $table = 'angkut';
 
     protected $fillable = [

@@ -4,16 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Angkut;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PengangkutanController extends Controller
 {
     public function index(Request $request)
     {
         $validated = $request->validate([
-    'status' => ['nullable', 'in:dijadwalkan,di jalan,selesai'],
-]);
+            'status' => ['nullable', Rule::in(Angkut::STATUSES)],
+        ]);
 
-$status = $validated['status'] ?? null;
+        $status = $validated['status'] ?? null;
 
         $angkut = Angkut::query()
             ->when($status, fn ($q) => $q->where('status', $status))
@@ -77,10 +78,12 @@ $status = $validated['status'] ?? null;
     private function validated(Request $request): array
     {
         return $request->validate([
-    'id_pengepul' => ['required', 'integer', 'min:1'],
-    'id_kendaraan' => ['required', 'integer', 'min:1'],
-    'sopir' => ['required', 'string', 'max:255'],
-    'muatan_kg' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
+            'id_pengepul' => ['required', 'integer', 'min:1'],
+            'id_kendaraan' => ['required', 'integer', 'min:1'],
+            'sopir' => ['required', 'string', 'max:255'],
+            'muatan_kg' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
+            'tanggal' => ['required', 'date'],
+            'status' => ['required', Rule::in(Angkut::STATUSES)],
         ]);
     }
 }
