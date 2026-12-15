@@ -10,5 +10,5 @@ class PengepulController extends Controller
  public function show(Pengepul $pengepul) { return view('admin.pengepul.show',compact('pengepul')); }
  public function edit(Pengepul $pengepul) { return view('admin.pengepul.form',['pengepul'=>$pengepul,'isEdit'=>true]); }
  public function update(Request $request,Pengepul $pengepul) { $data=$request->validate(['nama'=>'required|string|max:120','kontak'=>'required|string|max:50','alamat'=>'required|string|max:1000','jenis_dibeli'=>'required|string|max:1000']); $pengepul->update($data); return redirect()->route('admin.pengepul.show',$pengepul)->with('success','Data pengepul berhasil diperbarui.'); }
- public function destroy(Pengepul $pengepul) { $pengepul->delete(); return redirect()->route('admin.pengepul.index')->with('success','Data pengepul berhasil dihapus.'); }
+ public function destroy(Pengepul $pengepul) { if (\App\Models\Angkut::where('id_pengepul', $pengepul->id)->exists()) { return back()->with('error','Pengepul tidak bisa dihapus karena sudah dipakai data pengangkutan.'); } $pengepul->delete(); return redirect()->route('admin.pengepul.index')->with('success','Data pengepul berhasil dihapus.'); }
 }
