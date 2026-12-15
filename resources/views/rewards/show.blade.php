@@ -15,6 +15,13 @@
     <a class="btn btn-outline" href="{{ route('rewards.public') }}">← Kembali ke Katalog</a>
 </div>
 
+@if (session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if ($errors->any())
+    <div class="alert alert-danger">{{ $errors->first() }}</div>
+@endif
+
 <div class="panel" style="max-width:780px;">
     <div class="detail-grid">
         <div class="detail-item">
@@ -44,5 +51,25 @@
             <p>{{ $reward->deskripsi ?: 'Silakan hubungi petugas bank sampah untuk informasi lebih lanjut terkait penukaran reward ini.' }}</p>
         </div>
     </div>
+
+    @if (auth()->user()->isNasabah())
+        <div style="margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <span>Poin kamu: <strong>{{ number_format(auth()->user()->poin ?? 0, 0, ',', '.') }}</strong></span>
+
+            @if ($reward->stok > 0 && (auth()->user()->poin ?? 0) >= $reward->poin_harga)
+                <form method="POST" action="{{ route('penukaran.store', $reward) }}"
+                      onsubmit="return confirm('Tukar {{ $reward->poin_harga }} poin dengan {{ $reward->nama_reward }}?')">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">Tukar Sekarang</button>
+                </form>
+            @else
+                <button type="button" class="btn btn-outline" disabled>
+                    {{ $reward->stok > 0 ? 'Poin Tidak Cukup' : 'Stok Habis' }}
+                </button>
+            @endif
+
+            <a class="btn btn-outline" href="{{ route('penukaran.index') }}">Riwayat Penukaran</a>
+        </div>
+    @endif
 </div>
 @endsection
