@@ -15,11 +15,10 @@
     <a class="btn btn-outline" href="{{ route('rewards.public') }}">← Kembali ke Katalog</a>
 </div>
 
-@if (session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
-@endif
 @if ($errors->any())
-    <div class="alert alert-danger">{{ $errors->first() }}</div>
+    <div class="flash-container">
+        <div class="flash-msg error"><span>⚠ {{ $errors->first() }}</span></div>
+    </div>
 @endif
 
 <div class="panel" style="max-width:780px;">
@@ -53,7 +52,7 @@
     </div>
 
     @if (auth()->user()->isNasabah())
-        <div style="margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="margin:20px 0 0;padding:0 4px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
             <span>Poin kamu: <strong>{{ number_format(auth()->user()->poin ?? 0, 0, ',', '.') }}</strong></span>
 
             @if ($reward->stok > 0 && (auth()->user()->poin ?? 0) >= $reward->poin_harga)
