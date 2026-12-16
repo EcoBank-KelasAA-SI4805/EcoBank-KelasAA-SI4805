@@ -249,4 +249,61 @@ class PenjualanPengepulController extends Controller
             ->route('admin.penjualan.index')
             ->with('success', 'Data penjualan berhasil dihapus dan stok gudang telah dikembalikan.');
     }
+
+    /**
+     * Export laporan penjualan ke pengepul dalam format CSV (P-17)
+     */
+    public function exportCsv(Request $request)
+    {
+        [$query] = $this->buildFilteredQuery($request);
+        $items = $query->orderBy('tanggal_penjualan', 'desc')->latest('id')->get();
+
+        $filename = 'laporan-penjualan-pengepul-' . now()->format('Ymd-His') . '.csv';
+
+        return response()->streamDownload(function () use ($items) {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($handle, ['No', 'Tanggal', 'Pengepul', 'Jenis Sampah', 'Berat (kg)', 'Harga Jual/kg (Rp)', 'Total Pendapatan (Rp)', 'Catatan']);
+
+            foreach ($items as $index => $item) {
+                fputcsv($handle, [
+                    $index + 1,
+                    $item->tanggal_penjualan?->format('Y-m-d') ?? $item->tanggal_penjualan,
+                    $item->pengepul->nama ?? '-',
+                    $item->jenisSampah->nama_jenis ?? '-',
+                    (float) $item->berat_kg,
+                    (float) $item->harga_jual_per_kg,
+                    (float) $item->total_pendapatan,
+                    $item->catatan ?? '-',
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * Cetak laporan penjualan ke pengepul (P-17)
+     */
+    public function cetak(Request $request)
+    {
+        [$query, $q, $pengepulId, $jenisSampahId, $startDate, $endDate] = $this->buildFilteredQuery($request);
+
+        $items = $query->orderBy('tanggal_penjualan', 'desc')->latest('id')->get();
+        $totalPendapatan = $items->sum('total_pendapatan');
+        $totalBerat = $items->sum('berat_kg');
+
+        return view('admin.penjualan.cetak', compact(
+            'items',
+            'q',
+            'pengepulId',
+            'jenisSampahId',
+            'startDate',
+            'endDate',
+            'totalPendapatan',
+            'totalBerat'
+        ));
+    }
 }

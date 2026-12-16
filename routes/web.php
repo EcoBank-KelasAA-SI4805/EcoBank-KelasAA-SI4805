@@ -128,6 +128,8 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::resource('/penarikan-saldo', PenarikanSaldoController::class)->names('admin.penarikan-saldo');
 
     // P-17 CRUD Penjualan ke Pengepul (Renaldi)
+    Route::get('/penjualan/export-csv', [PenjualanPengepulController::class, 'exportCsv'])->name('admin.penjualan.export-csv');
+    Route::get('/penjualan/cetak', [PenjualanPengepulController::class, 'cetak'])->name('admin.penjualan.cetak');
     Route::resource('/penjualan', PenjualanPengepulController::class)->names('admin.penjualan');
 
     // 10. P-13 CRUD Pengeluaran Operasional

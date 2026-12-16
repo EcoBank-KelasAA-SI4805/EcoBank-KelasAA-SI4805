@@ -45,6 +45,8 @@
         <p>Catat transaksi penjualan sampah terkumpul ke pengepul, pantau total pendapatan, dan sesuaikan stok gudang secara otomatis.</p>
     </div>
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <a class="act-btn" style="height: 38px; padding: 0 14px; font-size: 12px;" href="{{ route('admin.penjualan.export-csv', request()->query()) }}">Export CSV</a>
+        <a class="act-btn" style="height: 38px; padding: 0 14px; font-size: 12px;" href="{{ route('admin.penjualan.cetak', request()->query()) }}" target="_blank">Cetak Laporan</a>
         <a class="btn-create-penjualan" href="{{ route('admin.penjualan.create') }}">
             <span>+ Catat Penjualan</span>
         </a>
