@@ -63,4 +63,19 @@ class RenaldiPbiTest extends DuskTestCase
                 ->assertSee($judulUnik);
         });
     }
+
+    public function test_admin_can_view_penjualan_pengepul_and_cetak_laporan(): void
+    {
+        $admin = $this->ensureAdmin();
+
+        $this->browse(function (Browser $browser) use ($admin) {
+            $browser->loginAs($admin)
+                ->visit('/admin/penjualan')
+                ->assertSee('Penjualan ke Pengepul')
+                ->visit('/admin/penjualan/create')
+                ->assertSee('Catat Penjualan ke Pengepul')
+                ->visit('/admin/penjualan/cetak')
+                ->assertSee('Laporan Penjualan ke Pengepul');
+        });
+    }
 }
