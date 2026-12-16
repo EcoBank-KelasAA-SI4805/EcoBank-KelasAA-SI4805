@@ -165,4 +165,88 @@ class PenjualanPengepulController extends Controller
 
         return view('admin.penjualan.show', compact('penjualan'));
     }
+
+    /**
+     * Form ubah data penjualan ke pengepul (P-17 - Update)
+     */
+    public function edit(PenjualanPengepul $penjualan)
+    {
+        $daftarPengepul = Pengepul::orderBy('nama')->get();
+        $daftarJenisSampah = JenisSampah::orderBy('nama_jenis')->get();
+
+        return view('admin.penjualan.form', [
+            'penjualan' => $penjualan,
+            'isEdit' => true,
+            'daftarPengepul' => $daftarPengepul,
+            'daftarJenisSampah' => $daftarJenisSampah,
+        ]);
+    }
+
+    /**
+     * Perbarui data penjualan & hitung ulang stok gudang secara atomik (P-17 - Update)
+     */
+    public function update(Request $request, PenjualanPengepul $penjualan)
+    {
+        $data = $request->validate([
+            'pengepul_id' => ['required', 'integer', 'exists:pengepul,id'],
+            'jenis_sampah_id' => ['required', 'integer', 'exists:jenis_sampah,id'],
+            'tanggal_penjualan' => ['required', 'date'],
+            'berat_kg' => ['required', 'numeric', 'gt:0'],
+            'harga_jual_per_kg' => ['required', 'numeric', 'gt:0'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        DB::transaction(function () use ($data, $penjualan) {
+            // Kembalikan stok lama terlebih dahulu
+            $jenisLama = JenisSampah::lockForUpdate()->findOrFail($penjualan->jenis_sampah_id);
+            $jenisLama->increment('stok_kg', (float) $penjualan->berat_kg);
+
+            // Cek & kurangi stok pada jenis sampah baru
+            $jenisBaru = ((int) $data['jenis_sampah_id'] === (int) $jenisLama->id)
+                ? $jenisLama->fresh()
+                : JenisSampah::lockForUpdate()->findOrFail($data['jenis_sampah_id']);
+
+            if ((float) $jenisBaru->stok_kg < (float) $data['berat_kg']) {
+                throw ValidationException::withMessages([
+                    'berat_kg' => 'Stok gudang tidak mencukupi. Stok tersedia: '
+                        . number_format((float) $jenisBaru->stok_kg, 2, ',', '.') . ' kg.',
+                ]);
+            }
+
+            $jenisBaru->decrement('stok_kg', (float) $data['berat_kg']);
+
+            $penjualan->update([
+                'pengepul_id' => $data['pengepul_id'],
+                'jenis_sampah_id' => $data['jenis_sampah_id'],
+                'tanggal_penjualan' => $data['tanggal_penjualan'],
+                'berat_kg' => $data['berat_kg'],
+                'harga_jual_per_kg' => $data['harga_jual_per_kg'],
+                'total_pendapatan' => round((float) $data['berat_kg'] * (float) $data['harga_jual_per_kg'], 2),
+                'catatan' => $data['catatan'] ?? null,
+            ]);
+        });
+
+        return redirect()
+            ->route('admin.penjualan.show', $penjualan)
+            ->with('success', 'Data penjualan berhasil diperbarui dan stok gudang telah disesuaikan.');
+    }
+
+    /**
+     * Hapus transaksi penjualan & kembalikan stok gudang secara atomik (P-17 - Delete)
+     */
+    public function destroy(PenjualanPengepul $penjualan)
+    {
+        DB::transaction(function () use ($penjualan) {
+            $jenisSampah = JenisSampah::lockForUpdate()->find($penjualan->jenis_sampah_id);
+            if ($jenisSampah) {
+                $jenisSampah->increment('stok_kg', (float) $penjualan->berat_kg);
+            }
+
+            $penjualan->delete();
+        });
+
+        return redirect()
+            ->route('admin.penjualan.index')
+            ->with('success', 'Data penjualan berhasil dihapus dan stok gudang telah dikembalikan.');
+    }
 }
