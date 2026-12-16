@@ -7,6 +7,12 @@ use Illuminate\Support\Facades\Hash;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
+/**
+ * Laravel Dusk Browser Tests — PBI Renaldi (102022400120)
+ * - Sprint 1: P-13 (SCRUM-20) CRUD Pengeluaran Operasional
+ * - Sprint 1: P-14 (SCRUM-21) CRUD Pengumuman
+ * - Sprint 2: P-17 (SCRUM-24) CRUD Penjualan ke Pengepul
+ */
 class RenaldiPbiTest extends DuskTestCase
 {
     private function ensureAdmin(): Nasabah
@@ -22,7 +28,10 @@ class RenaldiPbiTest extends DuskTestCase
         );
     }
 
-    public function test_admin_can_create_and_view_pengeluaran_operasional(): void
+    /**
+     * Sprint 1 · P-13 (SCRUM-20) — CRUD Pengeluaran Operasional
+     */
+    public function test_p13_admin_can_create_and_view_pengeluaran_operasional(): void
     {
         $admin = $this->ensureAdmin();
         $keteranganUnik = 'Pembelian karung dusk test ' . now()->timestamp;
@@ -44,7 +53,10 @@ class RenaldiPbiTest extends DuskTestCase
         });
     }
 
-    public function test_admin_can_create_pinned_pengumuman_and_view_on_public_portal(): void
+    /**
+     * Sprint 1 · P-14 (SCRUM-21) — CRUD Pengumuman
+     */
+    public function test_p14_admin_can_create_pinned_pengumuman_and_view_on_public_portal(): void
     {
         $admin = $this->ensureAdmin();
         $judulUnik = 'Pengumuman Dusk Test ' . now()->timestamp;
@@ -64,7 +76,10 @@ class RenaldiPbiTest extends DuskTestCase
         });
     }
 
-    public function test_admin_can_view_penjualan_pengepul_and_cetak_laporan(): void
+    /**
+     * Sprint 2 · P-17 (SCRUM-24) — CRUD Penjualan ke Pengepul
+     */
+    public function test_p17_admin_can_view_penjualan_pengepul_and_cetak_laporan(): void
     {
         $admin = $this->ensureAdmin();
 
