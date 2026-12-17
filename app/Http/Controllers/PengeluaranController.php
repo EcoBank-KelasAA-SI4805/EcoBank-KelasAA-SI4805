@@ -154,14 +154,7 @@ class PengeluaranController extends Controller
      */
     public function create()
     {
-        $daftarKategori = [
-            'Operasional Kantor',
-            'BBM & Transportasi',
-            'Pemeliharaan & Servis',
-            'Konsumsi Kegiatan',
-            'Peralatan & ATK',
-            'Lainnya'
-        ];
+        $daftarKategori = self::DAFTAR_KATEGORI;
 
         $pengeluaran = new Pengeluaran([
             'tanggal' => now()->format('Y-m-d')
@@ -206,14 +199,7 @@ class PengeluaranController extends Controller
      */
     public function edit(Pengeluaran $pengeluaran)
     {
-        $daftarKategori = [
-            'Operasional Kantor',
-            'BBM & Transportasi',
-            'Pemeliharaan & Servis',
-            'Konsumsi Kegiatan',
-            'Peralatan & ATK',
-            'Lainnya'
-        ];
+        $daftarKategori = Self::DAFTAR_KATEGORI;
 
         return view('admin.pengeluaran.form', [
             'pengeluaran' => $pengeluaran,

@@ -20,6 +20,11 @@ class JenisSampah extends Model
         return $this->hasMany(RiwayatHarga::class, 'jenis_sampah_id');
     }
 
+    public function mutasiStok(): HasMany
+    {
+        return $this->hasMany(MutasiStok::class, 'jenis_sampah_id');
+    }
+
     public function scopeAktif($query)
     {
         return $query->where('status_aktif', true);
@@ -33,6 +38,8 @@ class JenisSampah extends Model
     public function sudahDipakai(): bool
     {
         return Schema::hasTable('detail_setoran')
-            && DB::table('detail_setoran')->where('jenis_sampah_id', $this->id)->exists();
+            && DB::table('detail_setoran')->where('jenis_sampah_id', $this->id)->exists()
+            || (Schema::hasTable('mutasi_stok')
+            && DB::table('mutasi_stok')->where('jenis_sampah_id', $this->id)->exists());
     }
 }
