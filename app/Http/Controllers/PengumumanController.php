@@ -7,10 +7,8 @@ use Illuminate\Http\Request;
 
 class PengumumanController extends Controller
 {
-    private const KATEGORI_DEFAULT = 'Info Umum';
-
     private const DAFTAR_KATEGORI = [
-        self::KATEGORI_DEFAULT,
+        'Info Umum',
         'Jadwal',
         'Promo',
         'Kegiatan',
@@ -83,10 +81,7 @@ class PengumumanController extends Controller
         ]);
     }
 
-    /**
-     * Simpan pengumuman baru (P-14 - Create)
-     */
-    public function store(Request $request)
+    private function validatePengumuman(Request $request): array
     {
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:150'],
@@ -98,7 +93,15 @@ class PengumumanController extends Controller
         $data['kategori'] = $data['kategori'] ?: self::KATEGORI_DEFAULT;
         $data['is_pinned'] = $request->boolean('is_pinned');
 
-        Pengumuman::create($data);
+        return $data;
+    }
+
+    /**
+     * Simpan pengumuman baru (P-14 - Create)
+     */
+    public function store(Request $request)
+    {
+        Pengumuman::create($this->validatePengumuman($request));
 
         return redirect()
             ->route('admin.pengumuman.index')
@@ -129,17 +132,7 @@ class PengumumanController extends Controller
      */
     public function update(Request $request, Pengumuman $pengumuman)
     {
-        $data = $request->validate([
-            'judul' => ['required', 'string', 'max:150'],
-            'kategori' => ['nullable', 'string', 'max:50'],
-            'tanggal_tayang' => ['required', 'date'],
-            'isi' => ['required', 'string', 'max:3000'],
-        ]);
-
-        $data['kategori'] = $data['kategori'] ?: self::KATEGORI_DEFAULT;
-        $data['is_pinned'] = $request->boolean('is_pinned');
-
-        $pengumuman->update($data);
+        $pengumuman->update($this->validatePengumuman($request));
 
         return redirect()
             ->route('admin.pengumuman.show', $pengumuman)
