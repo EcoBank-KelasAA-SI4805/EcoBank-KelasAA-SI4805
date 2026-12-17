@@ -18,6 +18,8 @@ use App\Http\Controllers\MetodePenarikanController;
 use App\Http\Controllers\PenarikanSaldoController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
+use App\Http\Controllers\KegiatanController;
+use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
 use App\Http\Controllers\SetoranController;
@@ -58,12 +60,19 @@ Route::get('/portal-pengumuman', [PengumumanController::class, 'publicIndex'])->
 Route::get('/pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.public.show');
 Route::get('/portal-pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.show');
 
+
 // --------------------------------------------------------------------------
 // MODUL RESIDU (P-15 & P-16: Jenis Residu & Pencatatan Residu)
 // --------------------------------------------------------------------------
 Route::middleware(['auth', 'role:Admin,Petugas'])->group(function () {
     Route::resource('jenis-residu', JenisResiduController::class);
     Route::resource('residu', ResiduController::class);
+
+    // P-21: Kegiatan Penyuluhan & Peserta (Naila)
+    Route::resource('kegiatan', KegiatanController::class);
+    Route::post('kegiatan/{kegiatan}/peserta', [PesertaController::class, 'store'])->name('peserta.store');
+    Route::patch('peserta/{peserta}/hadir', [PesertaController::class, 'updateHadir'])->name('peserta.hadir');
+    Route::delete('peserta/{peserta}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
 });
 
 // --------------------------------------------------------------------------
@@ -128,9 +137,12 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::resource('/penarikan-saldo', PenarikanSaldoController::class)->names('admin.penarikan-saldo');
 
     // 10. P-13 CRUD Pengeluaran Operasional
+    Route::get('/pengeluaran/export-csv', [PengeluaranController::class, 'exportCsv'])->name('admin.pengeluaran.export-csv');
+    Route::get('/pengeluaran/cetak', [PengeluaranController::class, 'cetak'])->name('admin.pengeluaran.cetak');
     Route::resource('/pengeluaran', PengeluaranController::class)->names('admin.pengeluaran');
 
     // 11. P-14 CRUD Pengumuman & Informasi (Kelola Pengumuman)
+    Route::patch('/pengumuman/{pengumuman}/pin', [PengumumanController::class, 'togglePin'])->name('admin.pengumuman.pin');
     Route::resource('/pengumuman', PengumumanController::class)->names('admin.pengumuman');
 });
 
