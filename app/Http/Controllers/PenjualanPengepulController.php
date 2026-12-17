@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ExportsCsv;
 use App\Models\JenisSampah;
 use App\Models\Pengepul;
 use App\Models\PenjualanPengepul;
@@ -12,21 +13,17 @@ use Illuminate\Validation\ValidationException;
 
 class PenjualanPengepulController extends Controller
 {
-    private function extractFilters(Request $request): array
-    {
-        return [
-            'q' => trim((string) $request->input('q', '')),
-            'pengepulId' => trim((string) $request->input('pengepul_id', '')),
-            'jenisSampahId' => trim((string) $request->input('jenis_sampah_id', '')),
-            'startDate' => trim((string) $request->input('start_date', '')),
-            'endDate' => trim((string) $request->input('end_date', '')),
-        ];
-    }
+    use ExportsCsv;
 
-    private function buildFilteredQuery(array $filters)
+    private function buildFilteredQuery(Request $request): array
     {
+        $q = trim((string) $request->input('q', ''));
+        $pengepulId = trim((string) $request->input('pengepul_id', ''));
+        $jenisSampahId = trim((string) $request->input('jenis_sampah_id', ''));
+        $startDate = trim((string) $request->input('start_date', ''));
+        $endDate = trim((string) $request->input('end_date', ''));
+
         $query = PenjualanPengepul::with(['pengepul', 'jenisSampah', 'petugas']);
-        $q = $filters['q'];
 
         if ($q !== '') {
             $query->where(function ($sub) use ($q) {
@@ -36,23 +33,23 @@ class PenjualanPengepulController extends Controller
             });
         }
 
-        if ($filters['pengepulId'] !== '' && $filters['pengepulId'] !== 'Semua') {
-            $query->where('pengepul_id', $filters['pengepulId']);
+        if ($pengepulId !== '' && $pengepulId !== 'Semua') {
+            $query->where('pengepul_id', $pengepulId);
         }
 
-        if ($filters['jenisSampahId'] !== '' && $filters['jenisSampahId'] !== 'Semua') {
-            $query->where('jenis_sampah_id', $filters['jenisSampahId']);
+        if ($jenisSampahId !== '' && $jenisSampahId !== 'Semua') {
+            $query->where('jenis_sampah_id', $jenisSampahId);
         }
 
-        if ($filters['startDate'] !== '') {
-            $query->whereDate('tanggal_penjualan', '>=', $filters['startDate']);
+        if ($startDate !== '') {
+            $query->whereDate('tanggal_penjualan', '>=', $startDate);
         }
 
-        if ($filters['endDate'] !== '') {
-            $query->whereDate('tanggal_penjualan', '<=', $filters['endDate']);
+        if ($endDate !== '') {
+            $query->whereDate('tanggal_penjualan', '<=', $endDate);
         }
 
-        return $query;
+        return [$query, $q, $pengepulId, $jenisSampahId, $startDate, $endDate];
     }
 
     private function validatePenjualan(Request $request): array
@@ -83,34 +80,26 @@ class PenjualanPengepulController extends Controller
     {
         $berat = (float) $data['berat_kg'];
         $harga = (float) $data['harga_jual_per_kg'];
-
-        $payload = [
-            'pengepul_id' => $data['pengepul_id'],
-            'jenis_sampah_id' => $data['jenis_sampah_id'],
-            'tanggal_penjualan' => $data['tanggal_penjualan'],
-            'berat_kg' => $berat,
-            'harga_jual_per_kg' => $harga,
-            'total_pendapatan' => round($berat * $harga, 2),
-            'catatan' => $data['catatan'] ?? null,
-        ];
+        $data['berat_kg'] = $berat;
+        $data['harga_jual_per_kg'] = $harga;
+        $data['total_pendapatan'] = round($berat * $harga, 2);
 
         if ($petugasId !== null) {
-            $payload['petugas_id'] = $petugasId;
+            $data['petugas_id'] = $petugasId;
         }
 
-        return $payload;
+        return $data;
     }
 
     public function index(Request $request)
     {
-        $filters = $this->extractFilters($request);
-        $query = $this->buildFilteredQuery($filters);
+        [$query, $q, $pengepulId, $jenisSampahId, $startDate, $endDate] = $this->buildFilteredQuery($request);
 
-        $isFiltered = $filters['q'] !== ''
-            || ($filters['pengepulId'] !== '' && $filters['pengepulId'] !== 'Semua')
-            || ($filters['jenisSampahId'] !== '' && $filters['jenisSampahId'] !== 'Semua')
-            || $filters['startDate'] !== ''
-            || $filters['endDate'] !== '';
+        $isFiltered = $q !== ''
+            || ($pengepulId !== '' && $pengepulId !== 'Semua')
+            || ($jenisSampahId !== '' && $jenisSampahId !== 'Semua')
+            || $startDate !== ''
+            || $endDate !== '';
 
         $totalPendapatan = (clone $query)->sum('total_pendapatan');
         $totalBerat = (clone $query)->sum('berat_kg');
@@ -120,15 +109,14 @@ class PenjualanPengepulController extends Controller
         $penjualan = $query->paginate(10);
         $penjualan->withQueryString();
 
-        return view('admin.penjualan.index', array_merge($filters, [
-            'penjualan' => $penjualan,
-            'isFiltered' => $isFiltered,
-            'totalPendapatan' => $totalPendapatan,
-            'totalBerat' => $totalBerat,
-            'totalTransaksi' => $totalTransaksi,
-            'daftarPengepul' => Pengepul::orderBy('nama')->get(),
-            'daftarJenisSampah' => JenisSampah::orderBy('nama_jenis')->get(),
-        ]));
+        $daftarPengepul = Pengepul::orderBy('nama')->get();
+        $daftarJenisSampah = JenisSampah::orderBy('nama_jenis')->get();
+
+        return view('admin.penjualan.index', compact(
+            'penjualan', 'q', 'pengepulId', 'jenisSampahId', 'startDate', 'endDate',
+            'isFiltered', 'totalPendapatan', 'totalBerat', 'totalTransaksi',
+            'daftarPengepul', 'daftarJenisSampah'
+        ));
     }
 
     public function create()
@@ -212,32 +200,25 @@ class PenjualanPengepulController extends Controller
 
     public function exportCsv(Request $request)
     {
-        $query = $this->buildFilteredQuery($this->extractFilters($request));
+        [$query] = $this->buildFilteredQuery($request);
         $items = $query->orderBy('tanggal_penjualan', 'desc')->latest('id')->get();
-        $filename = 'laporan-penjualan-pengepul-' . now()->format('Ymd-His') . '.csv';
 
-        return response()->streamDownload(function () use ($items) {
-            $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($handle, ['No', 'Tanggal', 'Pengepul', 'Jenis Sampah', 'Berat (kg)', 'Harga Jual/kg (Rp)', 'Total Pendapatan (Rp)', 'Catatan']);
-
-            foreach ($items as $index => $item) {
-                fputcsv($handle, $item->toCsvRow($index + 1));
-            }
-
-            fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return $this->streamCsvDownload(
+            'laporan-penjualan-pengepul',
+            ['No', 'Tanggal', 'Pengepul', 'Jenis Sampah', 'Berat (kg)', 'Harga Jual/kg (Rp)', 'Total Pendapatan (Rp)', 'Catatan'],
+            $items
+        );
     }
 
     public function cetak(Request $request)
     {
-        $filters = $this->extractFilters($request);
-        $items = $this->buildFilteredQuery($filters)->orderBy('tanggal_penjualan', 'desc')->latest('id')->get();
+        [$query, $q, $pengepulId, $jenisSampahId, $startDate, $endDate] = $this->buildFilteredQuery($request);
+        $items = $query->orderBy('tanggal_penjualan', 'desc')->latest('id')->get();
+        $totalPendapatan = $items->sum('total_pendapatan');
+        $totalBerat = $items->sum('berat_kg');
 
-        return view('admin.penjualan.cetak', array_merge($filters, [
-            'items' => $items,
-            'totalPendapatan' => $items->sum('total_pendapatan'),
-            'totalBerat' => $items->sum('berat_kg'),
-        ]));
+        return view('admin.penjualan.cetak', compact(
+            'items', 'q', 'pengepulId', 'jenisSampahId', 'startDate', 'endDate', 'totalPendapatan', 'totalBerat'
+        ));
     }
 }

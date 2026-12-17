@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ExportsCsv;
 use App\Models\Pengeluaran;
 use Illuminate\Http\Request;
 
 class PengeluaranController extends Controller
 {
+    use ExportsCsv;
     private const DAFTAR_KATEGORI = [
         'Operasional Kantor',
         'BBM & Transportasi',
@@ -101,19 +103,12 @@ class PengeluaranController extends Controller
     {
         [$query] = $this->buildFilteredQuery($request);
         $items = $query->orderBy('tanggal', 'desc')->latest('id')->get();
-        $filename = 'laporan-pengeluaran-' . now()->format('Ymd-His') . '.csv';
 
-        return response()->streamDownload(function () use ($items) {
-            $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($handle, ['No', 'Tanggal', 'Kategori', 'Keterangan', 'Nominal (Rp)']);
-
-            foreach ($items as $index => $item) {
-                fputcsv($handle, $item->toCsvRow($index + 1));
-            }
-
-            fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return $this->streamCsvDownload(
+            'laporan-pengeluaran',
+            ['No', 'Tanggal', 'Kategori', 'Keterangan', 'Nominal (Rp)'],
+            $items
+        );
     }
 
     /**
