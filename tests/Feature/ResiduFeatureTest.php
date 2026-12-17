@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\JenisResidu;
+use App\Models\Nasabah;
 use App\Models\Residu;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,6 +11,20 @@ use Tests\TestCase;
 class ResiduFeatureTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Route residu dilindungi middleware auth + role, jadi tes harus login dulu
+        $this->actingAs(Nasabah::create([
+            'nama'     => 'Petugas Residu',
+            'email'    => 'petugas.residu@ecobank.test',
+            'password' => bcrypt('password'),
+            'role'     => 'Petugas',
+            'status'   => 'Aktif',
+        ]));
+    }
 
     private function buatJenis(array $override = []): JenisResidu
     {
