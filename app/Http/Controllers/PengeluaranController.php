@@ -16,12 +16,12 @@ class PengeluaranController extends Controller
         'Lainnya',
     ];
 
-    private function buildFilteredQuery(Request $request)
+    private function buildFilteredQuery(Request $request): array
     {
-        $q = $request->string('q')->trim()->toString();
-        $kategori = $request->string('kategori')->trim()->toString();
-        $startDate = $request->string('start_date')->trim()->toString();
-        $endDate = $request->string('end_date')->trim()->toString();
+        $q = trim((string) $request->input('q', ''));
+        $kategori = trim((string) $request->input('kategori', ''));
+        $startDate = trim((string) $request->input('start_date', ''));
+        $endDate = trim((string) $request->input('end_date', ''));
 
         $query = Pengeluaran::query();
 
@@ -47,6 +47,25 @@ class PengeluaranController extends Controller
         return [$query, $q, $kategori, $startDate, $endDate];
     }
 
+    private function ringkasanKategori($query)
+    {
+        return (clone $query)
+            ->selectRaw('kategori, COUNT(*) as jumlah, SUM(nominal) as total')
+            ->groupBy('kategori')
+            ->orderByDesc('total')
+            ->get();
+    }
+
+    private function validatePengeluaran(Request $request): array
+    {
+        return $request->validate([
+            'tanggal' => ['required', 'date'],
+            'kategori' => ['required', 'string', 'max:100'],
+            'nominal' => ['required', 'numeric', 'min:1'],
+            'keterangan' => ['nullable', 'string', 'max:500'],
+        ]);
+    }
+
     /**
      * Daftar pengeluaran operasional (P-13 - Read)
      */
@@ -55,39 +74,23 @@ class PengeluaranController extends Controller
         [$query, $q, $kategori, $startDate, $endDate] = $this->buildFilteredQuery($request);
 
         $isFiltered = $q !== '' || ($kategori !== '' && $kategori !== 'Semua') || $startDate !== '' || $endDate !== '';
-
-        // Hitung total pengeluaran mengikuti filter aktif
         $totalNominal = (clone $query)->sum('nominal');
         $totalTransaksi = (clone $query)->count();
         $totalBulanIni = Pengeluaran::whereYear('tanggal', now()->year)
             ->whereMonth('tanggal', now()->month)
             ->sum('nominal');
+        $ringkasanKategori = $this->ringkasanKategori($query);
 
-        $ringkasanKategori = (clone $query)
-            ->selectRaw('kategori, COUNT(*) as jumlah, SUM(nominal) as total')
-            ->groupBy('kategori')
-            ->orderByDesc('total')
-            ->get();
-
-        $pengeluaran = $query->orderBy('tanggal', 'desc')
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+        $query->orderBy('tanggal', 'desc')->latest('id');
+        $pengeluaran = $query->paginate(10);
+        $pengeluaran->withQueryString();
 
         $daftarKategori = self::DAFTAR_KATEGORI;
 
         return view('admin.pengeluaran.index', compact(
-            'pengeluaran',
-            'q',
-            'kategori',
-            'startDate',
-            'endDate',
-            'isFiltered',
-            'totalNominal',
-            'totalTransaksi',
-            'totalBulanIni',
-            'ringkasanKategori',
-            'daftarKategori'
+            'pengeluaran', 'q', 'kategori', 'startDate', 'endDate',
+            'isFiltered', 'totalNominal', 'totalTransaksi', 'totalBulanIni',
+            'ringkasanKategori', 'daftarKategori'
         ));
     }
 
@@ -98,29 +101,19 @@ class PengeluaranController extends Controller
     {
         [$query] = $this->buildFilteredQuery($request);
         $items = $query->orderBy('tanggal', 'desc')->latest('id')->get();
-
         $filename = 'laporan-pengeluaran-' . now()->format('Ymd-His') . '.csv';
 
         return response()->streamDownload(function () use ($items) {
             $handle = fopen('php://output', 'w');
-            // UTF-8 BOM agar Excel membaca karakter dengan benar
             fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($handle, ['No', 'Tanggal', 'Kategori', 'Keterangan', 'Nominal (Rp)']);
 
             foreach ($items as $index => $item) {
-                fputcsv($handle, [
-                    $index + 1,
-                    $item->tanggal?->format('Y-m-d') ?? $item->tanggal,
-                    $item->kategori,
-                    $item->keterangan ?? '-',
-                    (int) $item->nominal,
-                ]);
+                fputcsv($handle, $item->toCsvRow($index + 1));
             }
 
             fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /**
@@ -132,104 +125,54 @@ class PengeluaranController extends Controller
 
         $items = (clone $query)->orderBy('tanggal', 'desc')->latest('id')->get();
         $totalNominal = $items->sum('nominal');
-        $ringkasanKategori = (clone $query)
-            ->selectRaw('kategori, COUNT(*) as jumlah, SUM(nominal) as total')
-            ->groupBy('kategori')
-            ->orderByDesc('total')
-            ->get();
+        $ringkasanKategori = $this->ringkasanKategori($query);
 
         return view('admin.pengeluaran.cetak', compact(
-            'items',
-            'q',
-            'kategori',
-            'startDate',
-            'endDate',
-            'totalNominal',
-            'ringkasanKategori'
+            'items', 'q', 'kategori', 'startDate', 'endDate', 'totalNominal', 'ringkasanKategori'
         ));
     }
 
-    /**
-     * Form tambah pengeluaran (P-13 - Create)
-     */
     public function create()
     {
-        $daftarKategori = self::DAFTAR_KATEGORI;
-
-        $pengeluaran = new Pengeluaran([
-            'tanggal' => now()->format('Y-m-d')
-        ]);
-
         return view('admin.pengeluaran.form', [
-            'pengeluaran' => $pengeluaran,
+            'pengeluaran' => new Pengeluaran(['tanggal' => now()->format('Y-m-d')]),
             'isEdit' => false,
-            'daftarKategori' => $daftarKategori
+            'daftarKategori' => self::DAFTAR_KATEGORI,
         ]);
     }
 
-    /**
-     * Simpan data pengeluaran baru (P-13 - Create)
-     */
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'tanggal' => ['required', 'date'],
-            'kategori' => ['required', 'string', 'max:100'],
-            'nominal' => ['required', 'numeric', 'min:1'],
-            'keterangan' => ['nullable', 'string', 'max:500'],
-        ]);
-
-        Pengeluaran::create($data);
+        Pengeluaran::create($this->validatePengeluaran($request));
 
         return redirect()
             ->route('admin.pengeluaran.index')
             ->with('success', 'Data pengeluaran operasional berhasil dicatat.');
     }
 
-    /**
-     * Tampilkan detail pengeluaran (P-13 - Read detail)
-     */
     public function show(Pengeluaran $pengeluaran)
     {
         return view('admin.pengeluaran.show', compact('pengeluaran'));
     }
 
-    /**
-     * Form ubah data pengeluaran (P-13 - Update)
-     */
     public function edit(Pengeluaran $pengeluaran)
     {
-        $daftarKategori = self::DAFTAR_KATEGORI;
-
         return view('admin.pengeluaran.form', [
             'pengeluaran' => $pengeluaran,
             'isEdit' => true,
-            'daftarKategori' => $daftarKategori
+            'daftarKategori' => self::DAFTAR_KATEGORI,
         ]);
     }
 
-    /**
-     * Perbarui data pengeluaran (P-13 - Update)
-     */
     public function update(Request $request, Pengeluaran $pengeluaran)
     {
-        $data = $request->validate([
-            'tanggal' => ['required', 'date'],
-            'kategori' => ['required', 'string', 'max:100'],
-            'nominal' => ['required', 'numeric', 'min:1'],
-            'keterangan' => ['nullable', 'string', 'max:500'],
-        ]);
-
-        $pengeluaran->update($data);
+        $pengeluaran->update($this->validatePengeluaran($request));
 
         return redirect()
             ->route('admin.pengeluaran.show', $pengeluaran)
             ->with('success', 'Data pengeluaran operasional berhasil diperbarui.');
     }
 
-    /**
-     * Hapus data pengeluaran (P-13 - Delete)
-     */
     public function destroy(Pengeluaran $pengeluaran)
     {
         $pengeluaran->delete();

@@ -41,4 +41,21 @@ class PenjualanPengepul extends Model
     {
         return $this->belongsTo(Nasabah::class, 'petugas_id');
     }
+
+    /**
+     * Format baris transaksi untuk ekspor CSV (P-17)
+     */
+    public function toCsvRow(int $no): array
+    {
+        return [
+            $no,
+            $this->tanggal_penjualan?->format('Y-m-d') ?? $this->tanggal_penjualan,
+            $this->pengepul->nama ?? '-',
+            $this->jenisSampah->nama_jenis ?? '-',
+            (float) $this->berat_kg,
+            (float) $this->harga_jual_per_kg,
+            (float) $this->total_pendapatan,
+            $this->catatan ?? '-',
+        ];
+    }
 }
