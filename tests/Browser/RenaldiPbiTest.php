@@ -45,7 +45,7 @@ class RenaldiPbiTest extends DuskTestCase
                 ->type('nominal', '75000')
                 ->type('keterangan', $keteranganUnik)
                 ->click('.form-panel button[type="submit"]')
-                ->waitForLocation('/admin/pengumuman')
+                ->waitForLocation('/admin/pengeluaran')
                 ->assertPathIs('/admin/pengeluaran')
                 ->assertSee($keteranganUnik)
                 ->visit('/admin/pengeluaran/cetak')
