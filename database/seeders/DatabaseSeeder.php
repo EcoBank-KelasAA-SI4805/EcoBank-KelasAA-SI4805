@@ -279,6 +279,7 @@ class DatabaseSeeder extends Seeder
         // 12. Data Contoh Penarikan Saldo (P-16 - Gracia Gebriella Sianturi)
         $this->call([
             PenarikanSaldoSeeder::class,
+            PenjualanPengepulSeeder::class,
         ]);
     }
 }
