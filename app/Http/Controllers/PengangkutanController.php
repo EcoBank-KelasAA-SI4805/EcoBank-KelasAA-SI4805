@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Angkut;
+use App\Models\Pengepul;
+use App\Models\KendaraanPengangkut;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -25,14 +27,15 @@ class PengangkutanController extends Controller
         return view('admin.pengangkutan.index', compact('angkut', 'status'));
     }
 
-    public function create()
-    {
-        return view('admin.pengangkutan.form', [
-            'angkut' => new Angkut(),
-            'isEdit' => false,
-        ]);
-    }
-
+   public function create()
+{
+    return view('admin.pengangkutan.form', [
+        'angkut' => new Angkut(),
+        'isEdit' => false,
+        'pengepul' => Pengepul::orderBy('nama')->get(),
+        'kendaraan' => KendaraanPengangkut::orderBy('nama')->get(),
+    ]);
+}
     public function store(Request $request)
     {
         Angkut::create($this->validated($request));
@@ -50,12 +53,14 @@ class PengangkutanController extends Controller
     }
 
     public function edit(Angkut $pengangkutan)
-    {
-        return view('admin.pengangkutan.form', [
-            'angkut' => $pengangkutan,
-            'isEdit' => true,
-        ]);
-    }
+{
+    return view('admin.pengangkutan.form', [
+        'angkut' => $pengangkutan,
+        'isEdit' => true,
+        'pengepul' => Pengepul::orderBy('nama')->get(),
+        'kendaraan' => KendaraanPengangkut::orderBy('nama')->get(),
+    ]);
+}
 
     public function update(Request $request, Angkut $pengangkutan)
     {
@@ -78,8 +83,8 @@ class PengangkutanController extends Controller
     private function validated(Request $request): array
     {
         return $request->validate([
-            'id_pengepul' => ['required', 'integer', 'min:1'],
-            'id_kendaraan' => ['required', 'integer', 'min:1'],
+            'id_pengepul' => ['required', 'integer', 'exists:pengepul,id'],
+            'id_kendaraan' => ['required', 'integer', 'exists:kendaraan_pengangkut,id'],
             'sopir' => ['required', 'string', 'max:255'],
             'muatan_kg' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
             'tanggal' => ['required', 'date'],

@@ -222,39 +222,47 @@
                 <div class="angkut-grid">
 
                     <div class="angkut-field">
-                        <label for="id_pengepul">ID Pengepul *</label>
-                        <input
-                            type="number"
+                        <label for="id_pengepul">Pengepul *</label>
+                        <select
                             name="id_pengepul"
                             id="id_pengepul"
                             class="@error('id_pengepul') is-invalid @enderror"
-                            value="{{ old('id_pengepul', $angkut->id_pengepul) }}"
-                            min="1"
-                            placeholder="Masukkan ID pengepul"
                             required
                         >
+                            <option value="">-- Pilih Pengepul --</option>
+                            @foreach($pengepul as $p)
+                                <option value="{{ $p->id }}"
+                                    {{ old('id_pengepul', $angkut->id_pengepul) == $p->id ? 'selected' : '' }}>
+                                    {{ $p->nama }}
+                                </option>
+                            @endforeach
+                        </select>
                         @error('id_pengepul')
                             <span class="angkut-error">{{ $message }}</span>
                         @enderror
-                        <span class="angkut-hint">Masukkan ID pengepul yang terdaftar.</span>
+                        <span class="angkut-hint">Pilih pengepul tujuan pengangkutan.</span>
                     </div>
 
                     <div class="angkut-field">
-                        <label for="id_kendaraan">ID Kendaraan *</label>
-                        <input
-                            type="number"
+                        <label for="id_kendaraan">Kendaraan *</label>
+                        <select
                             name="id_kendaraan"
                             id="id_kendaraan"
                             class="@error('id_kendaraan') is-invalid @enderror"
-                            value="{{ old('id_kendaraan', $angkut->id_kendaraan) }}"
-                            min="1"
-                            placeholder="Masukkan ID kendaraan"
                             required
                         >
+                            <option value="">-- Pilih Kendaraan --</option>
+                            @foreach($kendaraan as $k)
+                                <option value="{{ $k->id }}"
+                                    {{ old('id_kendaraan', $angkut->id_kendaraan) == $k->id ? 'selected' : '' }}>
+                                    {{ $k->nama }} - {{ $k->nomor_polisi }}
+                                </option>
+                            @endforeach
+                        </select>
                         @error('id_kendaraan')
                             <span class="angkut-error">{{ $message }}</span>
                         @enderror
-                        <span class="angkut-hint">Masukkan ID kendaraan yang digunakan.</span>
+                        <span class="angkut-hint">Pilih kendaraan yang digunakan.</span>
                     </div>
 
                     <div class="angkut-field">
