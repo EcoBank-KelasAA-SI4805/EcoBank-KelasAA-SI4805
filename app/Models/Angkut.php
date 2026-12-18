@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Angkut extends Model
 {
-        public const STATUS_DIJADWALKAN = 'dijadwalkan';
+    public const STATUS_DIJADWALKAN = 'dijadwalkan';
     public const STATUS_DI_JALAN = 'di jalan';
     public const STATUS_SELESAI = 'selesai';
 
@@ -15,6 +15,7 @@ class Angkut extends Model
         self::STATUS_DI_JALAN,
         self::STATUS_SELESAI,
     ];
+
     protected $table = 'angkut';
 
     protected $fillable = [
@@ -30,4 +31,14 @@ class Angkut extends Model
         'tanggal' => 'date',
         'muatan_kg' => 'decimal:2',
     ];
+
+    public function pengepul()
+    {
+        return $this->belongsTo(Pengepul::class, 'id_pengepul');
+    }
+
+    public function kendaraan()
+    {
+        return $this->belongsTo(KendaraanPengangkut::class, 'id_kendaraan');
+    }
 }

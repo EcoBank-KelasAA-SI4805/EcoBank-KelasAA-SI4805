@@ -7,76 +7,152 @@
 @section('content')
 
 <style>
-    .pengangkutan-page {
-        max-width: 1400px;
-        margin: 0 auto;
+    .angkut-page {
+        max-width: 1450px;
+        margin: auto;
+        padding-bottom: 30px;
+        color: #263b32;
     }
 
-    .pengangkutan-header {
+    .angkut-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 15px;
-        margin-bottom: 24px;
         flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 23px;
     }
 
-    .pengangkutan-header h2 {
-        font-size: 25px;
-        font-weight: 700;
-        color: #172b3a;
+    .angkut-eyebrow {
+        color: #16845d;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
         margin-bottom: 7px;
     }
 
-    .pengangkutan-header p {
-        color: #718096;
-        font-size: 14px;
+    .angkut-title {
+        font-size: 25px;
+        font-weight: 800;
+        margin: 0 0 6px;
+        color: #1d332a;
+    }
+
+    .angkut-subtitle {
+        color: #87948e;
+        font-size: 13px;
         margin: 0;
     }
 
-    .pengangkutan-btn {
+    .angkut-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 7px;
         padding: 10px 16px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 700;
         text-decoration: none;
-        border: none;
+        border: 1px solid transparent;
         cursor: pointer;
         transition: .2s;
+        white-space: nowrap;
     }
 
-    .btn-tambah {
-        background: #16845c;
+    .angkut-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-add {
         color: white;
+        background: #16845d;
+        box-shadow: 0 4px 10px rgba(22,132,93,.15);
     }
 
-    .btn-tambah:hover {
-        background: #116d4b;
+    .btn-add:hover {
         color: white;
+        background: #116c4b;
     }
 
-    .pengangkutan-card {
+    .angkut-summary {
+        background: linear-gradient(110deg, #126c4d, #23966b);
+        border-radius: 15px;
+        padding: 23px 26px;
+        color: white;
+        margin-bottom: 19px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .angkut-summary::after {
+        content: "";
+        width: 170px;
+        height: 170px;
+        border: 27px solid rgba(255,255,255,.08);
+        border-radius: 50%;
+        position: absolute;
+        right: 35px;
+        top: -90px;
+    }
+
+    .summary-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: rgba(255,255,255,.75);
+    }
+
+    .summary-number {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 5px 0;
+    }
+
+    .summary-description {
+        font-size: 12px;
+        color: rgba(255,255,255,.8);
+        margin: 0;
+    }
+
+    .summary-symbol {
+        font-size: 42px;
+        margin-right: 20px;
+        opacity: .9;
+    }
+
+    .angkut-card {
         background: white;
-        border: 1px solid #e5eaf0;
+        border: 1px solid #e9efec;
         border-radius: 13px;
-        box-shadow: 0 4px 14px rgba(20, 40, 60, .04);
+        box-shadow: 0 3px 13px rgba(28,58,45,.035);
         margin-bottom: 18px;
         overflow: hidden;
     }
 
-    .pengangkutan-card-body {
-        padding: 21px;
+    .card-heading {
+        padding: 19px 21px;
+        border-bottom: 1px solid #edf1ef;
     }
 
-    .filter-title {
+    .card-heading h5 {
         font-size: 14px;
-        font-weight: 700;
-        color: #34495e;
-        margin-bottom: 15px;
+        font-weight: 800;
+        margin: 0 0 5px;
+        color: #263b32;
+    }
+
+    .card-heading p {
+        font-size: 11px;
+        color: #94a09a;
+        margin: 0;
+    }
+
+    .filter-body {
+        padding: 20px 21px;
     }
 
     .filter-form {
@@ -87,222 +163,303 @@
     }
 
     .filter-field {
-        width: 260px;
+        width: 280px;
         max-width: 100%;
     }
 
     .filter-field label {
         display: block;
-        font-size: 12px;
-        font-weight: 600;
-        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
+        color: #64746c;
         margin-bottom: 7px;
     }
 
     .filter-field select {
         width: 100%;
-        min-height: 41px;
-        border: 1px solid #dce3ea;
-        border-radius: 8px;
+        height: 42px;
         padding: 8px 12px;
-        font-size: 13px;
-        color: #334155;
-        background: white;
+        border: 1px solid #e0e8e3;
+        border-radius: 8px;
+        background: #fff;
+        color: #34483e;
+        font-size: 12px;
     }
 
     .filter-field select:focus {
         outline: none;
-        border-color: #16845c;
-        box-shadow: 0 0 0 3px rgba(22, 132, 92, .1);
+        border-color: #16845d;
+        box-shadow: 0 0 0 3px rgba(22,132,93,.09);
     }
 
     .btn-filter {
-        background: #16845c;
+        background: #16845d;
         color: white;
     }
 
     .btn-filter:hover {
-        background: #116d4b;
         color: white;
+        background: #116c4b;
     }
 
     .btn-reset {
-        background: #f1f5f9;
-        color: #475569;
+        background: #f1f5f3;
+        color: #607068;
+        border-color: #e7ece9;
     }
 
     .btn-reset:hover {
-        background: #e2e8f0;
-        color: #334155;
+        color: #34483e;
+        background: #e7eeea;
     }
 
-    .table-heading {
-        padding: 20px 21px;
-        border-bottom: 1px solid #edf0f4;
+    .table-top {
+        padding: 19px 21px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-bottom: 1px solid #edf1ef;
     }
 
-    .table-heading h4 {
-        font-size: 15px;
-        font-weight: 700;
-        color: #243746;
+    .table-top h5 {
+        font-size: 14px;
+        font-weight: 800;
+        color: #263b32;
         margin: 0 0 5px;
     }
 
-    .table-heading p {
-        font-size: 12px;
-        color: #8794a3;
+    .table-top p {
+        font-size: 11px;
+        color: #94a09a;
         margin: 0;
     }
 
-    .pengangkutan-table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 850px;
+    .record-count {
+        background: #e9f7f0;
+        color: #16845d;
+        border-radius: 20px;
+        padding: 7px 12px;
+        font-size: 11px;
+        font-weight: 800;
     }
 
-    .pengangkutan-table thead th {
-        background: #f8fafc;
-        color: #64748b;
-        font-size: 11px;
-        font-weight: 700;
+    .angkut-table {
+        width: 100%;
+        min-width: 950px;
+        border-collapse: collapse;
+    }
+
+    .angkut-table thead th {
+        background: #f7faf8;
+        color: #84928b;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .6px;
         text-transform: uppercase;
-        letter-spacing: .4px;
         padding: 15px 13px;
-        border-bottom: 1px solid #e9eef3;
+        border-bottom: 1px solid #eaf0ec;
         white-space: nowrap;
     }
 
-    .pengangkutan-table tbody td {
+    .angkut-table tbody td {
         padding: 15px 13px;
         font-size: 12px;
-        color: #475569;
-        border-bottom: 1px solid #edf0f4;
+        color: #53635b;
+        border-bottom: 1px solid #edf1ef;
         vertical-align: middle;
     }
 
-    .pengangkutan-table tbody tr:hover {
-        background: #f9fcfa;
+    .angkut-table tbody tr {
+        transition: .15s;
+    }
+
+    .angkut-table tbody tr:hover {
+        background: #f8fcf9;
+    }
+
+    .row-number {
+        color: #9aa69f;
+        font-weight: 700;
+    }
+
+    .main-cell {
+        color: #2c4036;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .sub-cell {
+        color: #9aa59f;
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .vehicle-tag {
+        display: inline-block;
+        background: #f0f5f2;
+        color: #52675b;
+        border-radius: 6px;
+        padding: 4px 7px;
+        font-size: 10px;
+        font-weight: 700;
+        margin-top: 5px;
     }
 
     .status-badge {
-        display: inline-block;
-        padding: 6px 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
         border-radius: 20px;
         font-size: 10px;
-        font-weight: 700;
+        font-weight: 800;
         white-space: nowrap;
     }
 
+    .status-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
     .status-selesai {
-        background: #dcfce7;
-        color: #15803d;
+        color: #16845d;
+        background: #e6f6ed;
     }
 
     .status-jalan {
-        background: #fef3c7;
-        color: #a16207;
+        color: #a66b08;
+        background: #fff4d9;
     }
 
     .status-jadwal {
-        background: #e2e8f0;
-        color: #475569;
+        color: #64748b;
+        background: #edf1f5;
     }
 
-    .aksi-group {
+    .action-group {
         display: flex;
-        gap: 5px;
-        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
     }
 
-    .aksi-btn {
+    .action-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 6px 9px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 600;
-        text-decoration: none;
+        padding: 7px 9px;
+        border-radius: 7px;
         border: none;
+        text-decoration: none;
+        font-size: 10px;
+        font-weight: 800;
         cursor: pointer;
+        white-space: nowrap;
     }
 
-    .aksi-detail {
-        background: #e0f2fe;
-        color: #0369a1;
+    .action-detail {
+        color: #1675a5;
+        background: #e8f5fc;
     }
 
-    .aksi-edit {
-        background: #fef3c7;
-        color: #a16207;
+    .action-edit {
+        color: #a66b08;
+        background: #fff4d9;
     }
 
-    .aksi-hapus {
-        background: #fee2e2;
-        color: #b91c1c;
+    .action-delete {
+        color: #c04444;
+        background: #fff0f0;
+    }
+
+    .action-btn:hover {
+        opacity: .8;
     }
 
     .empty-data {
-        padding: 45px 15px !important;
+        padding: 55px 15px !important;
         text-align: center;
-        color: #94a3b8 !important;
     }
 
     .empty-icon {
-        font-size: 30px;
+        font-size: 35px;
         display: block;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
 
-    .alert-success-custom {
-        background: #dcfce7;
-        border: 1px solid #bbf7d0;
-        color: #166534;
-        padding: 13px 16px;
-        border-radius: 9px;
-        font-size: 13px;
-        margin-bottom: 18px;
+    .empty-title {
+        font-weight: 800;
+        color: #52635b;
+        margin-bottom: 5px;
+    }
+
+    .empty-description {
+        color: #9aa59f;
+        font-size: 11px;
     }
 
     .pagination-wrapper {
         padding: 17px 20px;
     }
 
-    @media (max-width: 650px) {
-        .pengangkutan-header {
-            align-items: flex-start;
+    .success-alert {
+        padding: 13px 16px;
+        border-radius: 9px;
+        background: #e7f7ee;
+        color: #16845d;
+        border: 1px solid #ccebd9;
+        font-size: 12px;
+        margin-bottom: 17px;
+    }
+
+    @media (max-width: 700px) {
+        .angkut-title {
+            font-size: 21px;
         }
 
-        .filter-form {
-            align-items: stretch;
+        .angkut-summary {
+            padding: 19px;
+        }
+
+        .summary-symbol {
+            font-size: 30px;
+            margin-right: 0;
         }
 
         .filter-field {
             width: 100%;
         }
 
-        .pengangkutan-card-body {
-            padding: 15px;
+        .filter-form .angkut-btn {
+            flex: 1;
         }
     }
 </style>
 
-<div class="pengangkutan-page">
+<div class="angkut-page">
 
-    <div class="pengangkutan-header">
+    {{-- HEADER --}}
+    <div class="angkut-header">
         <div>
-            <h2>Pengangkutan ke Pengepul</h2>
-            <p>Kelola jadwal dan proses pengangkutan sampah ke pengepul.</p>
+            <div class="angkut-eyebrow">P-20 · OPERASIONAL ECOBANK</div>
+            <h2 class="angkut-title">Pengangkutan ke Pengepul</h2>
+            <p class="angkut-subtitle">
+                Kelola jadwal, armada, dan proses pengangkutan sampah ke pengepul.
+            </p>
         </div>
 
         <a href="{{ route('admin.pengangkutan.create') }}"
-           class="pengangkutan-btn btn-tambah">
+           class="angkut-btn btn-add">
             + Tambah Pengangkutan
         </a>
     </div>
 
     @if(session('success'))
-        <div class="alert-success-custom">
+        <div class="success-alert">
             ✓ {{ session('success') }}
         </div>
     @endif
@@ -313,32 +470,42 @@
         </div>
     @endif
 
-    {{-- FILTER STATUS --}}
-    <div class="pengangkutan-card">
-        <div class="pengangkutan-card-body">
+    {{-- RINGKASAN --}}
+    <div class="angkut-summary">
+        <div>
+            <div class="summary-label">TOTAL DATA PENGANGKUTAN</div>
+            <div class="summary-number">{{ $angkut->total() }}</div>
+            <p class="summary-description">
+                Seluruh data pengangkutan yang tercatat di EcoBank.
+            </p>
+        </div>
+        <div class="summary-symbol">🚚</div>
+    </div>
 
-            <div class="filter-title">Filter Data Pengangkutan</div>
+    {{-- FILTER --}}
+    <div class="angkut-card">
+        <div class="card-heading">
+            <h5>Filter Pengangkutan</h5>
+            <p>Gunakan filter untuk menemukan data berdasarkan status.</p>
+        </div>
 
+        <div class="filter-body">
             <form method="GET"
                   action="{{ route('admin.pengangkutan.index') }}"
                   class="filter-form">
 
                 <div class="filter-field">
                     <label for="status">Status Pengangkutan</label>
-
                     <select name="status" id="status">
                         <option value="">Semua Status</option>
-
                         <option value="dijadwalkan"
                             {{ $status === 'dijadwalkan' ? 'selected' : '' }}>
                             Dijadwalkan
                         </option>
-
                         <option value="di jalan"
                             {{ $status === 'di jalan' ? 'selected' : '' }}>
                             Di Jalan
                         </option>
-
                         <option value="selesai"
                             {{ $status === 'selesai' ? 'selected' : '' }}>
                             Selesai
@@ -346,31 +513,34 @@
                     </select>
                 </div>
 
-                <button type="submit" class="pengangkutan-btn btn-filter">
-                    Filter
+                <button type="submit" class="angkut-btn btn-filter">
+                    ⌕ Terapkan Filter
                 </button>
 
                 <a href="{{ route('admin.pengangkutan.index') }}"
-                   class="pengangkutan-btn btn-reset">
-                    Reset
+                   class="angkut-btn btn-reset">
+                    ↻ Reset
                 </a>
             </form>
-
         </div>
     </div>
 
-    {{-- TABEL PENGANGKUTAN --}}
-    <div class="pengangkutan-card">
+    {{-- TABEL --}}
+    <div class="angkut-card">
 
-        <div class="table-heading">
-            <h4>Daftar Pengangkutan</h4>
-            <p>Informasi seluruh jadwal dan aktivitas pengangkutan sampah.</p>
+        <div class="table-top">
+            <div>
+                <h5>Daftar Data Pengangkutan</h5>
+                <p>Informasi mitra, kendaraan, sopir, dan status pengangkutan.</p>
+            </div>
+
+            <span class="record-count">
+                {{ $angkut->total() }} Data
+            </span>
         </div>
 
         <div class="table-responsive">
-
-            <table class="pengangkutan-table">
-
+            <table class="angkut-table">
                 <thead>
                     <tr>
                         <th>No.</th>
@@ -378,31 +548,54 @@
                         <th>Pengepul</th>
                         <th>Kendaraan</th>
                         <th>Sopir</th>
-                        <th>Muatan (Kg)</th>
+                        <th>Muatan</th>
                         <th>Status</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
-
                     @forelse($angkut as $item)
-
                         <tr>
-                            <td>{{ $angkut->firstItem() + $loop->index }}</td>
-
-                            <td>
-                                {{ $item->tanggal?->format('d-m-Y') ?? '-' }}
+                            <td class="row-number">
+                                {{ $angkut->firstItem() + $loop->index }}
                             </td>
 
-                            <td>{{ $item->id_pengepul }}</td>
-
-                            <td>{{ $item->id_kendaraan }}</td>
-
-                            <td>{{ $item->sopir }}</td>
+                            <td>
+                                <div class="main-cell">
+                                    {{ $item->tanggal?->format('d M Y') ?? '-' }}
+                                </div>
+                            </td>
 
                             <td>
-                                {{ number_format((float) $item->muatan_kg, 2, ',', '.') }}
+                                <div class="main-cell">
+                                    {{ $item->pengepul?->nama ?? 'Pengepul tidak ditemukan' }}
+                                </div>
+                                <div class="sub-cell">
+                                    ID Mitra: #{{ $item->id_pengepul }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="main-cell">
+                                    {{ $item->kendaraan?->nama ?? 'Kendaraan tidak ditemukan' }}
+                                </div>
+                                <div class="vehicle-tag">
+                                    {{ $item->kendaraan?->nomor_polisi ?? '-' }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="main-cell">
+                                    {{ $item->sopir ?? '-' }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="main-cell">
+                                    {{ number_format((float) $item->muatan_kg, 2, ',', '.') }}
+                                    Kg
+                                </div>
                             </td>
 
                             <td>
@@ -422,51 +615,47 @@
                             </td>
 
                             <td>
-                                <div class="aksi-group">
-
+                                <div class="action-group">
                                     <a href="{{ route('admin.pengangkutan.show', $item) }}"
-                                       class="aksi-btn aksi-detail">
+                                       class="action-btn action-detail">
                                         Detail
                                     </a>
 
                                     <a href="{{ route('admin.pengangkutan.edit', $item) }}"
-                                       class="aksi-btn aksi-edit">
+                                       class="action-btn action-edit">
                                         Edit
                                     </a>
 
                                     <form
                                         action="{{ route('admin.pengangkutan.destroy', $item) }}"
                                         method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus data pengangkutan ini?')"
-                                    >
+                                        onsubmit="return confirm('Yakin ingin menghapus data pengangkutan ini?')">
                                         @csrf
                                         @method('DELETE')
 
-                                        <button type="submit" class="aksi-btn aksi-hapus">
+                                        <button type="submit"
+                                                class="action-btn action-delete">
                                             Hapus
                                         </button>
                                     </form>
-
                                 </div>
                             </td>
                         </tr>
-
                     @empty
-
                         <tr>
                             <td colspan="8" class="empty-data">
                                 <span class="empty-icon">🚚</span>
-                                <strong>Belum Ada Data Pengangkutan</strong>
-                                <div>Data pengangkutan akan ditampilkan di sini.</div>
+                                <div class="empty-title">
+                                    Belum Ada Data Pengangkutan
+                                </div>
+                                <div class="empty-description">
+                                    Data pengangkutan akan ditampilkan di sini.
+                                </div>
                             </td>
                         </tr>
-
                     @endforelse
-
                 </tbody>
-
             </table>
-
         </div>
 
         <div class="pagination-wrapper">
@@ -474,7 +663,6 @@
         </div>
 
     </div>
-
 </div>
 
 @endsection

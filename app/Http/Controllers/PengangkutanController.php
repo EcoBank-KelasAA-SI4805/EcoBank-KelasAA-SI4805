@@ -10,22 +10,25 @@ use Illuminate\Validation\Rule;
 
 class PengangkutanController extends Controller
 {
-    public function index(Request $request)
-    {
-        $validated = $request->validate([
-            'status' => ['nullable', Rule::in(Angkut::STATUSES)],
-        ]);
+   public function index(Request $request)
+{
+    $validated = $request->validate([
+        'status' => ['nullable', Rule::in(Angkut::STATUSES)],
+    ]);
 
-        $status = $validated['status'] ?? null;
+    $status = $validated['status'] ?? null;
 
-        $angkut = Angkut::query()
-            ->when($status, fn ($q) => $q->where('status', $status))
-            ->orderByDesc('tanggal')
-            ->paginate(10)
-            ->withQueryString();
+    $angkut = Angkut::query()
+        ->with(['pengepul', 'kendaraan'])
+        ->when($status, function ($query, $status) {
+            $query->where('status', $status);
+        })
+        ->orderByDesc('tanggal')
+        ->paginate(10)
+        ->withQueryString();
 
-        return view('admin.pengangkutan.index', compact('angkut', 'status'));
-    }
+    return view('admin.pengangkutan.index', compact('angkut', 'status'));
+}
 
    public function create()
 {
@@ -33,7 +36,13 @@ class PengangkutanController extends Controller
         'angkut' => new Angkut(),
         'isEdit' => false,
         'pengepul' => Pengepul::orderBy('nama')->get(),
-        'kendaraan' => KendaraanPengangkut::orderBy('nama')->get(),
+        'kendaraan' => KendaraanPengangkut::orderByRaw("
+    CASE
+        WHEN nama LIKE 'Truk%' THEN 1
+        WHEN nama LIKE 'Pickup%' THEN 2
+        ELSE 3
+    END
+")->orderBy('nama')->get(),
     ]);
 }
     public function store(Request $request)
@@ -45,12 +54,14 @@ class PengangkutanController extends Controller
             ->with('success', 'Data pengangkutan berhasil ditambahkan.');
     }
 
-    public function show(Angkut $pengangkutan)
-    {
-        return view('admin.pengangkutan.show', [
-            'angkut' => $pengangkutan,
-        ]);
-    }
+   public function show(Angkut $pengangkutan)
+{
+    $pengangkutan->load(['pengepul', 'kendaraan']);
+
+    return view('admin.pengangkutan.show', [
+        'angkut' => $pengangkutan,
+    ]);
+}
 
     public function edit(Angkut $pengangkutan)
 {
@@ -58,7 +69,13 @@ class PengangkutanController extends Controller
         'angkut' => $pengangkutan,
         'isEdit' => true,
         'pengepul' => Pengepul::orderBy('nama')->get(),
-        'kendaraan' => KendaraanPengangkut::orderBy('nama')->get(),
+        'kendaraan' => KendaraanPengangkut::orderByRaw("
+    CASE
+        WHEN nama LIKE 'Truk%' THEN 1
+        WHEN nama LIKE 'Pickup%' THEN 2
+        ELSE 3
+    END
+")->orderBy('nama')->get(),
     ]);
 }
 
