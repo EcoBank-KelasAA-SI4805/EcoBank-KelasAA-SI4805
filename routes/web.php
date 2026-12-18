@@ -18,8 +18,11 @@ use App\Http\Controllers\MetodePenarikanController;
 use App\Http\Controllers\PenarikanSaldoController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
+use App\Http\Controllers\KegiatanController;
+use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
+use App\Http\Controllers\SetoranController;
 
 /*
 |--------------------------------------------------------------------------
@@ -57,12 +60,19 @@ Route::get('/portal-pengumuman', [PengumumanController::class, 'publicIndex'])->
 Route::get('/pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.public.show');
 Route::get('/portal-pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.show');
 
+
 // --------------------------------------------------------------------------
 // MODUL RESIDU (P-15 & P-16: Jenis Residu & Pencatatan Residu)
 // --------------------------------------------------------------------------
 Route::middleware(['auth', 'role:Admin,Petugas'])->group(function () {
     Route::resource('jenis-residu', JenisResiduController::class);
     Route::resource('residu', ResiduController::class);
+
+    // P-21: Kegiatan Penyuluhan & Peserta (Naila)
+    Route::resource('kegiatan', KegiatanController::class);
+    Route::post('kegiatan/{kegiatan}/peserta', [PesertaController::class, 'store'])->name('peserta.store');
+    Route::patch('peserta/{peserta}/hadir', [PesertaController::class, 'updateHadir'])->name('peserta.hadir');
+    Route::delete('peserta/{peserta}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
 });
 
 // --------------------------------------------------------------------------
@@ -109,18 +119,29 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::resource('/wilayah', WilayahController::class)->names('admin.wilayah');
 
     // 8. P-11 CRUD Katalog Reward (Gracia Gebriella Sianturi)
+    Route::patch('/rewards/{reward}/status', [RewardController::class, 'toggleStatus'])->name('admin.rewards.status');
+    Route::patch('/rewards/{reward}/tambah-stok', [RewardController::class, 'tambahStok'])->name('admin.rewards.tambah-stok');
     Route::resource('/rewards', RewardController::class)->names('admin.rewards');
 
     // 9. P-12 CRUD Metode Penarikan (Gracia Gebriella Sianturi)
+    Route::patch('/metode-penarikan/{metode_penarikan}/status', [MetodePenarikanController::class, 'toggleStatus'])->name('admin.metode-penarikan.status');
     Route::resource('/metode-penarikan', MetodePenarikanController::class)->names('admin.metode-penarikan');
 
+    // P-15 CRUD Setoran Sampah (Muhamad Malik Zhafran Badarudin)
+    Route::resource('/setoran', SetoranController::class)->names('admin.setoran');
+
     // P-16 CRUD Penarikan Saldo (Gracia Gebriella Sianturi)
+    Route::get('/penarikan-saldo/export-csv', [PenarikanSaldoController::class, 'exportCsv'])->name('admin.penarikan-saldo.export-csv');
+    Route::get('/penarikan-saldo/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'cetakStruk'])->name('admin.penarikan-saldo.struk');
     Route::resource('/penarikan-saldo', PenarikanSaldoController::class)->names('admin.penarikan-saldo');
 
     // 10. P-13 CRUD Pengeluaran Operasional
+    Route::get('/pengeluaran/export-csv', [PengeluaranController::class, 'exportCsv'])->name('admin.pengeluaran.export-csv');
+    Route::get('/pengeluaran/cetak', [PengeluaranController::class, 'cetak'])->name('admin.pengeluaran.cetak');
     Route::resource('/pengeluaran', PengeluaranController::class)->names('admin.pengeluaran');
 
     // 11. P-14 CRUD Pengumuman & Informasi (Kelola Pengumuman)
+    Route::patch('/pengumuman/{pengumuman}/pin', [PengumumanController::class, 'togglePin'])->name('admin.pengumuman.pin');
     Route::resource('/pengumuman', PengumumanController::class)->names('admin.pengumuman');
 });
 
@@ -128,3 +149,17 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
 Route::get('/daftar-harga', [HargaSampahController::class, 'index'])
     ->middleware('auth')
     ->name('admin.harga.index');
+
+// Katalog Reward, Metode Penarikan & Penarikan Saldo untuk Nasabah (P-11, P-12, P-16 / Gracia)
+Route::middleware('auth')->group(function () {
+    Route::get('/katalog-reward', [RewardController::class, 'nasabahIndex'])->name('rewards.public');
+    Route::get('/katalog-reward/{reward}', [RewardController::class, 'nasabahShow'])->name('rewards.public.show');
+    Route::get('/metode-penarikan', [MetodePenarikanController::class, 'nasabahIndex'])->name('metode-penarikan.public');
+
+    Route::get('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahIndex'])->name('penarikan-saldo.public');
+    Route::get('/penarikan-saldo/ajukan', [PenarikanSaldoController::class, 'nasabahCreate'])->name('penarikan-saldo.public.create');
+    Route::post('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahStore'])->name('penarikan-saldo.public.store');
+    Route::get('/penarikan-saldo/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'nasabahCetakStruk'])->name('penarikan-saldo.public.struk');
+    Route::get('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahShow'])->name('penarikan-saldo.public.show');
+    Route::delete('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahDestroy'])->name('penarikan-saldo.public.destroy');
+});
