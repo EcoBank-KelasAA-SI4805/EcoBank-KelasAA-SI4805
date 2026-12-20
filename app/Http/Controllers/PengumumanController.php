@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 
 class PengumumanController extends Controller
 {
+    private const KATEGORI_DEFAULT = 'Info Umum';
+
     private const DAFTAR_KATEGORI = [
-        'Info Umum',
+        self::KATEGORI_DEFAULT,
         'Jadwal',
         'Promo',
         'Kegiatan',
@@ -93,7 +95,7 @@ class PengumumanController extends Controller
             'isi' => ['required', 'string', 'max:3000'],
         ]);
 
-        $data['kategori'] = $data['kategori'] ?: 'Info Umum';
+        $data['kategori'] = $data['kategori'] ?: self::KATEGORI_DEFAULT;
         $data['is_pinned'] = $request->boolean('is_pinned');
 
         Pengumuman::create($data);
@@ -134,8 +136,8 @@ class PengumumanController extends Controller
             'isi' => ['required', 'string', 'max:3000'],
         ]);
 
-        $data['kategori'] = $data['kategori'] ?: 'Info Umum';
-        $data['is_pinned'] = $request->boolean('is_pinned');
+        $data['kategori'] = $data['kategori'] ?: self::KATEGORI_DEFAULT;
+            $data['is_pinned'] = $request->boolean('is_pinned');
 
         $pengumuman->update($data);
 
