@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PenukaranRewardController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
@@ -18,11 +19,14 @@ use App\Http\Controllers\MetodePenarikanController;
 use App\Http\Controllers\PenarikanSaldoController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
+use App\Http\Controllers\KegiatanController;
+use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
 use App\Http\Controllers\SetoranController;
 use App\Http\Controllers\PengangkutanController;
 use App\Http\Controllers\StokGudangController;
+use App\Http\Controllers\PenjualanPengepulController;
 
 /*
 |--------------------------------------------------------------------------
@@ -60,8 +64,23 @@ Route::get('/portal-pengumuman', [PengumumanController::class, 'publicIndex'])->
 Route::get('/pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.public.show');
 Route::get('/portal-pengumuman/{pengumuman}', [PengumumanController::class, 'publicShow'])->name('pengumuman.show');
 
+
 // --------------------------------------------------------------------------
 // MODUL RESIDU (P-15 & P-16: Jenis Residu & Pencatatan Residu)
+// --------------------------------------------------------------------------
+Route::middleware(['auth', 'role:Admin,Petugas'])->group(function () {
+    Route::resource('jenis-residu', JenisResiduController::class);
+    Route::resource('residu', ResiduController::class);
+
+    // P-21: Kegiatan Penyuluhan & Peserta (Naila)
+    Route::resource('kegiatan', KegiatanController::class);
+    Route::post('kegiatan/{kegiatan}/peserta', [PesertaController::class, 'store'])->name('peserta.store');
+    Route::patch('peserta/{peserta}/hadir', [PesertaController::class, 'updateHadir'])->name('peserta.hadir');
+    Route::delete('peserta/{peserta}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
+});
+
+// --------------------------------------------------------------------------
+// MODUL RESIDU (P-05 & P-06: Jenis Residu & Pencatatan Residu)
 // --------------------------------------------------------------------------
 Route::middleware(['auth', 'role:Admin,Petugas'])->group(function () {
     Route::resource('jenis-residu', JenisResiduController::class);
@@ -145,6 +164,11 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::put('/stok/jenis/{jenisSampah}/opname', [StokGudangController::class, 'updateOpname'])->name('admin.stok.opname.update');
     Route::delete('/stok/mutasi/{mutasi}', [StokGudangController::class, 'destroy'])->name('admin.stok.destroy');
 
+    // P-17 CRUD Penjualan ke Pengepul (Renaldi)
+    Route::get('/penjualan/export-csv', [PenjualanPengepulController::class, 'exportCsv'])->name('admin.penjualan.export-csv');
+    Route::get('/penjualan/cetak', [PenjualanPengepulController::class, 'cetak'])->name('admin.penjualan.cetak');
+    Route::resource('/penjualan', PenjualanPengepulController::class)->names('admin.penjualan');
+
     // 10. P-13 CRUD Pengeluaran Operasional
     Route::get('/pengeluaran/export-csv', [PengeluaranController::class, 'exportCsv'])->name('admin.pengeluaran.export-csv');
     Route::get('/pengeluaran/cetak', [PengeluaranController::class, 'cetak'])->name('admin.pengeluaran.cetak');
@@ -166,10 +190,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/katalog-reward/{reward}', [RewardController::class, 'nasabahShow'])->name('rewards.public.show');
     Route::get('/metode-penarikan', [MetodePenarikanController::class, 'nasabahIndex'])->name('metode-penarikan.public');
 
-    Route::get('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahIndex'])->name('penarikan-saldo.public');
-    Route::get('/penarikan-saldo/ajukan', [PenarikanSaldoController::class, 'nasabahCreate'])->name('penarikan-saldo.public.create');
-    Route::post('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahStore'])->name('penarikan-saldo.public.store');
-    Route::get('/penarikan-saldo/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'nasabahCetakStruk'])->name('penarikan-saldo.public.struk');
-    Route::get('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahShow'])->name('penarikan-saldo.public.show');
-    Route::delete('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahDestroy'])->name('penarikan-saldo.public.destroy');
+    Route::prefix('penarikan-saldo')->group(function () {
+        Route::get('/', [PenarikanSaldoController::class, 'nasabahIndex'])->name('penarikan-saldo.public');
+        Route::get('/ajukan', [PenarikanSaldoController::class, 'nasabahCreate'])->name('penarikan-saldo.public.create');
+        Route::post('/', [PenarikanSaldoController::class, 'nasabahStore'])->name('penarikan-saldo.public.store');
+        Route::get('/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'nasabahCetakStruk'])->name('penarikan-saldo.public.struk');
+        Route::get('/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahShow'])->name('penarikan-saldo.public.show');
+        Route::delete('/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahDestroy'])->name('penarikan-saldo.public.destroy');
+    });
+});
+
+// P-18 Penukaran Reward (Hasbi)
+Route::middleware('auth')->group(function () {
+    Route::get('/penukaran-reward', [PenukaranRewardController::class, 'nasabahIndex'])->name('penukaran.index');
+    Route::post('/katalog-reward/{reward}/tukar', [PenukaranRewardController::class, 'store'])->name('penukaran.store');
+    Route::patch('/penukaran-reward/{penukaran}/batal', [PenukaranRewardController::class, 'batal'])->name('penukaran.batal');
+});
+
+Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(function () {
+    Route::get('/penukaran-reward', [PenukaranRewardController::class, 'index'])->name('admin.penukaran.index');
+    Route::patch('/penukaran-reward/{penukaran}', [PenukaranRewardController::class, 'update'])->name('admin.penukaran.update');
 });
