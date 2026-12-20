@@ -12,6 +12,21 @@ class PenyuluhanFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $admin = Nasabah::create([
+            'nama'     => 'Admin Uji',
+            'email'    => 'admin.uji@ecobank.test',
+            'password' => bcrypt('password'),
+            'role'     => 'Admin',
+            'status'   => 'Aktif',
+        ]);
+
+        $this->actingAs($admin);
+    }
+
     // ─── Helper ────────────────────────────────────────────────────────────
 
     private function buatNasabah(array $override = []): Nasabah
