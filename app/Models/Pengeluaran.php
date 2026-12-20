@@ -33,4 +33,39 @@ class Pengeluaran extends Model
             (int) $this->nominal,
         ];
     }
+
+    public function scopeFilter($query, array $filters = [])
+    {
+        $q = $filters['q'] ?? '';
+        $kategori = $filters['kategori'] ?? '';
+        $startDate = $filters['start_date'] ?? '';
+        $endDate = $filters['end_date'] ?? '';
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('keterangan', 'like', "%{$q}%")
+                    ->orWhere('kategori', 'like', "%{$q}%");
+            });
+        }
+
+        if ($kategori !== '' && $kategori !== 'Semua') {
+            $query->where('kategori', $kategori);
+        }
+
+        if ($startDate !== '') {
+            $query->whereDate('tanggal', '>=', $startDate);
+        }
+
+        if ($endDate !== '') {
+            $query->whereDate('tanggal', '<=', $endDate);
+        }
+
+        return $query;
+    }
+
+    public function scopeBulanIni($query)
+    {
+        return $query->whereYear('tanggal', now()->year)
+            ->whereMonth('tanggal', now()->month);
+    }
 }

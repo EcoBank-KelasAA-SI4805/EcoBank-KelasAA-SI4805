@@ -58,4 +58,44 @@ class PenjualanPengepul extends Model
             $this->catatan ?? '-',
         ];
     }
+
+    public function scopeFilter($query, array $filters = [])
+    {
+        $q = $filters['q'] ?? '';
+        $pengepulId = $filters['pengepul_id'] ?? '';
+        $jenisSampahId = $filters['jenis_sampah_id'] ?? '';
+        $startDate = $filters['start_date'] ?? '';
+        $endDate = $filters['end_date'] ?? '';
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('catatan', 'like', "%{$q}%")
+                    ->orWhereHas('pengepul', fn ($p) => $p->where('nama', 'like', "%{$q}%"))
+                    ->orWhereHas('jenisSampah', fn ($j) => $j->where('nama_jenis', 'like', "%{$q}%"));
+            });
+        }
+
+        if ($pengepulId !== '' && $pengepulId !== 'Semua') {
+            $query->where('pengepul_id', $pengepulId);
+        }
+
+        if ($jenisSampahId !== '' && $jenisSampahId !== 'Semua') {
+            $query->where('jenis_sampah_id', $jenisSampahId);
+        }
+
+        if ($startDate !== '') {
+            $query->whereDate('tanggal_penjualan', '>=', $startDate);
+        }
+
+        if ($endDate !== '') {
+            $query->whereDate('tanggal_penjualan', '<=', $endDate);
+        }
+
+        return $query;
+    }
+
+    public static function hitungTotal(float $beratKg, float $hargaPerKg): float
+    {
+        return round($beratKg * $hargaPerKg, 2);
+    }
 }

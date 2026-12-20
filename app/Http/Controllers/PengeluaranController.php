@@ -25,26 +25,12 @@ class PengeluaranController extends Controller
         $startDate = trim((string) $request->input('start_date', ''));
         $endDate = trim((string) $request->input('end_date', ''));
 
-        $query = Pengeluaran::query();
-
-        if ($q !== '') {
-            $query->where(function ($sub) use ($q) {
-                $sub->where('keterangan', 'like', "%{$q}%")
-                    ->orWhere('kategori', 'like', "%{$q}%");
-            });
-        }
-
-        if ($kategori !== '' && $kategori !== 'Semua') {
-            $query->where('kategori', $kategori);
-        }
-
-        if ($startDate !== '') {
-            $query->whereDate('tanggal', '>=', $startDate);
-        }
-
-        if ($endDate !== '') {
-            $query->whereDate('tanggal', '<=', $endDate);
-        }
+        $query = Pengeluaran::filter([
+            'q' => $q,
+            'kategori' => $kategori,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+        ]);
 
         return [$query, $q, $kategori, $startDate, $endDate];
     }
@@ -78,9 +64,7 @@ class PengeluaranController extends Controller
         $isFiltered = $q !== '' || ($kategori !== '' && $kategori !== 'Semua') || $startDate !== '' || $endDate !== '';
         $totalNominal = (clone $query)->sum('nominal');
         $totalTransaksi = (clone $query)->count();
-        $totalBulanIni = Pengeluaran::whereYear('tanggal', now()->year)
-            ->whereMonth('tanggal', now()->month)
-            ->sum('nominal');
+        $totalBulanIni = Pengeluaran::bulanIni()->sum('nominal');
         $ringkasanKategori = $this->ringkasanKategori($query);
 
         $query->orderBy('tanggal', 'desc')->latest('id');

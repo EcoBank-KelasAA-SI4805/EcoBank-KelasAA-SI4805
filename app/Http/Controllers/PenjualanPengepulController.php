@@ -23,31 +23,14 @@ class PenjualanPengepulController extends Controller
         $startDate = trim((string) $request->input('start_date', ''));
         $endDate = trim((string) $request->input('end_date', ''));
 
-        $query = PenjualanPengepul::with(['pengepul', 'jenisSampah', 'petugas']);
-
-        if ($q !== '') {
-            $query->where(function ($sub) use ($q) {
-                $sub->where('catatan', 'like', "%{$q}%")
-                    ->orWhereHas('pengepul', fn ($p) => $p->where('nama', 'like', "%{$q}%"))
-                    ->orWhereHas('jenisSampah', fn ($j) => $j->where('nama_jenis', 'like', "%{$q}%"));
-            });
-        }
-
-        if ($pengepulId !== '' && $pengepulId !== 'Semua') {
-            $query->where('pengepul_id', $pengepulId);
-        }
-
-        if ($jenisSampahId !== '' && $jenisSampahId !== 'Semua') {
-            $query->where('jenis_sampah_id', $jenisSampahId);
-        }
-
-        if ($startDate !== '') {
-            $query->whereDate('tanggal_penjualan', '>=', $startDate);
-        }
-
-        if ($endDate !== '') {
-            $query->whereDate('tanggal_penjualan', '<=', $endDate);
-        }
+        $query = PenjualanPengepul::with(['pengepul', 'jenisSampah', 'petugas'])
+            ->filter([
+                'q' => $q,
+                'pengepul_id' => $pengepulId,
+                'jenis_sampah_id' => $jenisSampahId,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+            ]);
 
         return [$query, $q, $pengepulId, $jenisSampahId, $startDate, $endDate];
     }
@@ -78,11 +61,7 @@ class PenjualanPengepulController extends Controller
 
     private function payloadPenjualan(array $data, ?int $petugasId = null): array
     {
-        $berat = (float) $data['berat_kg'];
-        $harga = (float) $data['harga_jual_per_kg'];
-        $data['berat_kg'] = $berat;
-        $data['harga_jual_per_kg'] = $harga;
-        $data['total_pendapatan'] = round($berat * $harga, 2);
+        $data['total_pendapatan'] = PenjualanPengepul::hitungTotal((float) $data['berat_kg'], (float) $data['harga_jual_per_kg']);
 
         if ($petugasId !== null) {
             $data['petugas_id'] = $petugasId;
