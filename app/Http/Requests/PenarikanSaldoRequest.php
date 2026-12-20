@@ -2,15 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
-class PenarikanSaldoRequest extends FormRequest
+class PenarikanSaldoRequest extends BaseFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         $isAdminRoute = $this->routeIs('admin.penarikan-saldo.*');
@@ -25,15 +18,16 @@ class PenarikanSaldoRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return array_merge($this->requiredMessages([
+            'jumlah' => 'Nominal penarikan',
+        ]), [
             'nasabah_id.required'          => 'Nasabah wajib dipilih.',
             'nasabah_id.exists'            => 'Data nasabah tidak ditemukan.',
             'metode_penarikan_id.required' => 'Metode penarikan wajib dipilih.',
             'metode_penarikan_id.exists'   => 'Metode penarikan tidak valid.',
-            'jumlah.required'              => 'Nominal penarikan wajib diisi.',
             'jumlah.numeric'               => 'Nominal penarikan harus berupa angka.',
             'jumlah.min'                   => 'Nominal penarikan minimal Rp 1.',
             'catatan.max'                  => 'Catatan maksimal 500 karakter.',
-        ];
+        ]);
     }
 }
