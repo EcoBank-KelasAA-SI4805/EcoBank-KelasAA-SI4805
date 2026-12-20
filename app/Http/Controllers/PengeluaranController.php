@@ -154,8 +154,6 @@ class PengeluaranController extends Controller
      */
     public function create()
     {
-        $daftarKategori = self::DAFTAR_KATEGORI;
-
         $pengeluaran = new Pengeluaran([
             'tanggal' => now()->format('Y-m-d')
         ]);
@@ -163,7 +161,7 @@ class PengeluaranController extends Controller
         return view('admin.pengeluaran.form', [
             'pengeluaran' => $pengeluaran,
             'isEdit' => false,
-            'daftarKategori' => $daftarKategori
+            'daftarKategori' => self::DAFTAR_KATEGORI
         ]);
     }
 
@@ -199,12 +197,10 @@ class PengeluaranController extends Controller
      */
     public function edit(Pengeluaran $pengeluaran)
     {
-        $daftarKategori = Self::DAFTAR_KATEGORI;
-
         return view('admin.pengeluaran.form', [
             'pengeluaran' => $pengeluaran,
             'isEdit' => true,
-            'daftarKategori' => $daftarKategori
+            'daftarKategori' => self::DAFTAR_KATEGORI
         ]);
     }
 
