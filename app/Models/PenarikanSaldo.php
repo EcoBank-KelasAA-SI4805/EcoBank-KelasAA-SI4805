@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PenarikanSaldo extends Model
 {
@@ -56,5 +57,10 @@ class PenarikanSaldo extends Model
     public function bisaDibatalkan(): bool
     {
         return $this->status === 'diajukan';
+    }
+
+    public function logs(): HasMany
+    {
+        return $this->hasMany(PenarikanSaldoLog::class, 'penarikan_saldo_id')->latest('id');
     }
 }
