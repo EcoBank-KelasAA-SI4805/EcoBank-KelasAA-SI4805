@@ -20,6 +20,7 @@ class Nasabah extends Authenticatable
         'no_hp',
         'rw',
         'saldo',
+        'point',
     ];
 
     protected $hidden = [
@@ -29,6 +30,7 @@ class Nasabah extends Authenticatable
 
     protected $casts = [
         'saldo' => 'decimal:2',
+        'poin' => 'integer',
     ];
 
     public function isAdmin(): bool
@@ -64,8 +66,8 @@ class Nasabah extends Authenticatable
         $this->attributes['nama'] = $value;
     }
 
-    public function penarikanSaldo(): HasMany
+      public function penukaranReward(): HasMany
     {
-        return $this->hasMany(PenarikanSaldo::class, 'nasabah_id');
+        return $this->hasMany(PenukaranReward::class, 'nasabah_id');
     }
 }

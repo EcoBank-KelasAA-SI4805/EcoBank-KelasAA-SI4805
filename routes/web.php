@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PenukaranRewardController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
@@ -162,4 +163,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/penarikan-saldo/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'nasabahCetakStruk'])->name('penarikan-saldo.public.struk');
     Route::get('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahShow'])->name('penarikan-saldo.public.show');
     Route::delete('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahDestroy'])->name('penarikan-saldo.public.destroy');
+});
+
+// P-18 Penukaran Reward (Hasbi)
+Route::middleware('auth')->group(function () {
+    Route::get('/penukaran-reward', [PenukaranRewardController::class, 'nasabahIndex'])->name('penukaran.index');
+    Route::post('/katalog-reward/{reward}/tukar', [PenukaranRewardController::class, 'store'])->name('penukaran.store');
+    Route::patch('/penukaran-reward/{penukaran}/batal', [PenukaranRewardController::class, 'batal'])->name('penukaran.batal');
+});
+
+Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(function () {
+    Route::get('/penukaran-reward', [PenukaranRewardController::class, 'index'])->name('admin.penukaran.index');
+    Route::patch('/penukaran-reward/{penukaran}', [PenukaranRewardController::class, 'update'])->name('admin.penukaran.update');
 });
