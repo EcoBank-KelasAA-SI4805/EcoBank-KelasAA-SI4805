@@ -10,12 +10,15 @@ class Pengumuman extends Model
 
     protected $fillable = [
         'judul',
+        'kategori',
         'isi',
         'tanggal_tayang',
+        'is_pinned',
     ];
 
     protected $casts = [
         'tanggal_tayang' => 'date',
+        'is_pinned' => 'boolean',
     ];
 
     /**

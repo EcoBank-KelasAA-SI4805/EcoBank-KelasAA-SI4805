@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\MetodePenarikan;
+use Illuminate\Http\Request;
+
+class MetodePenarikanController extends Controller
+{
+    public function index(Request $request)
+    {
+        $q = $request->string('q')->trim()->toString();
+        $kategori = $request->string('kategori')->trim()->toString();
+        $status = $request->string('status')->trim()->toString();
+
+        $metodeList = MetodePenarikan::query()
+            ->when($q, function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('nama_metode', 'like', "%{$q}%")
+                        ->orWhere('kategori', 'like', "%{$q}%")
+                        ->orWhere('deskripsi', 'like', "%{$q}%");
+                });
+            })
+            ->when(in_array($kategori, ['tunai', 'transfer', 'ewallet'], true), fn ($query) => $query->where('kategori', $kategori))
+            ->when($status === 'aktif', fn ($query) => $query->where('status_aktif', true))
+            ->when($status === 'nonaktif', fn ($query) => $query->where('status_aktif', false))
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $totalMetode = MetodePenarikan::count();
+        $totalAktif = MetodePenarikan::where('status_aktif', true)->count();
+        $totalTunai = MetodePenarikan::where('kategori', 'tunai')->count();
+        $totalDigital = MetodePenarikan::whereIn('kategori', ['transfer', 'ewallet'])->count();
+
+        return view('admin.metode-penarikan.index', compact(
+            'metodeList',
+            'q',
+            'kategori',
+            'status',
+            'totalMetode',
+            'totalAktif',
+            'totalTunai',
+            'totalDigital'
+        ));
+    }
+
+    public function create()
+    {
+        return view('admin.metode-penarikan.form', [
+            'metode' => new MetodePenarikan(['status_aktif' => true]),
+            'isEdit' => false,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validateMetode($request);
+        $data['status_aktif'] = $request->has('status_aktif')
+            ? $request->boolean('status_aktif')
+            : true;
+
+        MetodePenarikan::create($data);
+
+        return redirect()->route('admin.metode-penarikan.index')
+            ->with('success', 'Metode penarikan berhasil ditambahkan.');
+    }
+
+    public function show(MetodePenarikan $metodePenarikan)
+    {
+        return view('admin.metode-penarikan.show', ['metode' => $metodePenarikan]);
+    }
+
+    public function edit(MetodePenarikan $metodePenarikan)
+    {
+        return view('admin.metode-penarikan.form', [
+            'metode' => $metodePenarikan,
+            'isEdit' => true,
+        ]);
+    }
+
+    public function update(Request $request, MetodePenarikan $metodePenarikan)
+    {
+        $data = $this->validateMetode($request);
+        $data['status_aktif'] = $request->boolean('status_aktif');
+
+        $metodePenarikan->update($data);
+
+        return redirect()->route('admin.metode-penarikan.show', $metodePenarikan)
+            ->with('success', 'Data metode penarikan berhasil diperbarui.');
+    }
+
+    public function toggleStatus(MetodePenarikan $metodePenarikan)
+    {
+        $metodePenarikan->update(['status_aktif' => !$metodePenarikan->status_aktif]);
+        $label = $metodePenarikan->status_aktif ? 'Aktif' : 'Nonaktif';
+
+        return back()->with('success', "Status metode \"{$metodePenarikan->nama_metode}\" diubah menjadi {$label}.");
+    }
+
+    public function destroy(MetodePenarikan $metodePenarikan)
+    {
+        $nama = $metodePenarikan->nama_metode;
+        $metodePenarikan->delete();
+
+        return redirect()->route('admin.metode-penarikan.index')
+            ->with('success', "Metode penarikan \"{$nama}\" berhasil dihapus.");
+    }
+
+    /**
+     * Halaman daftar metode penarikan aktif untuk Nasabah yang sudah login.
+     */
+    public function nasabahIndex(Request $request)
+    {
+        $kategori = $request->string('kategori')->trim()->toString();
+
+        $metodeList = MetodePenarikan::query()
+            ->where('status_aktif', true)
+            ->when(in_array($kategori, ['tunai', 'transfer', 'ewallet'], true), fn ($query) => $query->where('kategori', $kategori))
+            ->orderBy('minimal_tarik')
+            ->get();
+
+        return view('metode-penarikan.index', compact('metodeList', 'kategori'));
+    }
+
+    private function validateMetode(Request $request): array
+    {
+        $validated = $request->validate([
+            'nama_metode' => ['required', 'string', 'max:100'],
+            'kategori' => ['required', 'string', 'in:transfer,ewallet,tunai'],
+            'minimal_tarik' => ['required', 'numeric', 'min:0'],
+            'deskripsi' => ['nullable', 'string', 'max:500'],
+        ], [
+            'nama_metode.required' => 'Nama metode penarikan wajib diisi.',
+            'nama_metode.max' => 'Nama metode penarikan maksimal 100 karakter.',
+            'kategori.required' => 'Kategori jalur penarikan wajib dipilih.',
+            'kategori.in' => 'Kategori jalur harus Tunai, Transfer Bank, atau E-Wallet.',
+            'minimal_tarik.required' => 'Minimal penarikan wajib diisi.',
+            'minimal_tarik.numeric' => 'Minimal penarikan harus berupa angka.',
+            'minimal_tarik.min' => 'Minimal penarikan tidak boleh kurang dari 0.',
+            'deskripsi.max' => 'Deskripsi maksimal 500 karakter.',
+        ]);
+
+        $validated['nama_metode'] = trim($validated['nama_metode']);
+        $validated['deskripsi'] = isset($validated['deskripsi']) ? trim($validated['deskripsi']) : null;
+
+        return $validated;
+    }
+}
