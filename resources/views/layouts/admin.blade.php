@@ -145,6 +145,17 @@
 
             <div class="nav-section-title">OPERASIONAL</div>
             <nav class="side-nav">
+                @if($isAdmin)
+                    <a href="{{ route('admin.pengangkutan.index') }}" class="{{ request()->routeIs('admin.pengangkutan.*') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h11v12H3z"/>
+                            <path d="M14 10h4l3 4v4h-7z"/>
+                            <circle cx="7.5" cy="18" r="2"/>
+                            <circle cx="17.5" cy="18" r="2"/>
+                        </svg>
+                        <span>Pengangkutan</span>
+                    </a>
+                @endif
                 <a href="{{ route('admin.pengeluaran.index') }}" class="{{ request()->routeIs('admin.pengeluaran.*') ? 'active' : '' }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
                     <span>Pengeluaran Kas</span>

@@ -21,12 +21,14 @@ use App\Http\Controllers\ResiduController;
 use App\Http\Controllers\PenarikanSaldoController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
+use App\Http\Controllers\PengangkutanController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
 use App\Http\Controllers\SetoranController;
 use App\Http\Controllers\PenjualanPengepulController;
+use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
@@ -122,6 +124,13 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     // 5. P-04 CRUD Kelola Promo/Bonus Harga (khusus Admin)
     Route::middleware('role:Admin')->group(function () {
         Route::resource('/promo', PromoController::class)->names('admin.promo');
+    });
+
+    // P-20 CRUD Pengangkutan ke Pengepul (khusus Admin)
+    Route::middleware('role:Admin')->group(function () {
+        Route::resource('/pengangkutan', PengangkutanController::class)
+            ->parameters(['pengangkutan' => 'pengangkutan'])
+            ->names('admin.pengangkutan');
     });
 
     // 6. P-09 CRUD Jadwal Pengumpulan
