@@ -14,7 +14,7 @@ class KegiatanPenyuluhanTest extends DuskTestCase
     {
         return Nasabah::create([
             'nama'   => 'Nasabah Dusk ' . uniqid(),
-            'nik'    => (string) rand(1000000000000000, 9999999999999999),
+            'nik'    => (string) random_int(1000000000000000, 9999999999999999),
             'alamat' => 'Jl. Merdeka No. 10',
             'no_hp'  => '081234567890',
             'rw'     => '03',
@@ -27,6 +27,8 @@ class KegiatanPenyuluhanTest extends DuskTestCase
      */
     public function test_melihat_daftar_kegiatan(): void
     {
+        $admin = $this->buatAdmin();
+
         Kegiatan::firstOrCreate(
             ['judul' => 'Sosialisasi Pemilahan Sampah Dusk'],
             [
@@ -37,8 +39,9 @@ class KegiatanPenyuluhanTest extends DuskTestCase
             ]
         );
 
-        $this->browse(function (Browser $browser) {
-            $browser->visit('/kegiatan')
+        $this->browse(function (Browser $browser) use ($admin) {
+            $browser->loginAs($admin)
+                ->visit('/kegiatan')
                 ->assertSee('Kegiatan Penyuluhan')
                 ->assertSee('Tambah Kegiatan');
         });
@@ -49,11 +52,13 @@ class KegiatanPenyuluhanTest extends DuskTestCase
      */
     public function test_tambah_kegiatan_baru(): void
     {
+        $admin = $this->buatAdmin();
         $judul = 'Workshop Kompos Dusk ' . uniqid();
         $tanggal = now()->addDays(5)->format('Y-m-d');
 
-        $this->browse(function (Browser $browser) use ($judul, $tanggal) {
-            $browser->visit('/kegiatan')
+        $this->browse(function (Browser $browser) use ($admin, $judul, $tanggal) {
+            $browser->loginAs($admin)
+                ->visit('/kegiatan')
                 ->clickLink('Tambah Kegiatan')
                 ->assertPathIs('/kegiatan/create')
                 ->type('judul', $judul)
@@ -73,6 +78,7 @@ class KegiatanPenyuluhanTest extends DuskTestCase
      */
     public function test_detail_kegiatan_dan_daftar_peserta(): void
     {
+        $admin = $this->buatAdmin();
         $nasabah = $this->buatNasabah();
 
         $kegiatan = Kegiatan::create([
@@ -83,8 +89,9 @@ class KegiatanPenyuluhanTest extends DuskTestCase
             'status'  => 'dijadwalkan',
         ]);
 
-        $this->browse(function (Browser $browser) use ($kegiatan, $nasabah) {
-            $browser->visit('/kegiatan/' . $kegiatan->id)
+        $this->browse(function (Browser $browser) use ($admin, $kegiatan, $nasabah) {
+            $browser->loginAs($admin)
+                ->visit('/kegiatan/' . $kegiatan->id)
                 ->assertSee($kegiatan->judul)
                 ->assertSee('Daftar Peserta')
                 ->select('id_nasabah', (string) $nasabah->id)
@@ -99,6 +106,7 @@ class KegiatanPenyuluhanTest extends DuskTestCase
      */
     public function test_catat_kehadiran_peserta(): void
     {
+        $admin = $this->buatAdmin();
         $nasabah = $this->buatNasabah();
 
         $kegiatan = Kegiatan::create([
@@ -115,8 +123,9 @@ class KegiatanPenyuluhanTest extends DuskTestCase
             'hadir'       => false,
         ]);
 
-        $this->browse(function (Browser $browser) use ($kegiatan) {
-            $browser->visit('/kegiatan/' . $kegiatan->id)
+        $this->browse(function (Browser $browser) use ($admin, $kegiatan) {
+            $browser->loginAs($admin)
+                ->visit('/kegiatan/' . $kegiatan->id)
                 ->assertSee('Belum Hadir')
                 ->click('button[title="Tandai Hadir"]')
                 ->waitForText('Status kehadiran peserta diubah menjadi "hadir".')
@@ -129,6 +138,7 @@ class KegiatanPenyuluhanTest extends DuskTestCase
      */
     public function test_edit_kegiatan(): void
     {
+        $admin = $this->buatAdmin();
         $kegiatan = Kegiatan::create([
             'judul'   => 'Kegiatan Lama Dusk ' . uniqid(),
             'tanggal' => now()->addDays(4)->format('Y-m-d'),
@@ -139,8 +149,9 @@ class KegiatanPenyuluhanTest extends DuskTestCase
 
         $judulBaru = 'Kegiatan Terupdate Dusk ' . uniqid();
 
-        $this->browse(function (Browser $browser) use ($kegiatan, $judulBaru) {
-            $browser->visit('/kegiatan/' . $kegiatan->id . '/edit')
+        $this->browse(function (Browser $browser) use ($admin, $kegiatan, $judulBaru) {
+            $browser->loginAs($admin)
+                ->visit('/kegiatan/' . $kegiatan->id . '/edit')
                 ->clear('judul')
                 ->type('judul', $judulBaru)
                 ->clear('lokasi')
@@ -149,6 +160,99 @@ class KegiatanPenyuluhanTest extends DuskTestCase
                 ->waitForLocation('/kegiatan')
                 ->assertSee('Kegiatan berhasil diperbarui.')
                 ->assertSee($judulBaru);
+        });
+    }
+
+    /**
+     * Test 6: Keluarkan peserta dari kegiatan.
+     */
+    public function test_keluarkan_peserta_dari_kegiatan(): void
+    {
+        $admin = $this->buatAdmin();
+        $nasabah = $this->buatNasabah();
+        $kegiatan = Kegiatan::create([
+            'judul'   => 'Kegiatan Keluar Peserta ' . uniqid(),
+            'tanggal' => now()->addDays(6)->format('Y-m-d'),
+            'lokasi'  => 'Balai Warga',
+            'kuota'   => 10,
+            'status'  => 'dijadwalkan',
+        ]);
+
+        $peserta = Peserta::create([
+            'id_kegiatan' => $kegiatan->id,
+            'id_nasabah'  => $nasabah->id,
+            'hadir'       => false,
+        ]);
+
+        $this->browse(function (Browser $browser) use ($admin, $kegiatan, $peserta, $nasabah) {
+            $browser->loginAs($admin)
+                ->visit('/kegiatan/' . $kegiatan->id)
+                ->assertSee($nasabah->nama)
+                ->click("form[action\$=\"/peserta/{$peserta->id}\"] button[type=\"submit\"]")
+                ->acceptDialog()
+                ->waitForText('Peserta berhasil dikeluarkan dari kegiatan.')
+                ->assertDontSee($nasabah->nama);
+        });
+    }
+
+    /**
+     * Test 7: Hapus kegiatan beserta peserta.
+     */
+    public function test_hapus_kegiatan_beserta_peserta(): void
+    {
+        $admin = $this->buatAdmin();
+        $nasabah = $this->buatNasabah();
+        $kegiatan = Kegiatan::create([
+            'judul'   => 'Kegiatan Dihapus Dusk ' . uniqid(),
+            'tanggal' => now()->addDays(8)->format('Y-m-d'),
+            'lokasi'  => 'Aula RW',
+            'kuota'   => 10,
+            'status'  => 'dijadwalkan',
+        ]);
+
+        Peserta::create([
+            'id_kegiatan' => $kegiatan->id,
+            'id_nasabah'  => $nasabah->id,
+            'hadir'       => false,
+        ]);
+
+        $this->browse(function (Browser $browser) use ($admin, $kegiatan) {
+            $browser->loginAs($admin)
+                ->visit('/kegiatan')
+                ->assertSee($kegiatan->judul)
+                ->click("form[action\$=\"/kegiatan/{$kegiatan->id}\"] button[type=\"submit\"]")
+                ->acceptDialog()
+                ->waitForText('Kegiatan berhasil dihapus beserta 1 peserta.')
+                ->assertDontSee($kegiatan->judul);
+        });
+    }
+
+    /**
+     * Test 8: Kuota penuh menutup form pendaftaran peserta.
+     */
+    public function test_kuota_penuh_menutup_pendaftaran_peserta(): void
+    {
+        $admin = $this->buatAdmin();
+        $nasabah = $this->buatNasabah();
+        $kegiatan = Kegiatan::create([
+            'judul'   => 'Kegiatan Kuota Penuh ' . uniqid(),
+            'tanggal' => now()->addDays(9)->format('Y-m-d'),
+            'lokasi'  => 'Posko Bank Sampah',
+            'kuota'   => 1,
+            'status'  => 'dijadwalkan',
+        ]);
+
+        Peserta::create([
+            'id_kegiatan' => $kegiatan->id,
+            'id_nasabah'  => $nasabah->id,
+            'hadir'       => true,
+        ]);
+
+        $this->browse(function (Browser $browser) use ($admin, $kegiatan) {
+            $browser->loginAs($admin)
+                ->visit('/kegiatan/' . $kegiatan->id)
+                ->assertSee('Kuota Penuh')
+                ->assertSee('Kuota sudah penuh, tidak dapat mendaftarkan peserta baru.');
         });
     }
 }
