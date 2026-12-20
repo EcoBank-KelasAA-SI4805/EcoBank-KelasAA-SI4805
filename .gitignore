@@ -28,3 +28,7 @@ Thumbs.db
 # SQLite Database
 *.sqlite
 *.sqlite-journal
+
+# Laravel Dusk & PHPUnit (lokal)
+.env.dusk.local
+.phpunit.cache
