@@ -18,15 +18,15 @@ class PenarikanSaldoController extends Controller
     // R: Daftar penarikan + filter status, cari & rentang tanggal (Admin & Petugas)
     public function index(Request $request)
     {
-        $status       = $request->string('status')->trim()->toString();
-        $q            = $request->string('q')->trim()->toString();
-        $dariTanggal  = $request->string('dari_tanggal')->trim()->toString();
-        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
+        $status        = trim((string) $request->input('status', ''));
+        $q             = trim((string) $request->input('q', ''));
+        $dariTanggal   = trim((string) $request->input('dari_tanggal', ''));
+        $sampaiTanggal = trim((string) $request->input('sampai_tanggal', ''));
 
-        $penarikan = $this->buildAdminQuery($request)
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+        $query = $this->buildAdminQuery($request);
+        $query->latest('id');
+        $penarikan = $query->paginate(10);
+        $penarikan->withQueryString();
 
         $totalPengajuan = PenarikanSaldo::count();
         $totalDiajukan  = PenarikanSaldo::where('status', 'diajukan')->count();
@@ -181,14 +181,14 @@ class PenarikanSaldoController extends Controller
     public function nasabahIndex(Request $request)
     {
         $nasabah = Auth::user();
-        $status  = $request->string('status')->trim()->toString();
+        $status  = trim((string) $request->input('status', ''));
 
-        $penarikan = PenarikanSaldo::with('metodePenarikan')
+        $query = PenarikanSaldo::with('metodePenarikan')
             ->where('nasabah_id', $nasabah->id)
-            ->when($status, fn($query) => $query->where('status', $status))
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+            ->when($status, fn($query) => $query->where('status', $status));
+        $query->latest('id');
+        $penarikan = $query->paginate(10);
+        $penarikan->withQueryString();
 
         $totalMenunggu  = PenarikanSaldo::where('nasabah_id', $nasabah->id)->where('status', 'diajukan')->count();
         $totalDicairkan = (float) PenarikanSaldo::where('nasabah_id', $nasabah->id)->where('status', 'selesai')->sum('jumlah');
