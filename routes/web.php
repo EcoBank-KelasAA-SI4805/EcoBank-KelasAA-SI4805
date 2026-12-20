@@ -16,8 +16,6 @@ use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\MetodePenarikanController;
-use App\Http\Controllers\JenisResiduController;
-use App\Http\Controllers\ResiduController;
 use App\Http\Controllers\PenarikanSaldoController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
