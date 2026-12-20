@@ -23,24 +23,7 @@ class PengumumanController extends Controller
         $status = trim((string) $request->input('status', ''));
         $kategori = trim((string) $request->input('kategori', ''));
 
-        $query = Pengumuman::query();
-
-        if ($q !== '') {
-            $query->where(function ($sub) use ($q) {
-                $sub->where('judul', 'like', "%{$q}%")
-                    ->orWhere('isi', 'like', "%{$q}%");
-            });
-        }
-
-        if ($status === 'tayang') {
-            $query->whereDate('tanggal_tayang', '<=', now()->toDateString());
-        } elseif ($status === 'terjadwal') {
-            $query->whereDate('tanggal_tayang', '>', now()->toDateString());
-        }
-
-        if ($kategori !== '' && $kategori !== 'Semua') {
-            $query->where('kategori', $kategori);
-        }
+        $query = Pengumuman::cari($q)->filterStatus($status)->filterKategori($kategori);
 
         return [$query, $q, $status, $kategori];
     }
@@ -69,8 +52,8 @@ class PengumumanController extends Controller
         $pengumuman->withQueryString();
 
         $totalPengumuman = Pengumuman::count();
-        $totalTayang = Pengumuman::whereDate('tanggal_tayang', '<=', now()->toDateString())->count();
-        $totalTerjadwal = Pengumuman::whereDate('tanggal_tayang', '>', now()->toDateString())->count();
+        $totalTayang = Pengumuman::tayang()->count();
+        $totalTerjadwal = Pengumuman::terjadwal()->count();
         $daftarKategori = self::DAFTAR_KATEGORI;
 
         return view('admin.pengumuman.index', compact(
@@ -142,15 +125,7 @@ class PengumumanController extends Controller
     public function publicIndex(Request $request)
     {
         $q = trim((string) $request->input('q', ''));
-        $query = Pengumuman::query()->whereDate('tanggal_tayang', '<=', now()->toDateString());
-
-        if ($q !== '') {
-            $query->where(function ($sub) use ($q) {
-                $sub->where('judul', 'like', "%{$q}%")
-                    ->orWhere('isi', 'like', "%{$q}%");
-            });
-        }
-
+        $query = Pengumuman::tayang()->cari($q);
         $query->orderByDesc('is_pinned')->orderBy('tanggal_tayang', 'desc');
         $pengumuman = $query->paginate(9);
         $pengumuman->withQueryString();
