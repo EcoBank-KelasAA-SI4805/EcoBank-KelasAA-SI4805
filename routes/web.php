@@ -24,6 +24,7 @@ use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
 use App\Http\Controllers\SetoranController;
+use App\Http\Controllers\PenjualanPengepulController;
 
 /*
 |--------------------------------------------------------------------------
@@ -136,6 +137,11 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::get('/penarikan-saldo/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'cetakStruk'])->name('admin.penarikan-saldo.struk');
     Route::resource('/penarikan-saldo', PenarikanSaldoController::class)->names('admin.penarikan-saldo');
 
+    // P-17 CRUD Penjualan ke Pengepul (Renaldi)
+    Route::get('/penjualan/export-csv', [PenjualanPengepulController::class, 'exportCsv'])->name('admin.penjualan.export-csv');
+    Route::get('/penjualan/cetak', [PenjualanPengepulController::class, 'cetak'])->name('admin.penjualan.cetak');
+    Route::resource('/penjualan', PenjualanPengepulController::class)->names('admin.penjualan');
+
     // 10. P-13 CRUD Pengeluaran Operasional
     Route::get('/pengeluaran/export-csv', [PengeluaranController::class, 'exportCsv'])->name('admin.pengeluaran.export-csv');
     Route::get('/pengeluaran/cetak', [PengeluaranController::class, 'cetak'])->name('admin.pengeluaran.cetak');
@@ -157,12 +163,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/katalog-reward/{reward}', [RewardController::class, 'nasabahShow'])->name('rewards.public.show');
     Route::get('/metode-penarikan', [MetodePenarikanController::class, 'nasabahIndex'])->name('metode-penarikan.public');
 
-    Route::get('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahIndex'])->name('penarikan-saldo.public');
-    Route::get('/penarikan-saldo/ajukan', [PenarikanSaldoController::class, 'nasabahCreate'])->name('penarikan-saldo.public.create');
-    Route::post('/penarikan-saldo', [PenarikanSaldoController::class, 'nasabahStore'])->name('penarikan-saldo.public.store');
-    Route::get('/penarikan-saldo/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'nasabahCetakStruk'])->name('penarikan-saldo.public.struk');
-    Route::get('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahShow'])->name('penarikan-saldo.public.show');
-    Route::delete('/penarikan-saldo/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahDestroy'])->name('penarikan-saldo.public.destroy');
+    Route::prefix('penarikan-saldo')->group(function () {
+        Route::get('/', [PenarikanSaldoController::class, 'nasabahIndex'])->name('penarikan-saldo.public');
+        Route::get('/ajukan', [PenarikanSaldoController::class, 'nasabahCreate'])->name('penarikan-saldo.public.create');
+        Route::post('/', [PenarikanSaldoController::class, 'nasabahStore'])->name('penarikan-saldo.public.store');
+        Route::get('/{penarikanSaldo}/struk', [PenarikanSaldoController::class, 'nasabahCetakStruk'])->name('penarikan-saldo.public.struk');
+        Route::get('/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahShow'])->name('penarikan-saldo.public.show');
+        Route::delete('/{penarikanSaldo}', [PenarikanSaldoController::class, 'nasabahDestroy'])->name('penarikan-saldo.public.destroy');
+    });
 });
 
 // P-18 Penukaran Reward (Hasbi)
