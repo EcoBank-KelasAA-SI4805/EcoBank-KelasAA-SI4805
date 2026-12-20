@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\TogglesActiveStatus;
 use App\Models\MetodePenarikan;
 use Illuminate\Http\Request;
 
 class MetodePenarikanController extends Controller
 {
+    use TogglesActiveStatus;
     public function index(Request $request)
     {
         $q = $request->string('q')->trim()->toString();
@@ -84,10 +86,7 @@ class MetodePenarikanController extends Controller
 
     public function toggleStatus(MetodePenarikan $metodePenarikan)
     {
-        $metodePenarikan->update(['status_aktif' => !$metodePenarikan->status_aktif]);
-        $label = $metodePenarikan->status_aktif ? 'Aktif' : 'Nonaktif';
-
-        return back()->with('success', "Status metode \"{$metodePenarikan->nama_metode}\" diubah menjadi {$label}.");
+        return back()->with('success', $this->toggleModelStatus($metodePenarikan, 'metode', 'nama_metode'));
     }
 
     public function destroy(MetodePenarikan $metodePenarikan)

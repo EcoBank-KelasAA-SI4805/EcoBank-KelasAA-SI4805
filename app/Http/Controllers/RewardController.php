@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\TogglesActiveStatus;
 use App\Models\Reward;
 use Illuminate\Http\Request;
 
 class RewardController extends Controller
 {
+    use TogglesActiveStatus;
     public function index(Request $request)
     {
         $q = $request->string('q')->trim()->toString();
@@ -99,10 +101,7 @@ class RewardController extends Controller
 
     public function toggleStatus(Reward $reward)
     {
-        $reward->update(['status_aktif' => !$reward->status_aktif]);
-        $label = $reward->status_aktif ? 'Aktif' : 'Nonaktif';
-
-        return back()->with('success', "Status reward \"{$reward->nama_reward}\" diubah menjadi {$label}.");
+        return back()->with('success', $this->toggleModelStatus($reward, 'reward', 'nama_reward'));
     }
 
     public function destroy(Reward $reward)
