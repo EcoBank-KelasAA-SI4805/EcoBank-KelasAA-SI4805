@@ -19,4 +19,18 @@ class Pengeluaran extends Model
         'tanggal' => 'date',
         'nominal' => 'decimal:2',
     ];
+
+    /**
+     * Format baris pengeluaran untuk ekspor CSV (P-13)
+     */
+    public function toCsvRow(int $no): array
+    {
+        return [
+            $no,
+            $this->tanggal?->format('Y-m-d') ?? $this->tanggal,
+            $this->kategori,
+            $this->keterangan ?? '-',
+            (int) $this->nominal,
+        ];
+    }
 }

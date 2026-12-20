@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Angkut extends Model
 {
@@ -16,6 +15,7 @@ class Angkut extends Model
         self::STATUS_DI_JALAN,
         self::STATUS_SELESAI,
     ];
+
     protected $table = 'angkut';
 
     protected $fillable = [
@@ -32,12 +32,12 @@ class Angkut extends Model
         'muatan_kg' => 'decimal:2',
     ];
 
-    public function pengepul(): BelongsTo
+    public function pengepul()
     {
         return $this->belongsTo(Pengepul::class, 'id_pengepul');
     }
 
-    public function kendaraan(): BelongsTo
+    public function kendaraan()
     {
         return $this->belongsTo(KendaraanPengangkut::class, 'id_kendaraan');
     }

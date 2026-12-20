@@ -16,17 +16,20 @@ use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\MetodePenarikanController;
+use App\Http\Controllers\JenisResiduController;
+use App\Http\Controllers\ResiduController;
 use App\Http\Controllers\PenarikanSaldoController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
+use App\Http\Controllers\PengangkutanController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\PengepulController;
 use App\Http\Controllers\KendaraanPengangkutController;
 use App\Http\Controllers\SetoranController;
-use App\Http\Controllers\PengangkutanController;
 use App\Http\Controllers\StokGudangController;
 use App\Http\Controllers\PenjualanPengepulController;
+use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
@@ -163,7 +166,6 @@ Route::prefix('admin')->middleware(['auth', 'role:Admin,Petugas'])->group(functi
     Route::get('/stok/jenis/{jenisSampah}/opname', [StokGudangController::class, 'opname'])->name('admin.stok.opname');
     Route::put('/stok/jenis/{jenisSampah}/opname', [StokGudangController::class, 'updateOpname'])->name('admin.stok.opname.update');
     Route::delete('/stok/mutasi/{mutasi}', [StokGudangController::class, 'destroy'])->name('admin.stok.destroy');
-
     // P-17 CRUD Penjualan ke Pengepul (Renaldi)
     Route::get('/penjualan/export-csv', [PenjualanPengepulController::class, 'exportCsv'])->name('admin.penjualan.export-csv');
     Route::get('/penjualan/cetak', [PenjualanPengepulController::class, 'cetak'])->name('admin.penjualan.cetak');

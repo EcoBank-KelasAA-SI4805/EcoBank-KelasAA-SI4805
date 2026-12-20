@@ -230,18 +230,17 @@
                             required
                         >
                             <option value="">-- Pilih Pengepul --</option>
-                            @foreach($daftarPengepul as $item)
-                                <option value="{{ $item->id }}" @selected((string) old('id_pengepul', $angkut->id_pengepul) === (string) $item->id)>
-                                    {{ $item->nama }}
+                            @foreach($pengepul as $p)
+                                <option value="{{ $p->id }}"
+                                    {{ old('id_pengepul', $angkut->id_pengepul) == $p->id ? 'selected' : '' }}>
+                                    {{ $p->nama }}
                                 </option>
                             @endforeach
                         </select>
                         @error('id_pengepul')
                             <span class="angkut-error">{{ $message }}</span>
                         @enderror
-                        @if($daftarPengepul->isEmpty())
-                            <span class="angkut-hint">Belum ada data pengepul. Tambahkan dulu di menu Data Pengepul.</span>
-                        @endif
+                        <span class="angkut-hint">Pilih pengepul tujuan pengangkutan.</span>
                     </div>
 
                     <div class="angkut-field">
@@ -253,18 +252,17 @@
                             required
                         >
                             <option value="">-- Pilih Kendaraan --</option>
-                            @foreach($daftarKendaraan as $item)
-                                <option value="{{ $item->id }}" @selected((string) old('id_kendaraan', $angkut->id_kendaraan) === (string) $item->id)>
-                                    {{ $item->nama }} ({{ $item->nomor_polisi }})
+                            @foreach($kendaraan as $k)
+                                <option value="{{ $k->id }}"
+                                    {{ old('id_kendaraan', $angkut->id_kendaraan) == $k->id ? 'selected' : '' }}>
+                                    {{ $k->nama }} - {{ $k->nomor_polisi }}
                                 </option>
                             @endforeach
                         </select>
                         @error('id_kendaraan')
                             <span class="angkut-error">{{ $message }}</span>
                         @enderror
-                        @if($daftarKendaraan->isEmpty())
-                            <span class="angkut-hint">Belum ada kendaraan berstatus tersedia.</span>
-                        @endif
+                        <span class="angkut-hint">Pilih kendaraan yang digunakan.</span>
                     </div>
 
                     <div class="angkut-field">
