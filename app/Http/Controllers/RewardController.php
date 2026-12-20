@@ -2,30 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\TogglesActiveStatus;
 use App\Models\Reward;
 use Illuminate\Http\Request;
 
 class RewardController extends Controller
 {
+    use TogglesActiveStatus;
     public function index(Request $request)
     {
         $q = $request->string('q')->trim()->toString();
         $status = $request->string('status')->trim()->toString();
 
-        $rewards = Reward::query()
-            ->when($q, function ($query) use ($q) {
-                // Kelompokkan OR agar tidak bocor saat digabung filter status
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('nama_reward', 'like', "%{$q}%")
-                        ->orWhere('deskripsi', 'like', "%{$q}%");
-                });
-            })
-            ->when($status === 'aktif', fn ($query) => $query->where('status_aktif', true))
-            ->when($status === 'nonaktif', fn ($query) => $query->where('status_aktif', false))
-            ->when($status === 'habis', fn ($query) => $query->where('stok', '<=', 0))
+        $rewards = Reward::cari($q)
+            ->filterStatus($status)
             ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+            ->paginate(10);
+        $rewards->withQueryString();
 
         $totalReward = Reward::count();
         $totalAktif = Reward::where('status_aktif', true)->count();
@@ -108,10 +101,7 @@ class RewardController extends Controller
 
     public function toggleStatus(Reward $reward)
     {
-        $reward->update(['status_aktif' => !$reward->status_aktif]);
-        $label = $reward->status_aktif ? 'Aktif' : 'Nonaktif';
-
-        return back()->with('success', "Status reward \"{$reward->nama_reward}\" diubah menjadi {$label}.");
+        return back()->with('success', $this->toggleModelStatus($reward, 'reward', 'nama_reward'));
     }
 
     public function destroy(Reward $reward)
@@ -131,19 +121,13 @@ class RewardController extends Controller
         $q = $request->string('q')->trim()->toString();
         $ketersediaan = $request->string('ketersediaan')->trim()->toString();
 
-        $rewards = Reward::query()
-            ->where('status_aktif', true)
-            ->when($q, function ($query) use ($q) {
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('nama_reward', 'like', "%{$q}%")
-                        ->orWhere('deskripsi', 'like', "%{$q}%");
-                });
-            })
+        $rewards = Reward::aktif()
+            ->cari($q)
             ->when($ketersediaan === 'tersedia', fn ($query) => $query->where('stok', '>', 0))
             ->orderByRaw('CASE WHEN stok > 0 THEN 0 ELSE 1 END')
             ->orderBy('poin_harga')
-            ->paginate(12)
-            ->withQueryString();
+            ->paginate(12);
+        $rewards->withQueryString();
 
         return view('rewards.index', compact('rewards', 'q', 'ketersediaan'));
     }
@@ -159,26 +143,21 @@ class RewardController extends Controller
 
     private function validateReward(Request $request): array
     {
-        $validated = $request->validate([
+        return $this->validateWithTrim($request, [
             'nama_reward' => ['required', 'string', 'max:100'],
-            'poin_harga' => ['required', 'integer', 'min:1'],
-            'stok' => ['required', 'integer', 'min:0'],
-            'deskripsi' => ['nullable', 'string', 'max:500'],
+            'poin_harga'  => ['required', 'integer', 'min:1'],
+            'stok'        => ['required', 'integer', 'min:0'],
+            'deskripsi'   => ['nullable', 'string', 'max:500'],
         ], [
             'nama_reward.required' => 'Nama reward wajib diisi.',
-            'nama_reward.max' => 'Nama reward maksimal 100 karakter.',
-            'poin_harga.required' => 'Poin yang dibutuhkan wajib diisi.',
-            'poin_harga.integer' => 'Poin yang dibutuhkan harus berupa angka bulat.',
-            'poin_harga.min' => 'Poin yang dibutuhkan minimal 1 poin.',
-            'stok.required' => 'Jumlah stok wajib diisi.',
-            'stok.integer' => 'Jumlah stok harus berupa angka bulat.',
-            'stok.min' => 'Jumlah stok tidak boleh kurang dari 0.',
-            'deskripsi.max' => 'Deskripsi maksimal 500 karakter.',
-        ]);
-
-        $validated['nama_reward'] = trim($validated['nama_reward']);
-        $validated['deskripsi'] = isset($validated['deskripsi']) ? trim($validated['deskripsi']) : null;
-
-        return $validated;
+            'nama_reward.max'      => 'Nama reward maksimal 100 karakter.',
+            'poin_harga.required'  => 'Poin yang dibutuhkan wajib diisi.',
+            'poin_harga.integer'   => 'Poin yang dibutuhkan harus berupa angka bulat.',
+            'poin_harga.min'       => 'Poin yang dibutuhkan minimal 1 poin.',
+            'stok.required'        => 'Jumlah stok wajib diisi.',
+            'stok.integer'         => 'Jumlah stok harus berupa angka bulat.',
+            'stok.min'             => 'Jumlah stok tidak boleh kurang dari 0.',
+            'deskripsi.max'        => 'Deskripsi maksimal 500 karakter.',
+        ], 'nama_reward');
     }
 }

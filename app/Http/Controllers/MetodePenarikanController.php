@@ -2,31 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\TogglesActiveStatus;
 use App\Models\MetodePenarikan;
 use Illuminate\Http\Request;
 
 class MetodePenarikanController extends Controller
 {
+    use TogglesActiveStatus;
     public function index(Request $request)
     {
         $q = $request->string('q')->trim()->toString();
         $kategori = $request->string('kategori')->trim()->toString();
         $status = $request->string('status')->trim()->toString();
 
-        $metodeList = MetodePenarikan::query()
-            ->when($q, function ($query) use ($q) {
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('nama_metode', 'like', "%{$q}%")
-                        ->orWhere('kategori', 'like', "%{$q}%")
-                        ->orWhere('deskripsi', 'like', "%{$q}%");
-                });
-            })
-            ->when(in_array($kategori, ['tunai', 'transfer', 'ewallet'], true), fn ($query) => $query->where('kategori', $kategori))
-            ->when($status === 'aktif', fn ($query) => $query->where('status_aktif', true))
-            ->when($status === 'nonaktif', fn ($query) => $query->where('status_aktif', false))
+        $metodeList = MetodePenarikan::cari($q)
+            ->filterKategori($kategori)
+            ->filterStatus($status)
             ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+            ->paginate(10);
+        $metodeList->withQueryString();
 
         $totalMetode = MetodePenarikan::count();
         $totalAktif = MetodePenarikan::where('status_aktif', true)->count();
@@ -92,10 +86,7 @@ class MetodePenarikanController extends Controller
 
     public function toggleStatus(MetodePenarikan $metodePenarikan)
     {
-        $metodePenarikan->update(['status_aktif' => !$metodePenarikan->status_aktif]);
-        $label = $metodePenarikan->status_aktif ? 'Aktif' : 'Nonaktif';
-
-        return back()->with('success', "Status metode \"{$metodePenarikan->nama_metode}\" diubah menjadi {$label}.");
+        return back()->with('success', $this->toggleModelStatus($metodePenarikan, 'metode', 'nama_metode'));
     }
 
     public function destroy(MetodePenarikan $metodePenarikan)
@@ -114,9 +105,8 @@ class MetodePenarikanController extends Controller
     {
         $kategori = $request->string('kategori')->trim()->toString();
 
-        $metodeList = MetodePenarikan::query()
-            ->where('status_aktif', true)
-            ->when(in_array($kategori, ['tunai', 'transfer', 'ewallet'], true), fn ($query) => $query->where('kategori', $kategori))
+        $metodeList = MetodePenarikan::aktif()
+            ->filterKategori($kategori)
             ->orderBy('minimal_tarik')
             ->get();
 
@@ -125,25 +115,20 @@ class MetodePenarikanController extends Controller
 
     private function validateMetode(Request $request): array
     {
-        $validated = $request->validate([
-            'nama_metode' => ['required', 'string', 'max:100'],
-            'kategori' => ['required', 'string', 'in:transfer,ewallet,tunai'],
+        return $this->validateWithTrim($request, [
+            'nama_metode'   => ['required', 'string', 'max:100'],
+            'kategori'      => ['required', 'string', 'in:transfer,ewallet,tunai'],
             'minimal_tarik' => ['required', 'numeric', 'min:0'],
-            'deskripsi' => ['nullable', 'string', 'max:500'],
+            'deskripsi'     => ['nullable', 'string', 'max:500'],
         ], [
-            'nama_metode.required' => 'Nama metode penarikan wajib diisi.',
-            'nama_metode.max' => 'Nama metode penarikan maksimal 100 karakter.',
-            'kategori.required' => 'Kategori jalur penarikan wajib dipilih.',
-            'kategori.in' => 'Kategori jalur harus Tunai, Transfer Bank, atau E-Wallet.',
+            'nama_metode.required'   => 'Nama metode penarikan wajib diisi.',
+            'nama_metode.max'        => 'Nama metode penarikan maksimal 100 karakter.',
+            'kategori.required'      => 'Kategori jalur penarikan wajib dipilih.',
+            'kategori.in'            => 'Kategori jalur harus Tunai, Transfer Bank, atau E-Wallet.',
             'minimal_tarik.required' => 'Minimal penarikan wajib diisi.',
-            'minimal_tarik.numeric' => 'Minimal penarikan harus berupa angka.',
-            'minimal_tarik.min' => 'Minimal penarikan tidak boleh kurang dari 0.',
-            'deskripsi.max' => 'Deskripsi maksimal 500 karakter.',
-        ]);
-
-        $validated['nama_metode'] = trim($validated['nama_metode']);
-        $validated['deskripsi'] = isset($validated['deskripsi']) ? trim($validated['deskripsi']) : null;
-
-        return $validated;
+            'minimal_tarik.numeric'  => 'Minimal penarikan harus berupa angka.',
+            'minimal_tarik.min'      => 'Minimal penarikan tidak boleh kurang dari 0.',
+            'deskripsi.max'          => 'Deskripsi maksimal 500 karakter.',
+        ], 'nama_metode');
     }
 }

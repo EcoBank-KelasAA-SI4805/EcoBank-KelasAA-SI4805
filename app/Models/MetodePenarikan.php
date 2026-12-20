@@ -38,4 +38,44 @@ class MetodePenarikan extends Model
             default => 'cat-tunai',
         };
     }
+
+    public function scopeAktif($query)
+    {
+        return $query->where('status_aktif', true);
+    }
+
+    public function scopeFilterKategori($query, string $kategori)
+    {
+        if (!in_array($kategori, ['tunai', 'transfer', 'ewallet'], true)) {
+            return $query;
+        }
+
+        return $query->where('kategori', $kategori);
+    }
+
+    public function scopeFilterStatus($query, string $status)
+    {
+        if ($status === 'aktif') {
+            return $query->where('status_aktif', true);
+        }
+
+        if ($status === 'nonaktif') {
+            return $query->where('status_aktif', false);
+        }
+
+        return $query;
+    }
+
+    public function scopeCari($query, string $q)
+    {
+        if ($q === '') {
+            return $query;
+        }
+
+        return $query->where(function ($sub) use ($q) {
+            $sub->where('nama_metode', 'like', "%{$q}%")
+                ->orWhere('kategori', 'like', "%{$q}%")
+                ->orWhere('deskripsi', 'like', "%{$q}%");
+        });
+    }
 }

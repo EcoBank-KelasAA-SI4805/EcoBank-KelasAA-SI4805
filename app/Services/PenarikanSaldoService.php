@@ -130,8 +130,8 @@ class PenarikanSaldoService
         $totalDitolak   = PenarikanSaldo::where('status', 'ditolak')->count();
         $totalSelesai   = PenarikanSaldo::where('status', 'selesai')->count();
 
-        $totalDiproses     = $totalDisetujui + $totalSelesai + $totalDitolak;
-        $rasioPersetujuan  = $totalDiproses > 0
+        $totalDiproses    = $totalDisetujui + $totalSelesai + $totalDitolak;
+        $rasioPersetujuan = $totalDiproses > 0
             ? round((($totalDisetujui + $totalSelesai) / $totalDiproses) * 100, 1)
             : 0.0;
 
@@ -140,6 +140,38 @@ class PenarikanSaldoService
             ->whereBetween('updated_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->sum('jumlah');
 
+        [$trenLabels, $trenNominal] = $this->buildTrenHarian($hari);
+        [$komposisiLabels, $komposisiNominal, $komposisiJumlah] = $this->buildKomposisiKategori();
+
+        $topNasabah = PenarikanSaldo::selectRaw('nasabah_id, COUNT(*) as jumlah_transaksi, SUM(jumlah) as total_nominal')
+            ->with('nasabah')
+            ->where('status', 'selesai')
+            ->groupBy('nasabah_id')
+            ->orderByDesc('total_nominal')
+            ->limit(5)
+            ->get();
+
+        return [
+            'hari'                   => $hari,
+            'totalPengajuan'         => $totalPengajuan,
+            'totalDiajukan'          => $totalDiajukan,
+            'totalDisetujui'         => $totalDisetujui,
+            'totalDitolak'           => $totalDitolak,
+            'totalSelesai'           => $totalSelesai,
+            'rasioPersetujuan'       => $rasioPersetujuan,
+            'rataRataNominal'        => $rataRataNominal,
+            'totalDicairkanBulanIni' => $totalDicairkanBulanIni,
+            'trenLabels'             => $trenLabels,
+            'trenNominal'            => $trenNominal,
+            'komposisiLabels'        => $komposisiLabels,
+            'komposisiNominal'       => $komposisiNominal,
+            'komposisiJumlah'        => $komposisiJumlah,
+            'topNasabah'             => $topNasabah,
+        ];
+    }
+
+    private function buildTrenHarian(int $hari): array
+    {
         $start = now()->subDays($hari - 1)->startOfDay();
         $selesaiRows = PenarikanSaldo::where('status', 'selesai')
             ->where('updated_at', '>=', $start)
@@ -151,21 +183,26 @@ class PenarikanSaldoService
             $byDate[$key] = ($byDate[$key] ?? 0) + (float) $row->jumlah;
         }
 
-        $trenLabels = [];
-        $trenNominal = [];
+        $labels = [];
+        $nominal = [];
         for ($i = $hari - 1; $i >= 0; $i--) {
             $date = now()->subDays($i);
-            $trenLabels[] = $date->format('d M');
-            $trenNominal[] = (float) ($byDate[$date->format('Y-m-d')] ?? 0);
+            $labels[] = $date->format('d M');
+            $nominal[] = (float) ($byDate[$date->format('Y-m-d')] ?? 0);
         }
 
-        $kategoriLabels = [
+        return [$labels, $nominal];
+    }
+
+    private function buildKomposisiKategori(): array
+    {
+        $labels = [
             'tunai'    => 'Kasir Tunai',
             'transfer' => 'Transfer Bank',
             'ewallet'  => 'E-Wallet',
         ];
-        $kategoriTotals = ['tunai' => 0.0, 'transfer' => 0.0, 'ewallet' => 0.0];
-        $kategoriCounts = ['tunai' => 0, 'transfer' => 0, 'ewallet' => 0];
+        $totals = ['tunai' => 0.0, 'transfer' => 0.0, 'ewallet' => 0.0];
+        $counts = ['tunai' => 0, 'transfer' => 0, 'ewallet' => 0];
 
         $metodeRows = PenarikanSaldo::with('metodePenarikan')
             ->where('status', 'selesai')
@@ -173,37 +210,13 @@ class PenarikanSaldoService
 
         foreach ($metodeRows as $row) {
             $kat = $row->metodePenarikan?->kategori ?? 'tunai';
-            if (!isset($kategoriTotals[$kat])) {
+            if (!isset($totals[$kat])) {
                 $kat = 'tunai';
             }
-            $kategoriTotals[$kat] += (float) $row->jumlah;
-            $kategoriCounts[$kat]++;
+            $totals[$kat] += (float) $row->jumlah;
+            $counts[$kat]++;
         }
 
-        $topNasabah = PenarikanSaldo::selectRaw('nasabah_id, COUNT(*) as jumlah_transaksi, SUM(jumlah) as total_nominal')
-            ->with('nasabah')
-            ->where('status', 'selesai')
-            ->groupBy('nasabah_id')
-            ->orderByDesc('total_nominal')
-            ->limit(5)
-            ->get();
-
-        return [
-            'hari'                    => $hari,
-            'totalPengajuan'          => $totalPengajuan,
-            'totalDiajukan'           => $totalDiajukan,
-            'totalDisetujui'          => $totalDisetujui,
-            'totalDitolak'            => $totalDitolak,
-            'totalSelesai'            => $totalSelesai,
-            'rasioPersetujuan'        => $rasioPersetujuan,
-            'rataRataNominal'         => $rataRataNominal,
-            'totalDicairkanBulanIni'  => $totalDicairkanBulanIni,
-            'trenLabels'              => $trenLabels,
-            'trenNominal'             => $trenNominal,
-            'komposisiLabels'         => array_values($kategoriLabels),
-            'komposisiNominal'        => array_values($kategoriTotals),
-            'komposisiJumlah'         => array_values($kategoriCounts),
-            'topNasabah'              => $topNasabah,
-        ];
+        return [array_values($labels), array_values($totals), array_values($counts)];
     }
 }

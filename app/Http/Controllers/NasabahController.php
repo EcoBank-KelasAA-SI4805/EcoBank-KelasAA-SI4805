@@ -27,16 +27,24 @@ class NasabahController extends Controller
         return view('admin.nasabah.form', ['nasabah' => new Nasabah(), 'isEdit' => false]);
     }
 
-    public function store(Request $request)
+    private function validateNasabah(Request $request, ?int $ignoreId = null): array
     {
-        $data = $request->validate([
+        $nikRule = $ignoreId
+            ? Rule::unique('nasabah', 'nik')->ignore($ignoreId)
+            : 'unique:nasabah,nik';
+
+        return $request->validate([
             'nama' => ['required', 'string', 'max:100'],
-            'nik' => ['required', 'digits:16', 'unique:nasabah,nik'],
+            'nik' => ['required', 'digits:16', $nikRule],
             'alamat' => ['required', 'string', 'max:500'],
             'no_hp' => ['required', 'string', 'max:20'],
             'rw' => ['required', 'string', 'max:10'],
         ]);
+    }
 
+    public function store(Request $request)
+    {
+        $data = $this->validateNasabah($request);
         $data['role'] = 'Nasabah';
         $data['status'] = 'Aktif';
         $data['saldo'] = 0;
@@ -58,15 +66,7 @@ class NasabahController extends Controller
 
     public function update(Request $request, Nasabah $nasabah)
     {
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100'],
-            'nik' => ['required', 'digits:16', Rule::unique('nasabah', 'nik')->ignore($nasabah->id)],
-            'alamat' => ['required', 'string', 'max:500'],
-            'no_hp' => ['required', 'string', 'max:20'],
-            'rw' => ['required', 'string', 'max:10'],
-        ]);
-
-        $nasabah->update($data);
+        $nasabah->update($this->validateNasabah($request, $nasabah->id));
 
         return redirect()->route('admin.nasabah.show', $nasabah)->with('success', 'Data nasabah berhasil diperbarui.');
     }
