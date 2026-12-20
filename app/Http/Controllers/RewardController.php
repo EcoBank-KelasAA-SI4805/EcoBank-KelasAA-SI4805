@@ -12,20 +12,11 @@ class RewardController extends Controller
         $q = $request->string('q')->trim()->toString();
         $status = $request->string('status')->trim()->toString();
 
-        $rewards = Reward::query()
-            ->when($q, function ($query) use ($q) {
-                // Kelompokkan OR agar tidak bocor saat digabung filter status
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('nama_reward', 'like', "%{$q}%")
-                        ->orWhere('deskripsi', 'like', "%{$q}%");
-                });
-            })
-            ->when($status === 'aktif', fn ($query) => $query->where('status_aktif', true))
-            ->when($status === 'nonaktif', fn ($query) => $query->where('status_aktif', false))
-            ->when($status === 'habis', fn ($query) => $query->where('stok', '<=', 0))
+        $rewards = Reward::cari($q)
+            ->filterStatus($status)
             ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+            ->paginate(10);
+        $rewards->withQueryString();
 
         $totalReward = Reward::count();
         $totalAktif = Reward::where('status_aktif', true)->count();
@@ -131,19 +122,13 @@ class RewardController extends Controller
         $q = $request->string('q')->trim()->toString();
         $ketersediaan = $request->string('ketersediaan')->trim()->toString();
 
-        $rewards = Reward::query()
-            ->where('status_aktif', true)
-            ->when($q, function ($query) use ($q) {
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('nama_reward', 'like', "%{$q}%")
-                        ->orWhere('deskripsi', 'like', "%{$q}%");
-                });
-            })
+        $rewards = Reward::aktif()
+            ->cari($q)
             ->when($ketersediaan === 'tersedia', fn ($query) => $query->where('stok', '>', 0))
             ->orderByRaw('CASE WHEN stok > 0 THEN 0 ELSE 1 END')
             ->orderBy('poin_harga')
-            ->paginate(12)
-            ->withQueryString();
+            ->paginate(12);
+        $rewards->withQueryString();
 
         return view('rewards.index', compact('rewards', 'q', 'ketersediaan'));
     }

@@ -13,20 +13,12 @@ class MetodePenarikanController extends Controller
         $kategori = $request->string('kategori')->trim()->toString();
         $status = $request->string('status')->trim()->toString();
 
-        $metodeList = MetodePenarikan::query()
-            ->when($q, function ($query) use ($q) {
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('nama_metode', 'like', "%{$q}%")
-                        ->orWhere('kategori', 'like', "%{$q}%")
-                        ->orWhere('deskripsi', 'like', "%{$q}%");
-                });
-            })
-            ->when(in_array($kategori, ['tunai', 'transfer', 'ewallet'], true), fn ($query) => $query->where('kategori', $kategori))
-            ->when($status === 'aktif', fn ($query) => $query->where('status_aktif', true))
-            ->when($status === 'nonaktif', fn ($query) => $query->where('status_aktif', false))
+        $metodeList = MetodePenarikan::cari($q)
+            ->filterKategori($kategori)
+            ->filterStatus($status)
             ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+            ->paginate(10);
+        $metodeList->withQueryString();
 
         $totalMetode = MetodePenarikan::count();
         $totalAktif = MetodePenarikan::where('status_aktif', true)->count();
@@ -114,9 +106,8 @@ class MetodePenarikanController extends Controller
     {
         $kategori = $request->string('kategori')->trim()->toString();
 
-        $metodeList = MetodePenarikan::query()
-            ->where('status_aktif', true)
-            ->when(in_array($kategori, ['tunai', 'transfer', 'ewallet'], true), fn ($query) => $query->where('kategori', $kategori))
+        $metodeList = MetodePenarikan::aktif()
+            ->filterKategori($kategori)
             ->orderBy('minimal_tarik')
             ->get();
 
