@@ -23,4 +23,15 @@ abstract class BaseFormRequest extends FormRequest
 
         return $messages;
     }
+
+    /**
+     * Helper untuk pesan validasi field angka agar tidak berulang.
+     */
+    protected function numericMessages(string $field, string $label, string $minMessage): array
+    {
+        return [
+            "{$field}.numeric" => "{$label} harus berupa angka.",
+            "{$field}.min"     => $minMessage,
+        ];
+    }
 }

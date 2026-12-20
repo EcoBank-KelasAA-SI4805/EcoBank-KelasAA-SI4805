@@ -19,17 +19,15 @@ class ResiduRequest extends BaseFormRequest
 
     public function messages(): array
     {
-        return array_merge($this->requiredMessages([
-            'tanggal'  => 'Tanggal',
-            'berat_kg' => 'Berat (kg)',
-            'asal'     => 'Asal',
-        ]), [
-            'tanggal.date'             => 'Format tanggal tidak valid.',
-            'id_jenis_residu.required' => 'Jenis residu wajib dipilih.',
-            'id_jenis_residu.exists'   => 'Jenis residu tidak ditemukan.',
-            'berat_kg.numeric'         => 'Berat harus berupa angka.',
-            'berat_kg.min'             => 'Berat harus lebih dari 0.',
-            'status.in'                => 'Status tidak valid.',
-        ]);
+        return array_merge(
+            $this->requiredMessages(['tanggal' => 'Tanggal', 'berat_kg' => 'Berat (kg)', 'asal' => 'Asal']),
+            $this->numericMessages('berat_kg', 'Berat', 'Berat harus lebih dari 0.'),
+            [
+                'tanggal.date'             => 'Format tanggal tidak valid.',
+                'id_jenis_residu.required' => 'Jenis residu wajib dipilih.',
+                'id_jenis_residu.exists'   => 'Jenis residu tidak ditemukan.',
+                'status.in'                => 'Status tidak valid.',
+            ]
+        );
     }
 }
