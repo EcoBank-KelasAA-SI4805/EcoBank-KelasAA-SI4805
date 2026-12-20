@@ -6,32 +6,39 @@ use Illuminate\Foundation\Http\FormRequest;
 
 abstract class BaseFormRequest extends FormRequest
 {
+    /**
+     * Label field yang wajib diisi (field => label).
+     */
+    protected array $requiredLabels = [];
+
+    /**
+     * Pesan validasi angka: [field, label, pesan_min] atau array kosong.
+     */
+    protected array $numericMessage = [];
+
+    /**
+     * Pesan validasi tambahan khusus subclass.
+     */
+    protected array $customMessages = [];
+
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Helper untuk menyusun pesan validasi umum agar tidak berulang.
-     */
-    protected function requiredMessages(array $labels): array
+    public function messages(): array
     {
         $messages = [];
-        foreach ($labels as $field => $label) {
+        foreach ($this->requiredLabels as $field => $label) {
             $messages["{$field}.required"] = "{$label} wajib diisi.";
         }
 
-        return $messages;
-    }
+        if (count($this->numericMessage) === 3) {
+            [$field, $label, $minMsg] = $this->numericMessage;
+            $messages["{$field}.numeric"] = "{$label} harus berupa angka.";
+            $messages["{$field}.min"] = $minMsg;
+        }
 
-    /**
-     * Helper untuk pesan validasi field angka agar tidak berulang.
-     */
-    protected function numericMessages(string $field, string $label, string $minMessage): array
-    {
-        return [
-            "{$field}.numeric" => "{$label} harus berupa angka.",
-            "{$field}.min"     => $minMessage,
-        ];
+        return array_merge($messages, $this->customMessages);
     }
 }
