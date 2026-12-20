@@ -16,6 +16,8 @@ use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\MetodePenarikanController;
+use App\Http\Controllers\JenisResiduController;
+use App\Http\Controllers\ResiduController;
 use App\Http\Controllers\PenarikanSaldoController;
 use App\Http\Controllers\JenisSampahController;
 use App\Http\Controllers\HargaSampahController;
@@ -75,6 +77,14 @@ Route::middleware(['auth', 'role:Admin,Petugas'])->group(function () {
     Route::post('kegiatan/{kegiatan}/peserta', [PesertaController::class, 'store'])->name('peserta.store');
     Route::patch('peserta/{peserta}/hadir', [PesertaController::class, 'updateHadir'])->name('peserta.hadir');
     Route::delete('peserta/{peserta}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
+});
+
+// --------------------------------------------------------------------------
+// MODUL RESIDU (P-05 & P-06: Jenis Residu & Pencatatan Residu)
+// --------------------------------------------------------------------------
+Route::middleware(['auth', 'role:Admin,Petugas'])->group(function () {
+    Route::resource('jenis-residu', JenisResiduController::class);
+    Route::resource('residu', ResiduController::class);
 });
 
 // --------------------------------------------------------------------------
