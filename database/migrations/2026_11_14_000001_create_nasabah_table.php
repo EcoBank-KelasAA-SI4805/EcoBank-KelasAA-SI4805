@@ -8,24 +8,21 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('nasabah')) {
-            return;
+        if (!Schema::hasTable('nasabah')) {
+            Schema::create('nasabah', function (Blueprint $table) {
+                $table->id();
+                $table->string('nama', 100);
+                $table->string('nik', 16)->unique();
+                $table->string('alamat', 500);
+                $table->string('no_hp', 20);
+                $table->string('rw', 10);
+                $table->decimal('saldo', 12, 2)->default(0);
+                $table->timestamps();
+            });
         }
-
-        Schema::create('nasabah', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama', 100);
-            $table->string('nik', 16)->unique();
-            $table->string('alamat', 500);
-            $table->string('no_hp', 20);
-            $table->string('rw', 10);
-            $table->decimal('saldo', 12, 2)->default(0);
-            $table->timestamps();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('nasabah');
     }
 };
