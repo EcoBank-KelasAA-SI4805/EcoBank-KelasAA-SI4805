@@ -455,7 +455,6 @@
                 <span>Sudah memiliki akun?</span>
                 <a href="{{ route('login') }}">Masuk di sini</a>
             </div>
-            <a href="{{ route('pengumuman.public') }}">Lihat Info Publik &amp; Jadwal →</a>
         </div>
     </main>
 </div>
