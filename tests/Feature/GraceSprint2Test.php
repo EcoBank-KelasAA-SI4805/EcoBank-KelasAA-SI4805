@@ -307,4 +307,86 @@ class GraceSprint2Test extends TestCase
         $this->assertDatabaseHas('penarikan_saldo', ['status' => 'diajukan']);
         $this->assertDatabaseHas('penarikan_saldo', ['status' => 'selesai']);
     }
+
+    public function test_p16_admin_edit_detail_pengajuan_disetujui_dan_kunci_saat_selesai(): void
+    {
+        $metodeLain = MetodePenarikan::create([
+            'nama_metode'   => 'Kasir Tunai Edit',
+            'kategori'      => 'tunai',
+            'minimal_tarik' => 10000,
+            'status_aktif'  => true,
+        ]);
+
+        $metodeNonaktif = MetodePenarikan::create([
+            'nama_metode'   => 'Metode Mati',
+            'kategori'      => 'ewallet',
+            'minimal_tarik' => 10000,
+            'status_aktif'  => false,
+        ]);
+
+        $item = PenarikanSaldo::create([
+            'nasabah_id'          => $this->nasabah->id,
+            'metode_penarikan_id' => $this->metode->id,
+            'jumlah'              => 30000,
+            'status'              => 'disetujui',
+        ]);
+
+
+        $this->get(route('admin.penarikan-saldo.index'))
+            ->assertOk()
+            ->assertSee('Edit');
+
+        $this->get(route('admin.penarikan-saldo.edit', $item))
+            ->assertOk()
+            ->assertSee('name="jumlah"', false)
+            ->assertSee('name="metode_penarikan_id"', false);
+
+        $this->put(route('admin.penarikan-saldo.update', $item), [
+            'metode_penarikan_id' => $metodeNonaktif->id,
+            'jumlah'              => 50000,
+            'status'              => 'disetujui',
+        ])->assertSessionHasErrors('metode_penarikan_id');
+
+        $this->put(route('admin.penarikan-saldo.update', $item), [
+            'metode_penarikan_id' => $metodeLain->id,
+            'jumlah'              => 5000,
+            'status'              => 'disetujui',
+        ])->assertSessionHasErrors('jumlah');
+
+        $this->put(route('admin.penarikan-saldo.update', $item), [
+            'metode_penarikan_id' => $metodeLain->id,
+            'jumlah'              => 999999,
+            'status'              => 'disetujui',
+        ])->assertSessionHasErrors('jumlah');
+
+        $this->put(route('admin.penarikan-saldo.update', $item), [
+            'metode_penarikan_id' => $metodeLain->id,
+            'jumlah'              => 45000,
+            'status'              => 'disetujui',
+            'catatan'             => 'Revisi nominal oleh admin',
+        ])->assertRedirect(route('admin.penarikan-saldo.show', $item));
+
+        $item->refresh();
+        $this->assertEquals(45000, (float) $item->jumlah);
+        $this->assertEquals($metodeLain->id, $item->metode_penarikan_id);
+        $this->assertEquals('disetujui', $item->status);
+
+        $this->put(route('admin.penarikan-saldo.update', $item), [
+            'metode_penarikan_id' => $metodeLain->id,
+            'jumlah'              => 45000,
+            'status'              => 'selesai',
+            'catatan'             => 'Sudah diserahkan',
+        ])->assertRedirect(route('admin.penarikan-saldo.show', $item));
+
+        $this->assertEquals(455000, (float) $this->nasabah->fresh()->saldo);
+
+        $this->put(route('admin.penarikan-saldo.update', $item), [
+            'metode_penarikan_id' => $this->metode->id,
+            'jumlah'              => 60000,
+            'status'              => 'selesai',
+        ])->assertSessionHasErrors('jumlah');
+
+        $this->assertEquals(45000, (float) $item->fresh()->jumlah);
+        $this->assertEquals(455000, (float) $this->nasabah->fresh()->saldo);
+    }
 }

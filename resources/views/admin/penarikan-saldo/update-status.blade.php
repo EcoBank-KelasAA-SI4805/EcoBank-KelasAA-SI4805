@@ -1,6 +1,6 @@
 @extends('layouts.admin')
-@section('title', 'Ubah Status Penarikan')
-@section('breadcrumb', 'Penarikan Saldo / Ubah Status')
+@section('title', 'Edit & Ubah Status Penarikan')
+@section('breadcrumb', 'Penarikan Saldo / Edit')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/gracia_p11_p12.css') }}">
@@ -9,25 +9,24 @@
 @section('content')
 <div class="page-heading">
     <div>
-        <h1>Ubah Status Penarikan #{{ $penarikanSaldo->id }}</h1>
-        <p>Perbarui status pengajuan penarikan nasabah.</p>
+        <h1>Edit Penarikan #{{ $penarikanSaldo->id }}</h1>
+        <p>Perbarui detail pengajuan atau ubah status penarikan saldo nasabah.</p>
     </div>
     <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.show', $penarikanSaldo) }}">← Detail</a>
 </div>
 
 <div class="panel" style="padding:22px;max-width:650px">
-    {{-- Info ringkas --}}
     <div class="detail-grid" style="margin-bottom:0;padding-bottom:0;">
         <div class="detail-item">
             <small>NASABAH</small>
             <strong>{{ $penarikanSaldo->nasabah->nama }}</strong>
         </div>
         <div class="detail-item">
-            <small>JUMLAH</small>
-            <strong>Rp {{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}</strong>
+            <small>SALDO NASABAH SAAT INI</small>
+            <strong style="color:#15803d;">Rp {{ number_format($penarikanSaldo->nasabah->saldo, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
-            <small>METODE</small>
+            <small>METODE SAAT INI</small>
             <strong>{{ $penarikanSaldo->metodePenarikan->nama_metode }}</strong>
         </div>
         <div class="detail-item">
@@ -45,6 +44,35 @@
         @method('PUT')
 
         <div class="form-grid">
+            @if($canEditDetail)
+                <label class="form-field full">
+                    Metode Penarikan <span style="color:#dc2626">*</span>
+                    <select name="metode_penarikan_id" required>
+                        @foreach($metodeList as $metode)
+                            <option value="{{ $metode->id }}" {{ (string) old('metode_penarikan_id', $penarikanSaldo->metode_penarikan_id) === (string) $metode->id ? 'selected' : '' }}>
+                                {{ $metode->nama_metode }} (min. Rp {{ number_format($metode->minimal_tarik, 0, ',', '.') }}){{ $metode->status_aktif ? '' : ' - Nonaktif' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('metode_penarikan_id')
+                        <small class="field-error">{{ $message }}</small>
+                    @enderror
+                </label>
+
+                <label class="form-field full">
+                    Nominal Penarikan (Rp) <span style="color:#dc2626">*</span>
+                    <input type="number" name="jumlah" min="1" step="1" required
+                           value="{{ old('jumlah', (int) $penarikanSaldo->jumlah) }}">
+                    @error('jumlah')
+                        <small class="field-error">{{ $message }}</small>
+                    @enderror
+                </label>
+            @else
+                <div class="form-field full" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:12px;color:#475569;">
+                    Nominal (Rp {{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}) dan metode dikunci karena pengajuan sudah berstatus <strong>{{ $penarikanSaldo->statusLabel() }}</strong>.
+                </div>
+            @endif
+
             <label class="form-field full">
                 Status Baru <span style="color:#dc2626">*</span>
                 <select name="status" required>
@@ -70,7 +98,7 @@
 
         <div class="modal-actions">
             <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.show', $penarikanSaldo) }}">Batal</a>
-            <button class="btn btn-primary" type="submit">Simpan Status</button>
+            <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
         </div>
     </form>
 </div>

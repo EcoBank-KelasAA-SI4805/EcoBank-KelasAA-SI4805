@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MetodePenarikan;
 use App\Models\Nasabah;
 use App\Models\PenarikanSaldo;
+use App\Services\PenarikanSaldoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -128,37 +129,44 @@ class PenarikanSaldoController extends Controller
         return view('admin.penarikan-saldo.show', compact('penarikanSaldo'));
     }
 
-    // U: Form ubah status (Petugas)
     public function edit(PenarikanSaldo $penarikanSaldo)
     {
         $penarikanSaldo->load(['nasabah', 'metodePenarikan']);
-        return view('admin.penarikan-saldo.update-status', compact('penarikanSaldo'));
+        $canEditDetail = $penarikanSaldo->bisaDiedit();
+        $metodeList    = MetodePenarikan::where('status_aktif', true)
+            ->orWhere('id', $penarikanSaldo->metode_penarikan_id)
+            ->orderBy('nama_metode')
+            ->get();
+
+        return view('admin.penarikan-saldo.update-status', compact('penarikanSaldo', 'metodeList', 'canEditDetail'));
     }
 
-    // U: Simpan perubahan status (Petugas)
     public function update(Request $request, PenarikanSaldo $penarikanSaldo)
     {
         $validated = $request->validate([
-            'status'  => 'required|in:diajukan,disetujui,ditolak,selesai',
-            'catatan' => 'nullable|string|max:500',
+            'metode_penarikan_id' => 'sometimes|required|exists:metode_penarikans,id',
+            'jumlah'              => 'sometimes|required|numeric|min:1',
+            'status'              => 'required|in:diajukan,disetujui,ditolak,selesai',
+            'catatan'             => 'nullable|string|max:500',
+        ], [
+            'metode_penarikan_id.exists' => 'Metode penarikan tidak valid.',
+            'jumlah.numeric'             => 'Nominal penarikan harus berupa angka.',
+            'jumlah.min'                 => 'Nominal penarikan minimal Rp 1.',
         ]);
 
-        // Jika status selesai → kurangi saldo nasabah
-        if ($validated['status'] === 'selesai' && $penarikanSaldo->status !== 'selesai') {
-            DB::transaction(function () use ($penarikanSaldo, $validated) {
-                $nasabah = $penarikanSaldo->nasabah;
-                if ($nasabah->saldo < $penarikanSaldo->jumlah) {
-                    throw new \Exception('Saldo nasabah tidak mencukupi.');
-                }
-                $nasabah->decrement('saldo', $penarikanSaldo->jumlah);
-                $penarikanSaldo->update($validated);
-            });
-        } else {
-            $penarikanSaldo->update($validated);
+        $service = app(PenarikanSaldoService::class);
+        $result  = $service->perbaruiPengajuan($penarikanSaldo, $validated, Auth::id());
+
+        if ($result['error'] !== null) {
+            if ($result['field'] === 'status') {
+                return back()->withInput()->with('error', $result['error']);
+            }
+
+            return back()->withInput()->withErrors([$result['field'] => $result['error']]);
         }
 
         return redirect()->route('admin.penarikan-saldo.show', $penarikanSaldo)
-            ->with('success', 'Status penarikan berhasil diperbarui.');
+            ->with('success', 'Pengajuan penarikan berhasil diperbarui.');
     }
 
     // D: Batalkan pengajuan (hanya jika status = diajukan)

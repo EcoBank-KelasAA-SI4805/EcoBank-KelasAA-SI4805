@@ -172,13 +172,13 @@ php artisan dusk tests/Browser/RenaldiPbiTest.php
 
 | No | NIM | Nama Lengkap | Peran |
 |---:|---|---|---|
-| 1 | `102022400354` | Muhamad Malik Zhafran Badarudin | Feature Developer |
-| 2 | `102022400331` | Gracia Gebriella Sianturi | Feature Developer |
+| 1 | `102022400354` | Muhamad Malik Zhafran Badarudin |  Feature & QA Developer |
+| 2 | `102022400331` | Gracia Gebriella Sianturi | Feature & QA Developer |
 | 3 | `102022400168` | Hasbi Muhammad Fawaz | Feature Developer |
-| 4 | `102022400174` | Muhammad Dhafin Razaqa | Feature Developer & Repo Coordinator |
-| 5 | `102022400307` | Aisyah Khairunnisa | Feature & QA Developer |
-| 6 | `102022430057` | Naila Zahra | Feature & QA Developer |
-| 7 | `102022400120` | Renaldi | Feature & QA Developer |
+| 4 | `102022400174` | Muhammad Dhafin Razaqa | Feature Developer|
+| 5 | `102022400307` | Aisyah Khairunnisa | Feature Developer |
+| 6 | `102022430057` | Naila Zahra | Feature & QA Developer|
+| 7 | `102022400120` | Renaldi | Feature & QA Developer & Repo Coordinator  |
 
 ---
 
