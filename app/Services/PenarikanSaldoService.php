@@ -92,6 +92,84 @@ class PenarikanSaldoService
         });
     }
 
+    public function perbaruiPengajuan(PenarikanSaldo $penarikanSaldo, array $data, ?int $actorId = null): array
+    {
+        $editDetailRequested = array_key_exists('metode_penarikan_id', $data) || array_key_exists('jumlah', $data);
+
+        if ($editDetailRequested && !$penarikanSaldo->bisaDiedit()) {
+            $incomingMetode = array_key_exists('metode_penarikan_id', $data) ? (int) $data['metode_penarikan_id'] : (int) $penarikanSaldo->metode_penarikan_id;
+            $incomingJumlah = array_key_exists('jumlah', $data) ? (float) $data['jumlah'] : (float) $penarikanSaldo->jumlah;
+
+            if ($incomingMetode !== (int) $penarikanSaldo->metode_penarikan_id || abs($incomingJumlah - (float) $penarikanSaldo->jumlah) > 0.001) {
+                return [
+                    'error' => 'Nominal dan metode tidak dapat diubah karena pengajuan sudah ' . strtolower($penarikanSaldo->statusLabel()) . '.',
+                    'field' => 'jumlah',
+                ];
+            }
+        }
+
+        return DB::transaction(function () use ($penarikanSaldo, $data, $actorId, $editDetailRequested) {
+            $newStatus = $data['status'];
+            $catatan   = array_key_exists('catatan', $data) ? $data['catatan'] : null;
+
+            if ($editDetailRequested && $penarikanSaldo->bisaDiedit()) {
+                $metodeId = array_key_exists('metode_penarikan_id', $data)
+                    ? (int) $data['metode_penarikan_id']
+                    : (int) $penarikanSaldo->metode_penarikan_id;
+                $jumlah = array_key_exists('jumlah', $data)
+                    ? (float) $data['jumlah']
+                    : (float) $penarikanSaldo->jumlah;
+
+                $metode = MetodePenarikan::findOrFail($metodeId);
+
+                if (!$metode->status_aktif && $metodeId !== (int) $penarikanSaldo->metode_penarikan_id) {
+                    return ['error' => 'Metode penarikan yang dipilih sedang nonaktif.', 'field' => 'metode_penarikan_id'];
+                }
+
+                if ($jumlah < (float) $metode->minimal_tarik) {
+                    return [
+                        'error' => 'Jumlah penarikan kurang dari minimal Rp ' . number_format($metode->minimal_tarik, 0, ',', '.') . '.',
+                        'field' => 'jumlah',
+                    ];
+                }
+
+                $nasabah = Nasabah::where('id', $penarikanSaldo->nasabah_id)->lockForUpdate()->firstOrFail();
+
+                if ($newStatus !== 'ditolak' && $nasabah->saldo < $jumlah) {
+                    return [
+                        'error' => 'Saldo nasabah tidak mencukupi (saldo: Rp ' . number_format($nasabah->saldo, 0, ',', '.') . ').',
+                        'field' => 'jumlah',
+                    ];
+                }
+
+                $oldMetodeId = (int) $penarikanSaldo->metode_penarikan_id;
+                $oldJumlah   = (float) $penarikanSaldo->jumlah;
+
+                $penarikanSaldo->update([
+                    'metode_penarikan_id' => $metodeId,
+                    'jumlah'              => $jumlah,
+                ]);
+
+                if (($oldMetodeId !== $metodeId || abs($oldJumlah - $jumlah) > 0.001) && $penarikanSaldo->status === $newStatus) {
+                    $detailNote = 'Detail diubah: Rp ' . number_format($oldJumlah, 0, ',', '.') . ' -> Rp ' . number_format($jumlah, 0, ',', '.') . ' (' . $metode->nama_metode . ').';
+                    PenarikanSaldoLog::create([
+                        'penarikan_saldo_id' => $penarikanSaldo->id,
+                        'diubah_oleh_id'     => $actorId,
+                        'status_lama'        => $penarikanSaldo->status,
+                        'status_baru'        => $newStatus,
+                        'catatan'            => $catatan ? trim($catatan) . ' | ' . $detailNote : $detailNote,
+                    ]);
+                }
+            }
+
+            if (!$this->ubahStatus($penarikanSaldo, $newStatus, $catatan, $actorId)) {
+                return ['error' => 'Saldo nasabah tidak mencukupi untuk menyelesaikan penarikan ini.', 'field' => 'status'];
+            }
+
+            return ['error' => null, 'field' => null];
+        });
+    }
+
     public function prosesBulk(array $ids, string $targetStatus, ?string $catatan, ?int $actorId = null): int
     {
         $items = PenarikanSaldo::whereIn('id', $ids)

@@ -59,6 +59,11 @@ class PenarikanSaldo extends Model
         return $this->status === 'diajukan';
     }
 
+    public function bisaDiedit(): bool
+    {
+        return in_array($this->status, ['diajukan', 'disetujui'], true);
+    }
+
     public function logs(): HasMany
     {
         return $this->hasMany(PenarikanSaldoLog::class, 'penarikan_saldo_id')->latest('id');
