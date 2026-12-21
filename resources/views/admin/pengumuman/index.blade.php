@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Kelola Pengumuman')
 @section('breadcrumb', 'Pengumuman')
@@ -27,23 +27,9 @@
         max-width: 600px;
         line-height: 1.5;
     }
-    .btn-create-pengumuman {
-        background: #16865b;
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 12px;
-        padding: 10px 18px;
-        border-radius: 9px;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        text-decoration: none;
-        box-shadow: 0 4px 14px rgba(22, 134, 91, 0.22);
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        border: 1px solid #147952;
-    }
+    .btn-create-pengumuman { background: var(--green); color: #ffffff; font-weight: 700; font-size: 12.5px; padding: 10px 20px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: 0 6px 16px rgba(28, 160, 152, 0.25); transition: all 0.18s ease; border: 1.5px solid transparent; white-space: nowrap; }
     .btn-create-pengumuman:hover {
-        background: #116c49;
+        background: #15827b;
         transform: translateY(-1px);
         box-shadow: 0 6px 18px rgba(22, 134, 91, 0.28);
         color: #ffffff;
@@ -99,7 +85,7 @@
         flex-shrink: 0;
     }
     .kpi-icon-wrap.indigo { background: #eff6ff; color: #3b82f6; border: 1px solid #dbeafe; }
-    .kpi-icon-wrap.emerald { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .kpi-icon-wrap.emerald { background: #e2f6f4; color: #059669; border: 1px solid #a7f3d0; }
     .kpi-icon-wrap.amber { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
 
     .kpi-value {
@@ -188,7 +174,7 @@
     .search-input-wrap input:focus,
     .filter-bar-form select:focus {
         outline: none;
-        border-color: #16865b;
+        border-color: #1ca098;
         box-shadow: 0 0 0 3px rgba(22, 134, 91, 0.15);
     }
     .filter-bar-form select {
@@ -291,7 +277,7 @@
         text-decoration: none;
     }
     .cell-title:hover {
-        color: #16865b;
+        color: #1ca098;
     }
     .cell-subtitle {
         font-size: 11px;
@@ -336,7 +322,7 @@
         white-space: nowrap;
     }
     .status-badge.tayang {
-        background: #ecfdf5;
+        background: #e2f6f4;
         color: #047857;
         border: 1px solid #a7f3d0;
     }
@@ -367,54 +353,12 @@
         width: 100%;
         flex-wrap: nowrap;
     }
-    .act-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        font-size: 11px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.15s ease;
-        border: 1px solid transparent;
-        cursor: pointer;
-        white-space: nowrap !important;
-        word-break: keep-all !important;
-        flex-shrink: 0 !important;
-        line-height: 1.2;
-    }
-    .act-btn.view {
-        background: #f8fafc;
-        border-color: #e2e8f0;
-        color: #334155;
-    }
-    .act-btn.view:hover {
-        background: #f1f5f9;
-        border-color: #cbd5e1;
-        color: #0f172a;
-    }
-    .act-btn.edit {
-        background: #eef2ff;
-        border-color: #e0e7ff;
-        color: #4338ca;
-    }
-    .act-btn.edit:hover {
-        background: #e0e7ff;
-        border-color: #c7d2fe;
-        color: #3730a3;
-    }
-    .act-btn.delete {
-        background: #fff;
-        border-color: #fecdd3;
-        color: #e11d48;
-    }
-    .act-btn.delete:hover {
-        background: #fff1f2;
-        border-color: #fda4af;
-        color: #be123c;
-    }
+
+
+
+
+
+
 
     /* Mobile Card List View (< 768px) */
     .mobile-cards-view {
@@ -466,9 +410,7 @@
         padding-top: 10px;
         border-top: 1px solid #f1f5f9;
     }
-    .mobile-card-actions .act-btn {
-        flex: 1;
-    }
+    .mobile-card-actions 
 
     @media (max-width: 767px) {
         .table-responsive-desktop {
@@ -486,11 +428,7 @@
             border-radius: 12px !important;
             box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
         }
-        .mobile-card-actions .act-btn {
-            height: 38px !important;
-            border-radius: 8px !important;
-            font-size: 12px !important;
-        }
+        .mobile-card-actions 
         .pengumuman-header {
             flex-direction: column;
             align-items: stretch !important;
@@ -505,12 +443,7 @@
             font-size: 12px !important;
             line-height: 1.4;
         }
-        .btn-create-pengumuman {
-            width: 100% !important;
-            justify-content: center;
-            height: 42px;
-            font-size: 13px !important;
-        }
+        .btn-create-pengumuman { background: var(--green); color: #ffffff; font-weight: 700; font-size: 12.5px; padding: 10px 20px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: 0 6px 16px rgba(28, 160, 152, 0.25); transition: all 0.18s ease; border: 1.5px solid transparent; white-space: nowrap; }
         .kpi-grid {
             grid-template-columns: 1fr 1fr !important;
             gap: 10px !important;
@@ -614,7 +547,7 @@
 
 <div class="pengumuman-header">
     <div>
-        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">P-14 · INFORMASI & PENGUMUMAN</div>
+        <div class="eyebrow" style="color: #1ca098; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">P-14 · INFORMASI & PENGUMUMAN</div>
         <h1>Kelola Pengumuman</h1>
         <p>Publikasikan pengumuman jadwal, info operasional, dan edukasi bagi nasabah bank sampah.</p>
     </div>
@@ -628,14 +561,14 @@
 </div>
 
 @if(session('success'))
-    <div style="margin-bottom: 20px; padding: 12px 18px; background: #ecfdf5; color: #065f46; border-radius: 9px; font-size: 12px; font-weight: 600; border-left: 4px solid #10b981; display: flex; align-items: center; gap: 8px;">
+    <div style="margin-bottom: 20px; padding: 12px 18px; background: #e2f6f4; color: #065f46; border-radius: 999px; font-size: 12px; font-weight: 600; border-left: 4px solid #10b981; display: flex; align-items: center; gap: 8px;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         <span>{{ session('success') }}</span>
     </div>
 @endif
 
 @if(session('error'))
-    <div style="margin-bottom: 20px; padding: 12px 18px; background: #fff1f2; color: #9f1239; border-radius: 9px; font-size: 12px; font-weight: 600; border-left: 4px solid #f43f5e; display: flex; align-items: center; gap: 8px;">
+    <div style="margin-bottom: 20px; padding: 12px 18px; background: #fff1f2; color: #9f1239; border-radius: 999px; font-size: 12px; font-weight: 600; border-left: 4px solid #f43f5e; display: flex; align-items: center; gap: 8px;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
         <span>{{ session('error') }}</span>
     </div>
@@ -759,7 +692,7 @@
                             </a>
                             <div class="cell-subtitle">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
-                                <span>Dibuat: {{ $item->created_at ? $item->created_at->format('d M Y') : '—' }}</span>
+                                <span>Dibuat: {{ $item->created_at ? $item->created_at->format('d M Y') : 'â€”' }}</span>
                             </div>
                         </td>
                         <td>
@@ -880,7 +813,7 @@
                     </span>
                     <span style="display: inline-flex; align-items: center; gap: 4px;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
-                        Dibuat: {{ $item->created_at ? $item->created_at->format('d M Y') : '—' }}
+                        Dibuat: {{ $item->created_at ? $item->created_at->format('d M Y') : 'â€”' }}
                     </span>
                 </div>
 

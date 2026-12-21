@@ -36,6 +36,13 @@
     $isAdmin = Auth::check() && Auth::user()->isAdmin();
     $isPetugas = Auth::check() && Auth::user()->isPetugas();
     $brandUrl = $isNasabah ? route('pengumuman.public') : route('admin.dashboard');
+    $role = Auth::check() ? Auth::user()->role : 'Tamu';
+    $roleClass = match(strtolower($role)) {
+        'admin' => 'role-admin',
+        'petugas' => 'role-petugas',
+        'nasabah' => 'role-nasabah',
+        default => 'role-guest'
+    };
 @endphp
 <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -179,66 +186,79 @@
             </nav>
         @endif
 
-        <div class="sidebar-bottom">
-            <div class="help-card">
-                <div class="help-icon">✦</div>
-                <strong>EcoBank Terpadu</strong>
-                @if($isNasabah)
-                    <p>Akses informasi resmi dan jadwal operasional bank sampah.</p>
-                    <a href="{{ route('pengumuman.public') }}">Papan Info Publik</a>
-                @else
-                    <p>Seluruh modul bank sampah terhubung dalam satu sistem.</p>
-                    <a href="{{ route('pengumuman.public') }}">Buka Papan Pengumuman</a>
-                @endif
-            </div>
-            <div class="profile-mini">
-                <div class="avatar">{{ Auth::check() ? strtoupper(substr(Auth::user()->name, 0, 2)) : 'EB' }}</div>
-                <div style="flex: 1; min-width: 0;">
-                    <strong style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        {{ Auth::check() ? Auth::user()->name : 'Tamu (Warga)' }}
-                    </strong>
-                    @php
-                        $role = Auth::check() ? Auth::user()->role : 'Tamu';
-                        $roleClass = match(strtolower($role)) {
-                            'admin' => 'role-admin',
-                            'petugas' => 'role-petugas',
-                            'nasabah' => 'role-nasabah',
-                            default => 'role-guest'
-                        };
-                    @endphp
-                    <span class="role-badge {{ $roleClass }}" style="padding: 2px 7px; font-size: 9.5px; margin-top: 3px;">
-                        {{ ucfirst($role) }}
-                    </span>
-                </div>
-                @if(Auth::check())
-                    <a href="{{ route('logout') }}" title="Keluar / Logout" class="action-btn delete" style="padding: 4px 8px; font-size: 11px;">Keluar</a>
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-primary btn-sm" style="padding: 4px 10px; font-size: 11px;">Masuk</a>
-                @endif
-            </div>
-        </div>
     </aside>
+    <script>
+    (function () {
+        const sb = document.getElementById('sidebar');
+        if (!sb) return;
+        const saved = sessionStorage.getItem('ecobank_sidebar_scroll');
+        if (saved !== null) {
+            sb.scrollTop = parseInt(saved, 10) || 0;
+        } else {
+            const active = sb.querySelector('.side-nav a.active');
+            if (active) active.scrollIntoView({ block: 'nearest' });
+        }
+        sb.addEventListener('scroll', function () {
+            sessionStorage.setItem('ecobank_sidebar_scroll', String(sb.scrollTop));
+        }, { passive: true });
+        sb.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                sessionStorage.setItem('ecobank_sidebar_scroll', String(sb.scrollTop));
+            });
+        });
+    })();
+    </script>
 
     <main class="main-area">
         <header class="topbar">
-            <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu navigasi">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
-            <div class="breadcrumb">
-                <span>EcoBank</span>
-                <span>/</span>
-                <strong>@yield('breadcrumb', $isNasabah ? 'Papan Info Publik' : 'Dashboard')</strong>
+            <div class="topbar-left">
+                <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu navigasi">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="breadcrumb">
+                    <a href="{{ $brandUrl }}" class="breadcrumb-home" aria-label="Beranda">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        <span>EcoBank</span>
+                    </a>
+                    <svg class="breadcrumb-sep" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    <strong>@yield('breadcrumb', $isNasabah ? 'Papan Info Publik' : 'Dashboard')</strong>
+                </div>
             </div>
             <div class="top-actions">
-                <a href="{{ route('pengumuman.public') }}" class="icon-button" title="Papan Pengumuman Publik">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                <span class="topbar-date" aria-label="Tanggal hari ini">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                    <span>{{ now()->translatedFormat('d M Y') }}</span>
+                </span>
+                <span class="topbar-divider" aria-hidden="true"></span>
+                <a href="{{ route('pengumuman.public') }}" class="top-bell-btn" title="Papan Pengumuman Publik" aria-label="Papan Pengumuman Publik">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span class="bell-dot" aria-hidden="true"></span>
                 </a>
                 @if(Auth::check())
-                    <div class="top-user" style="cursor: pointer;" onclick="if(confirm('Apakah Anda ingin keluar (logout)?')) { window.location.href='{{ route('logout') }}'; }" title="Klik untuk keluar akun">
-                        <div class="avatar small">{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</div>
-                        <span>{{ Auth::user()->name }}</span>
-                        <span class="role-badge {{ $roleClass }}" style="font-size: 9px; padding: 2px 6px;">{{ Auth::user()->role }}</span>
-                        <b style="color: #ef4444; margin-left: 4px; font-size: 11px;">Keluar ↗</b>
+                    <div class="user-menu-wrap" id="userMenuWrap">
+                        <button type="button" class="top-user-trigger" id="userMenuBtn" aria-expanded="false" aria-haspopup="true">
+                            <span class="top-user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</span>
+                            <span class="top-user-info">
+                                <span class="top-user-name">{{ Auth::user()->name }}</span>
+                                <span class="top-user-role">{{ ucfirst(Auth::user()->role) }}</span>
+                            </span>
+                            <svg class="top-user-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown" role="menu">
+                            <div class="user-dropdown-head">
+                                <div class="top-user-avatar lg">{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</div>
+                                <div class="user-dropdown-meta">
+                                    <strong>{{ Auth::user()->name }}</strong>
+                                    <span>{{ Auth::user()->email }}</span>
+                                    <span class="role-badge {{ $roleClass }}" style="margin-top: 5px; font-size: 10px; padding: 2px 8px;">{{ ucfirst(Auth::user()->role) }}</span>
+                                </div>
+                            </div>
+                            <div class="user-dropdown-divider"></div>
+                            <a href="{{ route('logout') }}" class="user-dropdown-item danger" role="menuitem">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                                <span>Keluar dari Akun</span>
+                            </a>
+                        </div>
                     </div>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-outline btn-sm">Masuk</a>
@@ -273,6 +293,34 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="{{ asset('js/ecobank.js') }}?v={{ filemtime(public_path('js/ecobank.js')) }}"></script>
+<script>
+(function () {
+    const btn = document.getElementById('userMenuBtn');
+    const dropdown = document.getElementById('userDropdown');
+    const wrap = document.getElementById('userMenuWrap');
+    if (!btn || !dropdown || !wrap) return;
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!wrap.contains(e.target)) {
+            dropdown.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            dropdown.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+    });
+})();
+</script>
 @stack('scripts')
 </body>
 </html>

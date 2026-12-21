@@ -20,44 +20,46 @@
     }
     .public-search-bar {
         background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 14px 18px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 16px 20px;
         margin-bottom: 24px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 8px 24px rgba(30, 34, 70, 0.04);
     }
     .public-search-form {
         display: flex;
         gap: 10px;
-        max-width: 600px;
+        max-width: 640px;
         flex-wrap: wrap;
     }
     .public-search-input-wrap {
         position: relative;
         flex: 1;
-        min-width: 200px;
+        min-width: 220px;
         display: flex;
         align-items: center;
     }
     .public-search-input-wrap svg {
         position: absolute;
-        left: 12px;
-        color: #94a3b8;
+        left: 15px;
+        color: var(--muted);
         pointer-events: none;
     }
     .public-search-input-wrap input {
         width: 100%;
-        height: 40px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        padding: 0 14px 0 36px;
+        height: 42px;
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 0 16px 0 40px;
         font-size: 13px;
+        background: #f9fdfd;
         outline: none;
-        transition: all 0.15s ease;
+        transition: all 0.16s ease;
     }
     .public-search-input-wrap input:focus {
-        border-color: #16865b;
-        box-shadow: 0 0 0 3px rgba(22, 134, 91, 0.15);
+        border-color: var(--green);
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(28, 160, 152, 0.12);
     }
     .public-card-grid {
         display: grid;
@@ -66,23 +68,23 @@
     }
     .public-announcement-card {
         background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 24px;
         display: flex;
         flex-direction: column;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 10px 28px rgba(30, 34, 70, 0.045);
         transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         position: relative;
     }
     .public-announcement-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-        border-color: #cbd5e1;
+        transform: translateY(-3px);
+        box-shadow: 0 16px 36px rgba(30, 34, 70, 0.08);
+        border-color: var(--green-border);
     }
     .public-card-title {
-        font: 700 16px/1.4 'Manrope', sans-serif;
-        color: #0f172a;
+        font: 800 17px/1.38 'Manrope', sans-serif;
+        color: var(--ink);
         margin: 0 0 10px;
     }
     .public-card-title a {
@@ -91,12 +93,12 @@
         transition: color 0.15s ease;
     }
     .public-card-title a:hover {
-        color: #16865b;
+        color: var(--green);
     }
     .public-card-excerpt {
         font-size: 13px;
-        color: #475569;
-        line-height: 1.6;
+        color: var(--ink-light);
+        line-height: 1.65;
         margin: 0 0 18px;
         flex: 1;
         display: -webkit-box;
@@ -105,7 +107,7 @@
         overflow: hidden;
     }
     .public-card-footer {
-        border-top: 1px solid #f1f5f9;
+        border-top: 1px solid var(--line-subtle);
         padding-top: 14px;
         margin-top: auto;
         display: flex;
@@ -116,18 +118,21 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: #16865b;
+        color: var(--green-dark);
         font-weight: 700;
         font-size: 12px;
         text-decoration: none;
-        padding: 6px 12px;
-        border-radius: 6px;
-        background: #ecfdf5;
-        transition: all 0.15s ease;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: var(--green-soft);
+        border: 1px solid var(--green-border);
+        transition: all 0.16s ease;
     }
     .btn-read-more:hover {
-        background: #16865b;
+        background: var(--green);
+        border-color: var(--green);
         color: #ffffff;
+        transform: translateY(-1px);
     }
     @media (max-width: 640px) {
         .public-card-grid {

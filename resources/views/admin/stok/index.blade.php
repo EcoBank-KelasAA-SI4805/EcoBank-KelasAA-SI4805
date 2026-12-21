@@ -10,7 +10,10 @@
         <p>Pantau stok sampah per jenis di gudang. Stok dihitung dari setoran nasabah ditambah mutasi manual dan penyesuaian opname.</p>
     </div>
     <div class="heading-actions">
-        <a class="btn btn-outline" href="{{ route('admin.stok.riwayat') }}">Riwayat Mutasi</a>
+        <a class="btn btn-outline" href="{{ route('admin.stok.riwayat') }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Riwayat Mutasi</span>
+        </a>
         <a class="btn btn-primary" href="{{ route('admin.stok.create') }}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Catat Stok Masuk/Keluar</span>
@@ -84,8 +87,14 @@
                         <td>{{ $s['terakhir'] ? \Illuminate\Support\Carbon::parse($s['terakhir'])->translatedFormat('d M Y') : '—' }}</td>
                         <td>
                             <div class="action-group">
-                                <a class="act-btn view" href="{{ route('admin.stok.show', $jenis) }}" title="Detail & Riwayat"><span>Detail</span></a>
-                                <a class="act-btn edit" href="{{ route('admin.stok.opname', $jenis) }}" title="Stok Opname"><span>Opname</span></a>
+                                <a class="act-btn view" href="{{ route('admin.stok.show', $jenis) }}" title="Detail & Riwayat">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span>Detail</span>
+                                </a>
+                                <a class="act-btn edit" href="{{ route('admin.stok.opname', $jenis) }}" title="Stok Opname">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                                    <span>Opname</span>
+                                </a>
                             </div>
                         </td>
                     </tr>

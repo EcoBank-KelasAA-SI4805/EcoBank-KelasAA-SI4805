@@ -9,12 +9,19 @@
 @section('content')
 <div class="page-heading">
     <div>
+        <div class="eyebrow">PENARIKAN · PENCAIRAN SALDO</div>
         <h1>Penarikan Saldo</h1>
         <p>Kelola pengajuan dan pencairan saldo tabungan nasabah.</p>
     </div>
     <div class="heading-actions">
-        <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.export-csv', request()->query()) }}">Export CSV</a>
-        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.create') }}">＋ Ajukan Penarikan</a>
+        <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.export-csv', request()->query()) }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Export CSV</span>
+        </a>
+        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.create') }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Ajukan Penarikan</span>
+        </a>
     </div>
 </div>
 
@@ -107,17 +114,26 @@
                         </td>
                         <td style="font-size:11px;color:#84918c;">{{ $item->created_at->format('d M Y') }}</td>
                         <td>
-                            <div class="row-actions">
-                                <a class="action-btn" href="{{ route('admin.penarikan-saldo.show', $item) }}">Detail</a>
+                            <div class="action-group">
+                                <a class="act-btn view" href="{{ route('admin.penarikan-saldo.show', $item) }}" title="Detail">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span>Detail</span>
+                                </a>
                                 @if($item->status === 'diajukan')
-                                    <a class="action-btn" href="{{ route('admin.penarikan-saldo.edit', $item) }}">Ubah Status</a>
+                                    <a class="act-btn edit" href="{{ route('admin.penarikan-saldo.edit', $item) }}" title="Ubah Status">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                                        <span>Status</span>
+                                    </a>
                                 @endif
                                 @if($item->bisaDibatalkan())
                                     <form method="POST" action="{{ route('admin.penarikan-saldo.destroy', $item) }}"
-                                          data-gracia-confirm="Batalkan pengajuan penarikan Rp {{ number_format($item->jumlah, 0, ',', '.') }}?">
+                                          data-gracia-confirm="Batalkan pengajuan penarikan Rp {{ number_format($item->jumlah, 0, ',', '.') }}?" style="margin:0;display:inline-flex;">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="action-btn delete" type="submit">Batalkan</button>
+                                        <button class="act-btn delete" type="submit" title="Batalkan">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                            <span>Batalkan</span>
+                                        </button>
                                     </form>
                                 @endif
                             </div>

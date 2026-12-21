@@ -73,25 +73,27 @@
                     </td>
 
                     <td>
-                        <div class="row-actions">
-                            <a class="action-btn"
-                               href="{{ route('admin.promo.show', $item) }}">
-                                Detail
+                        <div class="action-group">
+                            <a class="act-btn view" href="{{ route('admin.promo.show', $item) }}" title="Detail">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <span>Detail</span>
                             </a>
 
-                            <a class="action-btn"
-                               href="{{ route('admin.promo.edit', $item) }}">
-                                Edit
+                            <a class="act-btn edit" href="{{ route('admin.promo.edit', $item) }}" title="Edit">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                                <span>Edit</span>
                             </a>
 
                             <form method="POST"
                                   action="{{ route('admin.promo.destroy', $item) }}"
-                                  onsubmit="return confirm('Yakin ingin menghapus promo ini?')">
+                                  onsubmit="return confirm('Yakin ingin menghapus promo ini?')"
+                                  style="margin:0;display:inline-flex;">
                                 @csrf
                                 @method('DELETE')
 
-                                <button type="submit" class="action-btn delete">
-                                    Hapus
+                                <button type="submit" class="act-btn delete" title="Hapus">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                    <span>Hapus</span>
                                 </button>
                             </form>
                         </div>
