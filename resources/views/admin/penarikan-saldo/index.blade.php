@@ -109,8 +109,8 @@
                         <td>
                             <div class="row-actions">
                                 <a class="action-btn" href="{{ route('admin.penarikan-saldo.show', $item) }}">Detail</a>
-                                @if($item->status === 'diajukan')
-                                    <a class="action-btn" href="{{ route('admin.penarikan-saldo.edit', $item) }}">Ubah Status</a>
+                                @if($item->bisaDiedit())
+                                    <a class="action-btn edit" href="{{ route('admin.penarikan-saldo.edit', $item) }}">Edit</a>
                                 @endif
                                 @if($item->bisaDibatalkan())
                                     <form method="POST" action="{{ route('admin.penarikan-saldo.destroy', $item) }}"
