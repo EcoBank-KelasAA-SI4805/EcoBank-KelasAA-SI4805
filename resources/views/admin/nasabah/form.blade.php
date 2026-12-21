@@ -24,42 +24,42 @@
 
         <div class="form-grid">
             <label class="form-field">
-                Nama Lengkap Sesuai KTP <span style="color:#ef4444;">*</span>
-                <input type="text" name="nama" value="{{ old('nama', $nasabah->nama) }}" required maxlength="100" placeholder="Contoh: Andi Pratama">
+                <span class="field-title">Nama Lengkap Sesuai KTP <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="nama" value="{{ old('nama', $nasabah->nama) }}" required maxlength="100" placeholder="Contoh: Andi Pratama" autocomplete="name" @error('nama') aria-invalid="true" aria-describedby="err-nama" @enderror>
                 @error('nama')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-nama" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                NIK (16 Digit Angka) <span style="color:#ef4444;">*</span>
-                <input type="text" name="nik" value="{{ old('nik', $nasabah->nik) }}" required minlength="16" maxlength="16" inputmode="numeric" placeholder="Contoh: 3201011204950001">
+                <span class="field-title">NIK (16 Digit Angka) <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="nik" value="{{ old('nik', $nasabah->nik) }}" required minlength="16" maxlength="16" inputmode="numeric" placeholder="Contoh: 3201011204950001" pattern="[0-9]{16}" @error('nik') aria-invalid="true" aria-describedby="err-nik" @enderror>
                 @error('nik')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-nik" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                Nomor WhatsApp / HP <span style="color:#ef4444;">*</span>
-                <input type="text" name="no_hp" value="{{ old('no_hp', $nasabah->no_hp) }}" required maxlength="20" placeholder="Contoh: 081234567890">
+                <span class="field-title">Nomor WhatsApp / HP <span class="req" aria-hidden="true">*</span></span>
+                <input type="tel" name="no_hp" value="{{ old('no_hp', $nasabah->no_hp) }}" required maxlength="20" placeholder="Contoh: 081234567890" inputmode="tel" autocomplete="tel" pattern="08[0-9]{8,12}" @error('no_hp') aria-invalid="true" aria-describedby="err-no_hp" @enderror>
                 @error('no_hp')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-no_hp" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                RW Domisili <span style="color:#ef4444;">*</span>
-                <input type="text" name="rw" value="{{ old('rw', $nasabah->rw) }}" required maxlength="10" placeholder="Contoh: 05">
+                <span class="field-title">RW Domisili <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="rw" value="{{ old('rw', $nasabah->rw) }}" required maxlength="3" placeholder="Contoh: 05" inputmode="numeric" @error('rw') aria-invalid="true" aria-describedby="err-rw" @enderror>
                 @error('rw')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-rw" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field full">
-                Alamat Domisili Lengkap <span style="color:#ef4444;">*</span>
-                <textarea name="alamat" required maxlength="500" placeholder="Contoh: Jl. Kenanga No. 14, RT 02 / RW 05">{{ old('alamat', $nasabah->alamat) }}</textarea>
+                <span class="field-title">Alamat Domisili Lengkap <span class="req" aria-hidden="true">*</span></span>
+                <textarea name="alamat" required maxlength="500" placeholder="Contoh: Jl. Kenanga No. 14, RT 02 / RW 05" autocomplete="street-address" @error('alamat') aria-invalid="true" aria-describedby="err-alamat" @enderror>{{ old('alamat', $nasabah->alamat) }}</textarea>
                 @error('alamat')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-alamat" role="alert">{{ $message }}</small>
                 @enderror
             </label>
         </div>

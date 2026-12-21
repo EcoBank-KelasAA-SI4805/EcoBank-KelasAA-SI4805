@@ -22,7 +22,7 @@
         </div>
         <div>
             <small>SALDO TERSEDIA</small>
-            <strong style="color:#16865b;">Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+            <strong style="color:#16865b;">Rp&nbsp;{{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
         </div>
     </div>
     <div class="mini-stat reward-stat-card">
@@ -40,7 +40,7 @@
         </div>
         <div>
             <small>TOTAL SUDAH DICAIRKAN</small>
-            <strong>Rp {{ number_format($totalDicairkan, 0, ',', '.') }}</strong>
+            <strong>Rp&nbsp;{{ number_format($totalDicairkan, 0, ',', '.') }}</strong>
         </div>
     </div>
 </div>
@@ -86,7 +86,7 @@
                                 <div class="table-subtext">{{ Str::limit($item->catatan, 60) }}</div>
                             @endif
                         </td>
-                        <td><strong>Rp {{ number_format($item->jumlah, 0, ',', '.') }}</strong></td>
+                        <td><strong>Rp&nbsp;{{ number_format($item->jumlah, 0, ',', '.') }}</strong></td>
                         <td>
                             <span class="status {{ $item->statusClass() }}">{{ $item->statusLabel() }}</span>
                         </td>
@@ -95,7 +95,7 @@
                                 <a class="action-btn" href="{{ route('penarikan-saldo.public.show', $item) }}">Detail</a>
                                 @if($item->bisaDibatalkan())
                                     <form method="POST" action="{{ route('penarikan-saldo.public.destroy', $item) }}"
-                                          data-gracia-confirm="Batalkan pengajuan penarikan Rp {{ number_format($item->jumlah, 0, ',', '.') }}?">
+                                          data-gracia-confirm="Batalkan pengajuan penarikan Rp&nbsp;{{ number_format($item->jumlah, 0, ',', '.') }}?">
                                         @csrf
                                         @method('DELETE')
                                         <button class="action-btn delete" type="submit">Batalkan</button>

@@ -46,7 +46,7 @@
                 <h3>{{ $item->nama_metode }}</h3>
                 <div class="metode-min-box">
                     <small>MINIMAL PENARIKAN</small>
-                    <strong>Rp {{ number_format($item->minimal_tarik, 0, ',', '.') }}</strong>
+                    <strong>Rp&nbsp;{{ number_format($item->minimal_tarik, 0, ',', '.') }}</strong>
                 </div>
                 <p>{{ $item->deskripsi ?: 'Hubungi petugas kasir atau admin bank sampah saat mengajukan pencairan saldo.' }}</p>
             </article>

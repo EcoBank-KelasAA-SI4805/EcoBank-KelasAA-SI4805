@@ -24,37 +24,37 @@
 
         <div class="form-grid">
             <label class="form-field full">
-                Nama Titik / Pos Drop Point <span style="color:#ef4444;">*</span>
-                <input type="text" name="nama" value="{{ old('nama', $dropPoint->nama) }}" required maxlength="100" placeholder="Contoh: Drop Point Balai RW 05">
+                <span class="field-title">Nama Titik / Pos Drop Point <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="nama" value="{{ old('nama', $dropPoint->nama) }}" required maxlength="100" placeholder="Contoh: Drop Point Balai RW 05" autocomplete="name" @error('nama') aria-invalid="true" aria-describedby="err-nama" @enderror>
                 @error('nama')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-nama" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field full">
-                Alamat Lengkap Lokasi Pos <span style="color:#ef4444;">*</span>
-                <textarea name="alamat" required maxlength="500" placeholder="Contoh: Balai Warga RW 05, Kelurahan Sukamaju">{{ old('alamat', $dropPoint->alamat) }}</textarea>
+                <span class="field-title">Alamat Lengkap Lokasi Pos <span class="req" aria-hidden="true">*</span></span>
+                <textarea name="alamat" required maxlength="500" placeholder="Contoh: Balai Warga RW 05, Kelurahan Sukamaju" autocomplete="street-address" @error('alamat') aria-invalid="true" aria-describedby="err-alamat" @enderror>{{ old('alamat', $dropPoint->alamat) }}</textarea>
                 @error('alamat')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-alamat" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                Jadwal & Jam Buka Operasional <span style="color:#ef4444;">*</span>
-                <input type="text" name="jam_buka" value="{{ old('jam_buka', $dropPoint->jam_buka) }}" required maxlength="100" placeholder="Contoh: Sabtu & Minggu: 08.00 - 12.00 WIB">
+                <span class="field-title">Jadwal & Jam Buka Operasional <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="jam_buka" value="{{ old('jam_buka', $dropPoint->jam_buka) }}" required maxlength="100" placeholder="Contoh: Sabtu & Minggu: 08.00 - 12.00 WIB" @error('jam_buka') aria-invalid="true" aria-describedby="err-jam_buka" @enderror>
                 @error('jam_buka')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-jam_buka" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                Status Keaktifan Pos <span style="color:#ef4444;">*</span>
-                <select name="status_aktif" required>
+                <span class="field-title">Status Keaktifan Pos <span class="req" aria-hidden="true">*</span></span>
+                <select name="status_aktif" required @error('status_aktif') aria-invalid="true" aria-describedby="err-status_aktif" @enderror>
                     <option value="1" @selected(old('status_aktif', (int)$dropPoint->status_aktif ?? 1) == 1)>Aktif Melayani Warga</option>
                     <option value="0" @selected(old('status_aktif', (int)$dropPoint->status_aktif ?? 1) == 0)>Nonaktif Sementara</option>
                 </select>
                 @error('status_aktif')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-status_aktif" role="alert">{{ $message }}</small>
                 @enderror
             </label>
         </div>

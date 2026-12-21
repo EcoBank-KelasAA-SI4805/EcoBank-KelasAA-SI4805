@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Papan Pengumuman & Informasi · EcoBank')
+@section('title', 'Papan Pengumuman & Informasi')
 @section('breadcrumb', 'Papan Pengumuman')
 
 @section('content')
@@ -192,11 +192,11 @@
     @forelse($pengumuman as $item)
         <article class="public-announcement-card">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px;">
-                <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
                     <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span>
                     <span>Warta Resmi</span>
                 </span>
-                <span style="font-size: 11px; color: #64748b; display: inline-flex; align-items: center; gap: 4px;">
+                <span style="font-size: 12px; color: #64748b; display: inline-flex; align-items: center; gap: 4px;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                     {{ \Carbon\Carbon::parse($item->tanggal_tayang)->format('d M Y') }}
                 </span>

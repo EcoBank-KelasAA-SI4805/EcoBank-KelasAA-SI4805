@@ -40,7 +40,7 @@
         </div>
         <div class="detail-item">
             <small>MINIMAL PENARIKAN</small>
-            <strong>Rp {{ number_format($metode->minimal_tarik, 0, ',', '.') }}</strong>
+            <strong>Rp&nbsp;{{ number_format($metode->minimal_tarik, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item detail-full">
             <small>PETUNJUK / DESKRIPSI</small>

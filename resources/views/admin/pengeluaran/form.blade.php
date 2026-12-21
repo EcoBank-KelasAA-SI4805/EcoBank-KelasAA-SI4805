@@ -60,7 +60,7 @@
         box-shadow: 0 0 0 3px rgba(22, 134, 91, 0.15);
     }
     .form-group-field small {
-        font-size: 11px;
+        font-size: 12px;
         color: #64748b;
     }
     .form-footer-actions {
@@ -97,7 +97,7 @@
 
 <div class="page-heading">
     <div>
-        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">P-13 · MASTER DATA OPERASIONAL</div>
+        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 12px; margin-bottom: 4px;">P-13 · MASTER DATA OPERASIONAL</div>
         <h1 style="font: 800 24px/1.3 'Manrope', sans-serif; color: #0f172a; margin: 0 0 4px;">{{ $isEdit ? 'Edit Pengeluaran Operasional' : 'Catat Pengeluaran Baru' }}</h1>
         <p style="font-size: 12px; color: #64748b; margin: 0;">{{ $isEdit ? 'Perbarui informasi dan nominal pengeluaran kas.' : 'Catat transaksi pengeluaran operasional bank sampah ke dalam pembukuan kas.' }}</p>
     </div>
@@ -118,22 +118,22 @@
             <div class="grid-two-cols">
                 {{-- Tanggal Transaksi --}}
                 <div class="form-group-field">
-                    <label>Tanggal Transaksi <span style="color: #e11d48;">*</span></label>
+                    <label>Tanggal Transaksi <span class="req" aria-hidden="true">*</span></label>
                     <input 
                         type="date" 
                         name="tanggal" 
                         value="{{ old('tanggal', $pengeluaran->tanggal ? \Carbon\Carbon::parse($pengeluaran->tanggal)->format('Y-m-d') : now()->format('Y-m-d')) }}" 
                         required
-                    >
+                     @error('tanggal') aria-invalid="true" aria-describedby="err-tanggal" @enderror>
                     @error('tanggal')
-                        <small style="color: #e11d48; font-weight: 600;">{{ $message }}</small>
-                    @enderror
+                    <small class="field-error" id="err-tanggal" role="alert">{{ $message }}</small>
+                @enderror
                 </div>
 
                 {{-- Kategori Pengeluaran --}}
                 <div class="form-group-field">
-                    <label>Kategori Pengeluaran <span style="color: #e11d48;">*</span></label>
-                    <select name="kategori" required>
+                    <label>Kategori Pengeluaran <span class="req" aria-hidden="true">*</span></label>
+                    <select name="kategori" required @error('kategori') aria-invalid="true" aria-describedby="err-kategori" @enderror>
                         <option value="" disabled {{ old('kategori', $pengeluaran->kategori) ? '' : 'selected' }}>Pilih Kategori...</option>
                         @foreach($daftarKategori as $kat)
                             <option value="{{ $kat }}" {{ old('kategori', $pengeluaran->kategori) === $kat ? 'selected' : '' }}>
@@ -142,14 +142,14 @@
                         @endforeach
                     </select>
                     @error('kategori')
-                        <small style="color: #e11d48; font-weight: 600;">{{ $message }}</small>
-                    @enderror
+                    <small class="field-error" id="err-kategori" role="alert">{{ $message }}</small>
+                @enderror
                 </div>
             </div>
 
             {{-- Nominal Pengeluaran --}}
             <div class="form-group-field">
-                <label>Nominal Pengeluaran (Rp) <span style="color: #e11d48;">*</span></label>
+                <label>Nominal Pengeluaran (Rp) <span class="req" aria-hidden="true">*</span></label>
                 <div style="position: relative; display: flex; align-items: center;">
                     <span style="position: absolute; left: 14px; font-weight: 800; color: #16865b; font-size: 14px; font-family: 'Manrope', sans-serif;">Rp</span>
                     <input 
@@ -162,11 +162,11 @@
                         step="any"
                         required
                         style="padding-left: 44px; font-weight: 700; font-size: 15px;"
-                    >
+                     @error('nominal') aria-invalid="true" aria-describedby="err-nominal" @enderror>
                 </div>
                 <small>Ketikkan angka nominal pengeluaran kas tanpa titik/koma (contoh: 1500000).</small>
                 @error('nominal')
-                    <small style="color: #e11d48; font-weight: 600;">{{ $message }}</small>
+                    <small class="field-error" id="err-nominal" role="alert">{{ $message }}</small>
                 @enderror
             </div>
 
@@ -174,7 +174,7 @@
             <div class="form-group-field">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <label>Keterangan / Rincian Biaya</label>
-                    <small id="charCount" style="color: #64748b; font-size: 11px;">0 / 500 karakter</small>
+                    <small id="charCount" style="color: #64748b; font-size: 12px;">0 / 500 karakter</small>
                 </div>
                 <textarea 
                     id="keteranganInput"
@@ -183,9 +183,9 @@
                     maxlength="500" 
                     placeholder="Contoh: Pembelian kantong sampah 5 pack dan lakban untuk operasional timbangan..."
                     oninput="updateCharCount(this.value)"
-                >{{ old('keterangan', $pengeluaran->keterangan) }}</textarea>
+                 @error('keterangan') aria-invalid="true" aria-describedby="err-keterangan" @enderror>{{ old('keterangan', $pengeluaran->keterangan) }}</textarea>
                 @error('keterangan')
-                    <small style="color: #e11d48; font-weight: 600;">{{ $message }}</small>
+                    <small class="field-error" id="err-keterangan" role="alert">{{ $message }}</small>
                 @enderror
             </div>
 

@@ -32,11 +32,11 @@
         </div>
         <div class="detail-item">
             <small>NOMINAL PENARIKAN</small>
-            <strong style="color:#16865b;">Rp {{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}</strong>
+            <strong style="color:#16865b;">Rp&nbsp;{{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
             <small>SALDO ANDA SAAT INI</small>
-            <strong>Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+            <strong>Rp&nbsp;{{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item detail-full">
             <small>CATATAN</small>
@@ -56,7 +56,7 @@
 @if($penarikanSaldo->bisaDibatalkan())
     <div style="margin-top:12px;">
         <form method="POST" action="{{ route('penarikan-saldo.public.destroy', $penarikanSaldo) }}"
-              data-gracia-confirm="Batalkan pengajuan penarikan Rp {{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}?">
+              data-gracia-confirm="Batalkan pengajuan penarikan Rp&nbsp;{{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}?">
             @csrf
             @method('DELETE')
             <button class="btn btn-danger" type="submit">Batalkan Pengajuan</button>

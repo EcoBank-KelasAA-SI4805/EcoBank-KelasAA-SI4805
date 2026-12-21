@@ -23,7 +23,7 @@
 
 <div class="panel">
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>TANGGAL</th>
@@ -37,14 +37,14 @@
             <tbody>
                 @forelse ($penukaran as $item)
                     <tr>
-                        <td>{{ $item->created_at->format('d M Y H:i') }}</td>
-                        <td><strong>{{ $item->nasabah->nama ?? '-' }}</strong></td>
-                        <td>{{ $item->reward->nama_reward ?? '-' }}</td>
-                        <td><strong>{{ number_format($item->poin_dipakai, 0, ',', '.') }}</strong> poin</td>
-                        <td>
+                        <td data-label="Tanggal">{{ $item->created_at->format('d M Y H:i') }}</td>
+                        <td data-label="Nasabah"><strong>{{ $item->nasabah->nama ?? '-' }}</strong></td>
+                        <td data-label="Reward">{{ $item->reward->nama_reward ?? '-' }}</td>
+                        <td data-label="Poin"><strong>{{ number_format($item->poin_dipakai, 0, ',', '.') }}</strong> poin</td>
+                        <td data-label="Status">
                             <span class="status {{ $item->status === 'batal' ? 'inactive' : ($item->status === 'diproses' ? 'pending' : 'success') }}">{{ ucfirst($item->status) }}</span>
                         </td>
-                        <td>
+                        <td data-label="Aksi" class="td-actions">
                             @if ($item->status === 'diproses')
                                 <div class="action-group">
                                     <form method="POST" action="{{ route('admin.penukaran.update', $item) }}" style="margin:0;display:inline-flex;">
@@ -74,7 +74,12 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="empty-table">Belum ada penukaran reward.</td>
+                        <td colspan="6" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada penukaran reward.</p>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

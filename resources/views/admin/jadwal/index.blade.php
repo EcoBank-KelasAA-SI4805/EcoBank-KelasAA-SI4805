@@ -41,7 +41,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>TANGGAL</th>
@@ -55,33 +55,33 @@
             <tbody>
                 @forelse($jadwal as $item)
                     <tr>
-                        <td>
+                        <td data-label="Tanggal">
                             <strong style="color: #0f172a;">{{ $item->tanggal->format('d M Y') }}</strong>
                         </td>
-                        <td>
+                        <td data-label="Jam Operasional">
                             <span style="display:inline-flex; align-items:center; gap:5px; color:#475569;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="#64748b"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                 {{ $item->jam_hm }} WIB
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Wilayah / RW">
                             <div>
                                 <strong>RW {{ $item->wilayah?->nama_rw }}</strong>
                                 <small style="display:block; color:#64748b;">Kel. {{ $item->wilayah?->kelurahan }}</small>
                             </div>
                         </td>
-                        <td>
+                        <td data-label="Petugas Lapangan">
                             <div style="display:inline-flex; align-items:center; gap:6px;">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="#16a34a"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                 <span>{{ $item->petugas?->name ?? '-' }}</span>
                             </div>
                         </td>
-                        <td>
+                        <td data-label="Status Agenda">
                             <span class="status {{ $item->tanggal->isToday() ? 'pending' : ($item->tanggal->isPast() ? 'inactive' : 'success') }}">
                                 {{ $item->tanggal->isToday() ? 'Hari Ini' : ($item->tanggal->isPast() ? 'Selesai' : 'Akan Datang') }}
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Aksi" class="td-actions">
                             <div class="action-group">
                                 <a class="act-btn view" href="{{ route('admin.jadwal.show', $item) }}" title="Lihat Detail">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -104,7 +104,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="empty-table">Belum ada agenda jadwal pengumpulan atau data tidak ditemukan.</td>
+                        <td colspan="6" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada agenda jadwal pengumpulan atau data tidak ditemukan.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.jadwal.create') }}">+ Tambah Data</a>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

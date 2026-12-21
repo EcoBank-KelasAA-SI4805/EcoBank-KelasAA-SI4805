@@ -80,7 +80,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>NAMA REWARD</th>
@@ -93,26 +93,26 @@
             <tbody>
                 @forelse($rewards as $item)
                     <tr>
-                        <td>
+                        <td data-label="Nama Reward">
                             <strong>{{ $item->nama_reward }}</strong>
                             @if($item->deskripsi)
                                 <div class="table-subtext">{{ Str::limit($item->deskripsi, 70) }}</div>
                             @endif
                         </td>
-                        <td><strong>{{ number_format($item->poin_harga, 0, ',', '.') }}</strong> poin</td>
-                        <td>
+                        <td data-label="Poin Dibutuhkan"><strong>{{ number_format($item->poin_harga, 0, ',', '.') }}</strong> poin</td>
+                        <td data-label="Stok Tersedia">
                             @if($item->stok > 0)
                                 <span class="stock-badge ok">{{ $item->stok }} unit</span>
                             @else
                                 <span class="stock-badge empty">Habis</span>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <span class="status {{ $item->status_aktif ? 'success' : 'inactive' }}">
                                 {{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Aksi" class="td-actions">
                             <div class="action-group">
                                 <a class="act-btn view" href="{{ route('admin.rewards.show', $item) }}" title="Detail">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -149,7 +149,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="empty-table">Belum ada katalog reward atau data tidak ditemukan.</td>
+                        <td colspan="5" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada katalog reward atau data tidak ditemukan.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.rewards.create') }}">+ Tambah Data</a>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

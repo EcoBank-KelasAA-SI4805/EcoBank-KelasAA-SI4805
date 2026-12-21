@@ -7,10 +7,13 @@
 <form method="POST" action="{{ route('admin.harga.update',$jenis) }}" novalidate>
 @csrf @method('PUT')
 <div class="form-grid">
-    <div class="price-card"><small>HARGA LAMA</small><strong>Rp {{ number_format($jenis->harga_per_kg,0,',','.') }} / kg</strong></div>
-    <label class="form-field">Harga baru (Rp / kg)
-        <input name="harga_baru" type="number" min="1" step="any" value="{{ old('harga_baru') }}" placeholder="Masukkan harga baru" autofocus>
-        @error('harga_baru')<small class="field-error">{{ $message }}</small>@enderror
+    <div class="price-card"><small>HARGA LAMA</small><strong>Rp&nbsp;{{ number_format($jenis->harga_per_kg,0,',','.') }} / kg</strong></div>
+    <label class="form-field">
+                <span class="field-title">Harga baru (Rp / kg)</span>
+                <input name="harga_baru" type="number" min="1" step="any" value="{{ old('harga_baru') }}" placeholder="Masukkan harga baru" autofocus @error('harga_baru') aria-invalid="true" aria-describedby="err-harga_baru" @enderror>
+        @error('harga_baru')
+                    <small class="field-error" id="err-harga_baru" role="alert">{{ $message }}</small>
+                @enderror
         <span class="hint">Harus berupa angka lebih dari 0.</span>
     </label>
 </div>

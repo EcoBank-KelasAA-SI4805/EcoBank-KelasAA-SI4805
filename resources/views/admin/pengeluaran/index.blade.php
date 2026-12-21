@@ -1,6 +1,6 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
-@section('title', 'Pengeluaran Operasional · EcoBank')
+@section('title', 'Pengeluaran Operasional')
 @section('breadcrumb', 'Pengeluaran Operasional')
 
 @section('content')
@@ -37,7 +37,7 @@
     /* KPI Grid */
     .kpi-grid-expense {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
         gap: 16px;
         margin-bottom: 24px;
     }
@@ -92,7 +92,7 @@
         color: #94a3b8;
     }
     .kpi-foot {
-        font-size: 11px;
+        font-size: 12px;
         color: #64748b;
     }
     .kpi-accent {
@@ -129,7 +129,7 @@
         margin: 0 0 2px;
     }
     .filter-bar-title p {
-        font-size: 11px;
+        font-size: 12px;
         color: #64748b;
         margin: 0;
     }
@@ -240,7 +240,7 @@
         background: #f8fafc;
         border-bottom: 1px solid #e2e8f0;
         padding: 12px 16px;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
         letter-spacing: 0.5px;
         color: #64748b;
@@ -283,7 +283,7 @@
         gap: 5px;
         padding: 3px 9px;
         border-radius: 6px;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
         background: #eef9f8;
         color: #116a64;
@@ -363,7 +363,7 @@
             margin-bottom: 8px !important;
         }
         .kpi-title {
-            font-size: 11px !important;
+            font-size: 12px !important;
         }
         .kpi-icon-wrap {
             width: 28px !important;
@@ -380,7 +380,7 @@
             line-height: 1.2 !important;
         }
         .kpi-foot {
-            font-size: 9px !important;
+            font-size: 12px !important;
             line-height: 1.3 !important;
             display: -webkit-box;
             -webkit-line-clamp: 1;
@@ -470,7 +470,7 @@
 
 <div class="pengeluaran-header">
     <div>
-        <div class="eyebrow" style="color: #1ca098; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">P-13 · MASTER DATA OPERASIONAL</div>
+        <div class="eyebrow" style="color: #1ca098; font-weight: 700; letter-spacing: 1.2px; font-size: 12px; margin-bottom: 4px;">P-13 · MASTER DATA OPERASIONAL</div>
         <h1>Pengeluaran Operasional</h1>
         <p>Kelola, pantau, dan catat riwayat pengeluaran kas operasional bank sampah.</p>
     </div>
@@ -520,7 +520,7 @@
             </div>
         </div>
         <div class="kpi-value" style="color: #b45309;">
-            Rp {{ number_format($totalNominal ?? 0, 0, ',', '.') }}
+            Rp&nbsp;{{ number_format($totalNominal ?? 0, 0, ',', '.') }}
         </div>
         <div class="kpi-foot">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Akumulasi pengeluaran kas' }}</div>
         <div class="kpi-accent amber"></div>
@@ -539,7 +539,7 @@
             </div>
         </div>
         <div class="kpi-value" style="color: #1ca098;">
-            Rp {{ number_format($totalBulanIni ?? 0, 0, ',', '.') }}
+            Rp&nbsp;{{ number_format($totalBulanIni ?? 0, 0, ',', '.') }}
         </div>
         <div class="kpi-foot">{{ now()->translatedFormat('F Y') }}</div>
         <div class="kpi-accent" style="background: #1ca098;"></div>
@@ -569,14 +569,14 @@
 <div class="data-panel" style="margin-bottom: 20px; padding: 16px 20px;">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
         <h3 style="font: 700 14px 'Manrope', sans-serif; color: #0f172a; margin: 0;">Ringkasan per Kategori</h3>
-        <span style="font-size: 11px; color: #64748b;">{{ !empty($isFiltered) ? 'Berdasarkan filter aktif' : 'Semua periode' }}</span>
+        <span style="font-size: 12px; color: #64748b;">{{ !empty($isFiltered) ? 'Berdasarkan filter aktif' : 'Semua periode' }}</span>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
         @foreach($ringkasanKategori as $katRow)
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px;">
-                <div style="font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px;">{{ $katRow->kategori }}</div>
-                <div style="font: 700 15px 'Manrope', sans-serif; color: #0f172a;">Rp {{ number_format($katRow->total, 0, ',', '.') }}</div>
-                <div style="font-size: 11px; color: #64748b; margin-top: 2px;">{{ $katRow->jumlah }} transaksi</div>
+                <div style="font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">{{ $katRow->kategori }}</div>
+                <div style="font: 700 15px 'Manrope', sans-serif; color: #0f172a;">Rp&nbsp;{{ number_format($katRow->total, 0, ',', '.') }}</div>
+                <div style="font-size: 12px; color: #64748b; margin-top: 2px;">{{ $katRow->jumlah }} transaksi</div>
             </div>
         @endforeach
     </div>
@@ -609,7 +609,7 @@
 
             <div class="date-range-container">
                 <input type="date" name="start_date" value="{{ $startDate }}" title="Tanggal awal">
-                <span style="color: #94a3b8; font-size: 11px;">â€”</span>
+                <span style="color: #94a3b8; font-size: 12px;">—</span>
                 <input type="date" name="end_date" value="{{ $endDate }}" title="Tanggal akhir">
             </div>
 
@@ -631,7 +631,7 @@
 
     {{-- Desktop Table View --}}
     <div class="table-responsive-desktop">
-        <table class="expense-table">
+        <table class="expense-table table-responsive-cards">
             <colgroup>
                 <col style="width: 16%;">
                 <col style="width: 18%;">
@@ -651,29 +651,29 @@
             <tbody>
                 @forelse($pengeluaran as $item)
                     <tr>
-                        <td>
+                        <td data-label="Tanggal">
                             <strong style="color: #0f172a; font-size: 12px; display: flex; align-items: center; gap: 5px;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color: #64748b;"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                                 {{ \Carbon\Carbon::parse($item->tanggal)->format('d M Y') }}
                             </strong>
-                            <small style="color: #64748b; font-size: 11px; margin-top: 2px;">{{ \Carbon\Carbon::parse($item->tanggal)->diffForHumans() }}</small>
+                            <small style="color: #64748b; font-size: 12px; margin-top: 2px;">{{ \Carbon\Carbon::parse($item->tanggal)->diffForHumans() }}</small>
                         </td>
-                        <td>
+                        <td data-label="Kategori">
                             <span class="category-pill">
                                 {{ $item->kategori }}
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Keterangan" class="col-wrap">
                             <span style="color: #334155; font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45;">
-                                {{ $item->keterangan ?: 'â€”' }}
+                                {{ $item->keterangan ?: '—' }}
                             </span>
                         </td>
-                        <td style="text-align: right;">
+                        <td style="text-align: right;" data-label="Nominal">
                             <strong style="color: #e11d48; font-size: 13px; font-family: 'Manrope', sans-serif;">
-                                Rp {{ number_format($item->nominal, 0, ',', '.') }}
+                                Rp&nbsp;{{ number_format($item->nominal, 0, ',', '.') }}
                             </strong>
                         </td>
-                        <td>
+                        <td data-label="Aksi" class="td-actions">
                             <div class="action-group">
                                 <a class="act-btn view" href="{{ route('admin.pengeluaran.show', $item) }}" title="Lihat Detail">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -737,11 +737,11 @@
                 <div class="mobile-card-top">
                     <span class="category-pill">{{ $item->kategori }}</span>
                     <strong style="color: #e11d48; font-size: 14px; font-family: 'Manrope', sans-serif;">
-                        Rp {{ number_format($item->nominal, 0, ',', '.') }}
+                        Rp&nbsp;{{ number_format($item->nominal, 0, ',', '.') }}
                     </strong>
                 </div>
 
-                <div style="font-size: 11px; color: #64748b; display: flex; align-items: center; gap: 5px;">
+                <div style="font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 5px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                     <span>{{ \Carbon\Carbon::parse($item->tanggal)->format('d M Y') }} &bull; {{ \Carbon\Carbon::parse($item->tanggal)->diffForHumans() }}</span>
                 </div>

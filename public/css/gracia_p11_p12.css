@@ -44,7 +44,7 @@ td.empty-table {
     margin: 0 0 2px;
 }
 .data-toolbar p {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     margin: 0;
 }
@@ -85,7 +85,7 @@ td.empty-table {
     align-items: center;
     padding: 3px 10px;
     border-radius: 20px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 .status.success {
@@ -116,7 +116,7 @@ td.empty-table {
 /* Field validation error */
 .field-error {
     color: #e11d48;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     margin-top: 2px;
 }
@@ -136,7 +136,7 @@ td.empty-table {
 }
 .detail-item small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: .6px;
     color: var(--muted);
     font-weight: 700;
@@ -209,7 +209,7 @@ td.empty-table {
 }
 .reward-stat-card small {
     display: block;
-    font-size: 10.5px;
+    font-size: 12px;
     color: #64748b;
     font-weight: 700;
     letter-spacing: 0.4px;
@@ -522,7 +522,7 @@ td.empty-table {
     display: inline-block;
     padding: 3px 9px;
     border-radius: 6px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
 }
 .kategori-pill.cat-transfer {
@@ -545,7 +545,7 @@ td.empty-table {
 }
 .metode-min-box small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #64748b;
     letter-spacing: 0.4px;
@@ -574,7 +574,7 @@ td.empty-table {
 }
 .saldo-banner small {
     display: block;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #065f46;
     letter-spacing: 0.4px;
@@ -624,7 +624,7 @@ td.empty-table {
 }
 .struk-ref small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #64748b;
 }
@@ -647,7 +647,7 @@ td.empty-table {
 .struk-amount-box small {
     display: block;
     width: 100%;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #64748b;
 }
@@ -684,7 +684,7 @@ td.empty-table {
     text-align: center;
 }
 .struk-footer small {
-    font-size: 11px;
+    font-size: 12px;
     color: #64748b;
 }
 .struk-sign-line {
@@ -716,4 +716,23 @@ td.empty-table {
         box-shadow: none;
         max-width: 100%;
     }
+}
+
+
+/* Accessibility & responsive overrides */
+.data-toolbar p,
+.status,
+.field-error,
+.detail-item small,
+.reward-stat-card small,
+.metode-min-box small,
+.saldo-banner small,
+.struk-ref small,
+.struk-amount-box small,
+.struk-footer small {
+    font-size: 12px;
+}
+
+.reward-stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }

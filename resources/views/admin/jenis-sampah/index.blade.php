@@ -25,16 +25,16 @@
             @if($q || $status)<a class="btn btn-outline" href="{{ route('admin.jenis-sampah.index') }}">Reset</a>@endif
         </form>
     </div>
-    <div class="table-scroll"><table>
+    <div class="table-scroll"><table class="table-responsive-cards">
         <thead><tr><th>NAMA JENIS</th><th>KATEGORI</th><th>HARGA / KG</th><th>STATUS</th><th class="align-right">AKSI</th></tr></thead>
         <tbody>
         @forelse($jenis as $item)
         <tr>
-            <td><strong>{{ $item->nama_jenis }}</strong></td>
-            <td>{{ $item->kategori }}</td>
-            <td><strong>Rp {{ number_format($item->harga_per_kg,0,',','.') }}</strong></td>
-            <td><span class="status {{ $item->status_aktif ? 'success' : 'inactive' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
-            <td>
+            <td data-label="Nama Jenis"><strong>{{ $item->nama_jenis }}</strong></td>
+            <td data-label="Kategori">{{ $item->kategori }}</td>
+            <td data-label="Harga / KG"><strong>Rp&nbsp;{{ number_format($item->harga_per_kg,0,',','.') }}</strong></td>
+            <td data-label="Status"><span class="status {{ $item->status_aktif ? 'success' : 'inactive' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
+            <td data-label="Aksi" class="td-actions">
                 <div class="action-group">
                     <a class="act-btn view" href="{{ route('admin.jenis-sampah.show',$item) }}" title="Detail">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -54,7 +54,13 @@
             </td>
         </tr>
         @empty
-        <tr><td colspan="5" class="empty-table">Belum ada jenis sampah atau data tidak ditemukan.</td></tr>
+        <tr><td colspan="5" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada jenis sampah atau data tidak ditemukan.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.jenis-sampah.create') }}">+ Tambah Data</a>
+                            </div>
+                        </td></tr>
         @endforelse
         </tbody>
     </table></div>

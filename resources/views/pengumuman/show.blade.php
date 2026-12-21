@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', $pengumuman->judul . ' · Pengumuman EcoBank')
+@section('title', $pengumuman->judul . ' · Pengumuman')
 @section('breadcrumb', 'Pengumuman / ' . \Illuminate\Support\Str::limit($pengumuman->judul, 25))
 
 @section('content')
@@ -53,7 +53,7 @@
 
 <div class="page-heading">
     <div>
-        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">PENGUMUMAN RESMI</div>
+        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 12px; margin-bottom: 4px;">PENGUMUMAN RESMI</div>
         <h1 style="font: 800 24px/1.3 'Manrope', sans-serif; color: #0f172a; margin: 0 0 4px;">{{ $pengumuman->judul }}</h1>
         <p style="font-size: 12px; color: #64748b; margin: 0;">Dipublikasikan pada tanggal {{ \Carbon\Carbon::parse($pengumuman->tanggal_tayang)->format('d F Y') }}</p>
     </div>
@@ -66,7 +66,7 @@
 <div class="public-detail-container">
     <article class="public-detail-card">
         <div class="public-detail-meta">
-            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
                 <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span>
                 <span>Warta Pengurus Bank Sampah</span>
             </span>
@@ -81,7 +81,7 @@
         </div>
 
         <div class="public-detail-footer">
-            <span style="font-size: 11px; color: #94a3b8;">© Pengurus EcoBank · Telkom University</span>
+            <span style="font-size: 12px; color: #94a3b8;">© Pengurus EcoBank · Telkom University</span>
             <a class="btn btn-outline btn-sm" href="{{ route('pengumuman.public') }}" style="display: inline-flex; align-items: center; gap: 5px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                 <span>Daftar Pengumuman Lainnya</span>

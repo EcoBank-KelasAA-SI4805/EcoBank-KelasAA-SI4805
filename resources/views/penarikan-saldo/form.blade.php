@@ -18,7 +18,7 @@
 <div class="saldo-banner">
     <div>
         <small>SALDO TABUNGAN ANDA SAAT INI</small>
-        <strong>Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+        <strong>Rp&nbsp;{{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
     </div>
     <span>Saldo akan berkurang otomatis setelah petugas menyelesaikan pencairan.</span>
 </div>
@@ -29,33 +29,33 @@
 
         <div class="form-grid">
             <label class="form-field full">
-                Metode penarikan <span style="color:#dc2626">*</span>
-                <select name="metode_penarikan_id" required>
+                <span class="field-title">Metode penarikan <span class="req" aria-hidden="true">*</span></span>
+                <select name="metode_penarikan_id" required @error('metode_penarikan_id') aria-invalid="true" aria-describedby="err-metode_penarikan_id" @enderror>
                     <option value="">-- Pilih Metode Penarikan --</option>
                     @foreach($metodeList as $metode)
                         <option value="{{ $metode->id }}" @selected(old('metode_penarikan_id') == $metode->id)>
-                            {{ $metode->nama_metode }} ({{ $metode->kategoriLabel() }} · Minimal Rp {{ number_format($metode->minimal_tarik, 0, ',', '.') }})
+                            {{ $metode->nama_metode }} ({{ $metode->kategoriLabel() }} · Minimal Rp&nbsp;{{ number_format($metode->minimal_tarik, 0, ',', '.') }})
                         </option>
                     @endforeach
                 </select>
                 @error('metode_penarikan_id')
-                    <small class="field-error">{{ $message }}</small>
+                    <small class="field-error" id="err-metode_penarikan_id" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field full">
-                Nominal penarikan (Rp) <span style="color:#dc2626">*</span>
-                <input type="number" name="jumlah" value="{{ old('jumlah') }}" required min="1" placeholder="Contoh: 50000">
+                <span class="field-title">Nominal penarikan (Rp) <span class="req" aria-hidden="true">*</span></span>
+                <input type="number" name="jumlah" value="{{ old('jumlah') }}" required min="1" placeholder="Contoh: 50000" @error('jumlah') aria-invalid="true" aria-describedby="err-jumlah" @enderror>
                 @error('jumlah')
-                    <small class="field-error">{{ $message }}</small>
+                    <small class="field-error" id="err-jumlah" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field full">
-                Catatan / Nomor rekening atau tujuan pencairan
-                <textarea name="catatan" maxlength="500" placeholder="Contoh: Nomor rekening / nomor e-wallet atau catatan untuk petugas...">{{ old('catatan') }}</textarea>
+                <span class="field-title">Catatan / Nomor rekening atau tujuan pencairan</span>
+                <textarea name="catatan" maxlength="500" placeholder="Contoh: Nomor rekening / nomor e-wallet atau catatan untuk petugas..." @error('catatan') aria-invalid="true" aria-describedby="err-catatan" @enderror>{{ old('catatan') }}</textarea>
                 @error('catatan')
-                    <small class="field-error">{{ $message }}</small>
+                    <small class="field-error" id="err-catatan" role="alert">{{ $message }}</small>
                 @enderror
             </label>
         </div>

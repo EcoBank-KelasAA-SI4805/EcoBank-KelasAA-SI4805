@@ -17,17 +17,19 @@
         @csrf
         <div class="form-grid">
             <label class="form-field">
-                Tipe Mutasi <span style="color:#ef4444;">*</span>
-                <select name="tipe" required>
+                <span class="field-title">Tipe Mutasi <span class="req" aria-hidden="true">*</span></span>
+                <select name="tipe" required @error('tipe') aria-invalid="true" aria-describedby="err-tipe" @enderror>
                     <option value="masuk" @selected(old('tipe', $pilihTipe) === 'masuk')>Stok Masuk (+)</option>
                     <option value="keluar" @selected(old('tipe', $pilihTipe) === 'keluar')>Stok Keluar (−)</option>
                 </select>
-                @error('tipe')<small style="color:#ef4444; font-size:11px;">{{ $message }}</small>@enderror
+                @error('tipe')
+                    <small class="field-error" id="err-tipe" role="alert">{{ $message }}</small>
+                @enderror
             </label>
 
             <label class="form-field">
-                Jenis Sampah <span style="color:#ef4444;">*</span>
-                <select name="jenis_sampah_id" required>
+                <span class="field-title">Jenis Sampah <span class="req" aria-hidden="true">*</span></span>
+                <select name="jenis_sampah_id" required @error('jenis_sampah_id') aria-invalid="true" aria-describedby="err-jenis_sampah_id" @enderror>
                     <option value="">— Pilih jenis sampah —</option>
                     @foreach($jenisOptions as $j)
                         <option value="{{ $j->id }}" @selected(old('jenis_sampah_id', $pilihJenis) == $j->id)>
@@ -35,25 +37,33 @@
                         </option>
                     @endforeach
                 </select>
-                @error('jenis_sampah_id')<small style="color:#ef4444; font-size:11px;">{{ $message }}</small>@enderror
+                @error('jenis_sampah_id')
+                    <small class="field-error" id="err-jenis_sampah_id" role="alert">{{ $message }}</small>
+                @enderror
             </label>
 
             <label class="form-field">
-                Berat (kg) <span style="color:#ef4444;">*</span>
-                <input type="number" name="berat" value="{{ old('berat') }}" step="0.01" min="0.01" max="99999.99" required placeholder="Contoh: 12.50">
-                @error('berat')<small style="color:#ef4444; font-size:11px;">{{ $message }}</small>@enderror
+                <span class="field-title">Berat (kg) <span class="req" aria-hidden="true">*</span></span>
+                <input type="number" name="berat" value="{{ old('berat') }}" step="0.01" min="0.01" max="99999.99" required placeholder="Contoh: 12.50" @error('berat') aria-invalid="true" aria-describedby="err-berat" @enderror>
+                @error('berat')
+                    <small class="field-error" id="err-berat" role="alert">{{ $message }}</small>
+                @enderror
             </label>
 
             <label class="form-field">
-                Tanggal <span style="color:#ef4444;">*</span>
-                <input type="date" name="tanggal" value="{{ old('tanggal', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required>
-                @error('tanggal')<small style="color:#ef4444; font-size:11px;">{{ $message }}</small>@enderror
+                <span class="field-title">Tanggal <span class="req" aria-hidden="true">*</span></span>
+                <input type="date" name="tanggal" value="{{ old('tanggal', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required @error('tanggal') aria-invalid="true" aria-describedby="err-tanggal" @enderror>
+                @error('tanggal')
+                    <small class="field-error" id="err-tanggal" role="alert">{{ $message }}</small>
+                @enderror
             </label>
 
             <label class="form-field full">
-                Alasan <span style="color:#ef4444;">*</span>
-                <textarea name="alasan" required maxlength="255" placeholder="Contoh: Dijual ke pengepul CV Sumber Rejeki">{{ old('alasan') }}</textarea>
-                @error('alasan')<small style="color:#ef4444; font-size:11px;">{{ $message }}</small>@enderror
+                <span class="field-title">Alasan <span class="req" aria-hidden="true">*</span></span>
+                <textarea name="alasan" required maxlength="255" placeholder="Contoh: Dijual ke pengepul CV Sumber Rejeki" @error('alasan') aria-invalid="true" aria-describedby="err-alasan" @enderror>{{ old('alasan') }}</textarea>
+                @error('alasan')
+                    <small class="field-error" id="err-alasan" role="alert">{{ $message }}</small>
+                @enderror
             </label>
         </div>
 

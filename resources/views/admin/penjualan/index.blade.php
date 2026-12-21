@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Penjualan ke Pengepul · EcoBank')
+@section('title', 'Penjualan ke Pengepul')
 @section('breadcrumb', 'Penjualan ke Pengepul')
 
 @section('content')
 <style>
-    .kpi-grid-sales { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .pill-jenis { display: inline-flex; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-border); }
+    .kpi-grid-sales { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .pill-jenis { display: inline-flex; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-border); }
     .mobile-cards { display: none; padding: 14px; gap: 12px; flex-direction: column; }
     .mobile-card { background: #ffffff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm); }
     @media (max-width: 767px) {
@@ -46,7 +46,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
         </div>
-        <div class="stat-value" style="color: var(--green-dark);">Rp {{ number_format($totalPendapatan ?? 0, 0, ',', '.') }}</div>
+        <div class="stat-value" style="color: var(--green-dark);">Rp&nbsp;{{ number_format($totalPendapatan ?? 0, 0, ',', '.') }}</div>
         <div class="stat-foot neutral">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Akumulasi pendapatan penjualan' }}</div>
         <div class="stat-accent" style="background: var(--green);"></div>
     </article>
@@ -107,7 +107,7 @@
     </div>
 
     <div class="desktop-table table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>TANGGAL</th>
@@ -122,13 +122,13 @@
             <tbody>
                 @forelse($penjualan as $item)
                     <tr>
-                        <td><strong>{{ \Carbon\Carbon::parse($item->tanggal_penjualan)->format('d M Y') }}</strong></td>
-                        <td>{{ $item->pengepul->nama ?? '—' }}</td>
-                        <td><span class="pill-jenis">{{ $item->jenisSampah->nama_jenis ?? '—' }}</span></td>
-                        <td style="text-align: right;">{{ number_format($item->berat_kg, 2, ',', '.') }} kg</td>
-                        <td style="text-align: right;">Rp {{ number_format($item->harga_jual_per_kg, 0, ',', '.') }}</td>
-                        <td style="text-align: right;"><strong style="color: var(--green-dark);">Rp {{ number_format($item->total_pendapatan, 0, ',', '.') }}</strong></td>
-                        <td>
+                        <td data-label="Tanggal"><strong>{{ \Carbon\Carbon::parse($item->tanggal_penjualan)->format('d M Y') }}</strong></td>
+                        <td data-label="Pengepul">{{ $item->pengepul->nama ?? '—' }}</td>
+                        <td data-label="Jenis Sampah"><span class="pill-jenis">{{ $item->jenisSampah->nama_jenis ?? '—' }}</span></td>
+                        <td style="text-align: right;" data-label="Berat">{{ number_format($item->berat_kg, 2, ',', '.') }} kg</td>
+                        <td style="text-align: right;" data-label="Harga/KG">Rp&nbsp;{{ number_format($item->harga_jual_per_kg, 0, ',', '.') }}</td>
+                        <td style="text-align: right;" data-label="Total Pendapatan"><strong style="color: var(--green-dark);">Rp&nbsp;{{ number_format($item->total_pendapatan, 0, ',', '.') }}</strong></td>
+                        <td data-label="Aksi" class="td-actions">
                             <div class="action-group">
                                 <a class="act-btn view" href="{{ route('admin.penjualan.show', $item) }}" title="Detail">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -151,7 +151,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="empty-table">Belum ada data penjualan ke pengepul.</td>
+                        <td colspan="7" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada data penjualan ke pengepul.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.penjualan.create') }}">+ Tambah Data</a>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
@@ -163,12 +169,12 @@
             <div class="mobile-card">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span class="pill-jenis">{{ $item->jenisSampah->nama_jenis ?? '—' }}</span>
-                    <strong style="color: var(--green-dark);">Rp {{ number_format($item->total_pendapatan, 0, ',', '.') }}</strong>
+                    <strong style="color: var(--green-dark);">Rp&nbsp;{{ number_format($item->total_pendapatan, 0, ',', '.') }}</strong>
                 </div>
                 <div style="font-size: 13px; color: var(--ink); font-weight: 700;">{{ $item->pengepul->nama ?? '—' }}</div>
-                <div style="font-size: 11.5px; color: var(--muted);">
+                <div style="font-size: 12px; color: var(--muted);">
                     {{ \Carbon\Carbon::parse($item->tanggal_penjualan)->format('d M Y') }} &bull;
-                    {{ number_format($item->berat_kg, 2, ',', '.') }} kg &times; Rp {{ number_format($item->harga_jual_per_kg, 0, ',', '.') }}
+                    {{ number_format($item->berat_kg, 2, ',', '.') }} kg &times; Rp&nbsp;{{ number_format($item->harga_jual_per_kg, 0, ',', '.') }}
                 </div>
                 <div class="action-group" style="padding-top: 8px; border-top: 1px solid var(--line-subtle);">
                     <a class="act-btn view" style="flex: 1;" href="{{ route('admin.penjualan.show', $item) }}">

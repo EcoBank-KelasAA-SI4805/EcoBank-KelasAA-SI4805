@@ -31,7 +31,7 @@
         </div>
         <div class="detail-item">
             <small>BIAYA PENANGANAN PER KG</small>
-            <strong style="color: #16865b; font-size: 16px;">Rp {{ number_format($jenisResidu->biaya_per_kg, 0, ',', '.') }}</strong>
+            <strong style="color: #16865b; font-size: 16px;">Rp&nbsp;{{ number_format($jenisResidu->biaya_per_kg, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
             <small>DITAMBAHKAN PADA</small>

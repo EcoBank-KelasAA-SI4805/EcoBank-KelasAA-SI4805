@@ -23,7 +23,7 @@
         </div>
         <div class="detail-item">
             <small>SALDO NASABAH SAAT INI</small>
-            <strong style="color:#15803d;">Rp {{ number_format($penarikanSaldo->nasabah->saldo, 0, ',', '.') }}</strong>
+            <strong style="color:#15803d;">Rp&nbsp;{{ number_format($penarikanSaldo->nasabah->saldo, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
             <small>METODE SAAT INI</small>
@@ -50,7 +50,7 @@
                     <select name="metode_penarikan_id" required>
                         @foreach($metodeList as $metode)
                             <option value="{{ $metode->id }}" {{ (string) old('metode_penarikan_id', $penarikanSaldo->metode_penarikan_id) === (string) $metode->id ? 'selected' : '' }}>
-                                {{ $metode->nama_metode }} (min. Rp {{ number_format($metode->minimal_tarik, 0, ',', '.') }}){{ $metode->status_aktif ? '' : ' - Nonaktif' }}
+                                {{ $metode->nama_metode }} (min. Rp&nbsp;{{ number_format($metode->minimal_tarik, 0, ',', '.') }}){{ $metode->status_aktif ? '' : ' - Nonaktif' }}
                             </option>
                         @endforeach
                     </select>
@@ -69,7 +69,7 @@
                 </label>
             @else
                 <div class="form-field full" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:12px;color:#475569;">
-                    Nominal (Rp {{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}) dan metode dikunci karena pengajuan sudah berstatus <strong>{{ $penarikanSaldo->statusLabel() }}</strong>.
+                    Nominal (Rp&nbsp;{{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}) dan metode dikunci karena pengajuan sudah berstatus <strong>{{ $penarikanSaldo->statusLabel() }}</strong>.
                 </div>
             @endif
 

@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoBank - @yield('title', 'Sistem Bank Sampah Digital')</title>
+    <meta name="description" content="@yield('meta_description', 'EcoBank — Sistem Informasi Pengelolaan Bank Sampah Digital Terpadu.')">
+    <meta name="theme-color" content="#4f9d8f">
+    <title>@yield('title', 'Sistem Bank Sampah Digital') · EcoBank</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -20,7 +22,7 @@
         .sidebar .nav-link { color: rgba(255,255,255,0.86); border-radius: 999px; margin-bottom: 4px; font-weight: 600; font-size: 13px; padding: 9px 14px; }
         .sidebar .nav-link:hover { background-color: rgba(255,255,255,0.14); color: #ffffff; }
         .sidebar .nav-link.active { background-color: #ffffff; color: var(--eco-ink); font-weight: 700; }
-        .sidebar .sidebar-heading { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: rgba(255,255,255,0.65); text-transform: uppercase; padding: 12px 14px 4px; }
+        .sidebar .sidebar-heading { font-size: 12px; font-weight: 800; letter-spacing: 0.8px; color: rgba(255,255,255,0.65); text-transform: uppercase; padding: 12px 14px 4px; }
         .content-wrapper { padding: 28px; }
 
         /* Unified EcoBank Pill Buttons for Bootstrap views */
@@ -37,7 +39,7 @@
         }
         .btn-sm {
             padding: 6px 13px;
-            font-size: 11.5px;
+            font-size: 12px;
         }
         .btn-primary, .btn-success {
             background-color: var(--eco-teal) !important;
@@ -125,9 +127,12 @@
                     <span class="badge bg-light text-dark border px-3 py-2">
                         <i class="bi bi-person-circle me-1 text-success"></i>{{ Auth::user()->name }} ({{ Auth::user()->role }})
                     </span>
-                    <a href="{{ route('logout') }}" class="btn btn-sm btn-outline-danger">
-                        <i class="bi bi-box-arrow-right me-1"></i>Keluar
-                    </a>
+                    <form method="POST" action="{{ route('logout') }}" class="d-inline m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-box-arrow-right me-1"></i>Keluar
+                        </button>
+                    </form>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-sm btn-success">
                         <i class="bi bi-box-arrow-in-right me-1"></i>Masuk

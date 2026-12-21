@@ -1,5 +1,46 @@
 function showToast(message){const el=document.getElementById('toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
-document.addEventListener('DOMContentLoaded',()=>{const menu=document.getElementById('mobileMenu'),side=document.getElementById('sidebar');if(menu&&side)menu.addEventListener('click',()=>side.classList.toggle('open'));document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));const now=new Date();const label=document.getElementById('todayLabel');if(label)label.textContent=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(now)});
+/* ---- Sidebar (drawer di <1024px). Elemen dicari ulang setiap dipakai karena topbar
+   bisa diganti oleh navigasi tanpa reload (eco-nav.js). ---- */
+function ecoSetSidebar(open){
+ const side=document.getElementById('sidebar'),backdrop=document.getElementById('sidebarBackdrop'),menu=document.getElementById('mobileMenu');
+ if(!side)return;
+ side.classList.toggle('open',open);
+ if(backdrop){backdrop.classList.toggle('open',open);backdrop.setAttribute('aria-hidden',open?'false':'true');}
+ document.body.classList.toggle('sidebar-open',open);
+ if(menu)menu.setAttribute('aria-expanded',open?'true':'false');
+}
+/* Dipasang sekali: sidebar, backdrop & listener global tidak ikut diganti saat navigasi. */
+function ecoInitShell(){
+ if(window.__ecoShellReady)return;window.__ecoShellReady=true;
+ const side=document.getElementById('sidebar'),backdrop=document.getElementById('sidebarBackdrop'),closeBtn=document.getElementById('sidebarClose');
+ if(closeBtn)closeBtn.addEventListener('click',()=>ecoSetSidebar(false));
+ if(backdrop)backdrop.addEventListener('click',()=>ecoSetSidebar(false));
+ if(side)side.querySelectorAll('.side-nav a').forEach(a=>a.addEventListener('click',()=>{if(window.innerWidth<1024)ecoSetSidebar(false);}));
+ document.addEventListener('click',e=>{
+  const wrap=document.getElementById('userMenuWrap'),dd=document.getElementById('userDropdown'),btn=document.getElementById('userMenuBtn');
+  if(wrap&&dd&&!wrap.contains(e.target)){dd.classList.remove('open');if(btn)btn.setAttribute('aria-expanded','false');}
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const s=document.getElementById('sidebar');
+  if(s&&s.classList.contains('open')){ecoSetSidebar(false);const m=document.getElementById('mobileMenu');if(m)m.focus();}
+  const dd=document.getElementById('userDropdown'),btn=document.getElementById('userMenuBtn');
+  if(dd){dd.classList.remove('open');if(btn)btn.setAttribute('aria-expanded','false');}
+ });
+ window.addEventListener('resize',()=>{const s=document.getElementById('sidebar');if(window.innerWidth>=1024&&s&&s.classList.contains('open'))ecoSetSidebar(false);});
+}
+/* Dipasang ulang setiap konten/topbar baru (aman dipanggil berkali-kali). */
+function ecoInitPage(){
+ const once=(el,key)=>{if(!el||el.dataset[key])return false;el.dataset[key]='1';return true};
+ const menu=document.getElementById('mobileMenu');
+ if(once(menu,'ecoBound'))menu.addEventListener('click',()=>{const s=document.getElementById('sidebar');ecoSetSidebar(!(s&&s.classList.contains('open')))});
+ const btn=document.getElementById('userMenuBtn');
+ if(once(btn,'ecoBound'))btn.addEventListener('click',e=>{e.stopPropagation();const dd=document.getElementById('userDropdown');if(!dd)return;const o=dd.classList.toggle('open');btn.setAttribute('aria-expanded',o?'true':'false')});
+ document.querySelectorAll('[data-close]').forEach(b=>{if(once(b,'ecoBound'))b.addEventListener('click',()=>closeModal(b.dataset.close))});
+ document.querySelectorAll('.modal-backdrop').forEach(m=>{if(once(m,'ecoBound'))m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)})});
+ const label=document.getElementById('todayLabel');if(label)label.textContent=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
+}
+document.addEventListener('DOMContentLoaded',()=>{ecoInitShell();ecoInitPage();});
 function openModal(id){const el=document.getElementById(id);if(el){el.classList.add('show');el.setAttribute('aria-hidden','false')}}
 function closeModal(id){const el=document.getElementById(id);if(el){el.classList.remove('show');el.setAttribute('aria-hidden','true')}}
 let wasteChartInstance=null,cashflowChartInstance=null;
@@ -7,7 +48,7 @@ function initDashboard(){
  const waste=[{name:'Plastik',value:3250,color:'#269765'},{name:'Kertas',value:1850,color:'#75b88d'},{name:'Kardus',value:1420,color:'#a8cfb5'},{name:'Logam',value:820,color:'#e5b36f'},{name:'Kaca',value:610,color:'#82a9d8'},{name:'Organik',value:500,color:'#b8a5e3'}];
  const legend=document.getElementById('wasteLegend');if(legend)legend.innerHTML=waste.map(x=>`<div class="legend-item"><i class="dot" style="background:${x.color}"></i>${x.name}<b>${x.value.toLocaleString('id-ID')}</b></div>`).join('');
  const wc=document.getElementById('wasteChart');if(wc&&window.Chart){wasteChartInstance=new Chart(wc,{type:'doughnut',data:{labels:waste.map(x=>x.name),datasets:[{data:waste.map(x=>x.value),backgroundColor:waste.map(x=>x.color),borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'76%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw.toLocaleString('id-ID')} kg`}}}}})}
- const cc=document.getElementById('cashflowChart');if(cc&&window.Chart){cashflowChartInstance=new Chart(cc,{type:'bar',data:{labels:['Jun','Jul','Agu','Sep','Okt','Nov'],datasets:[{label:'Setoran',data:[5.2,6.1,6.8,7.2,8.1,9.4],backgroundColor:'#29966a',borderRadius:5,barThickness:13},{label:'Penarikan',data:[2.3,2.8,3.1,3.4,3.2,3.8],backgroundColor:'#e8b27b',borderRadius:5,barThickness:13}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#9ba69f',font:{size:9}},border:{display:false}},y:{grid:{color:'#f0f3f1'},ticks:{color:'#a1aaa5',font:{size:9},callback:v=>v+' jt'},border:{display:false}}}}})}
+ const cc=document.getElementById('cashflowChart');if(cc&&window.Chart){cashflowChartInstance=new Chart(cc,{type:'bar',data:{labels:['Jun','Jul','Agu','Sep','Okt','Nov'],datasets:[{label:'Setoran',data:[5.2,6.1,6.8,7.2,8.1,9.4],backgroundColor:'#29966a',borderRadius:5,barThickness:13},{label:'Penarikan',data:[2.3,2.8,3.1,3.4,3.2,3.8],backgroundColor:'#e8b27b',borderRadius:5,barThickness:13}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#9ba69f',font:{size:12}},border:{display:false}},y:{grid:{color:'#f0f3f1'},ticks:{color:'#a1aaa5',font:{size:12},callback:v=>v+' jt'},border:{display:false}}}}})}
  const filter=document.getElementById('periodFilter');if(filter)filter.addEventListener('change',()=>updateDashboard(filter.value));const apply=document.getElementById('applyDate');if(apply)apply.addEventListener('click',()=>{const a=document.getElementById('startDate').value,b=document.getElementById('endDate').value;if(!a||!b||a>b){showToast('Pilih rentang tanggal yang valid');return}showToast('Filter rentang '+a+' sampai '+b+' diterapkan');updateDashboard('custom')});
 }
 function updateDashboard(period){const d={today:['320','48','Rp 1,8jt','Rp 750rb','Rp 1,05jt'],week:['1.920','286','Rp 9,6jt','Rp 4,1jt','Rp 5,5jt'],month:['8.450','1.284','Rp 42,8jt','Rp 18,6jt','Rp 24,2jt'],year:['74.820','10.940','Rp 368,5jt','Rp 164,2jt','Rp 204,3jt'],custom:['2.140','318','Rp 11,2jt','Rp 5,3jt','Rp 5,9jt']}[period]||['8.450','1.284','Rp 42,8jt','Rp 18,6jt','Rp 24,2jt'];['totalWaste','totalDeposits','depositValue','withdrawValue','netBalance'].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.innerHTML=i===0?d[i]+' <small>kg</small>':i===1?d[i]+' <small>transaksi</small>':d[i]});const cd=document.getElementById('chartDeposit'),cw=document.getElementById('chartWithdraw');if(cd)cd.textContent=d[2].replace('jt',' jt');if(cw)cw.textContent=d[3].replace('jt',' jt');showToast('Dashboard diperbarui sesuai periode')}

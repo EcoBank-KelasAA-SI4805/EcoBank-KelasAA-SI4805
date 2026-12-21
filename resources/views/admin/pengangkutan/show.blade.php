@@ -20,7 +20,7 @@
 
     .detail-eyebrow {
         color: #16845d;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 800;
         letter-spacing: 1.6px;
         margin-bottom: 8px;
@@ -93,7 +93,7 @@
 
     .hero-label {
         color: rgba(255,255,255,.75);
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
         letter-spacing: 1.2px;
     }
@@ -142,7 +142,7 @@
 
     .summary-label {
         color: #899690;
-        font-size: 11px;
+        font-size: 12px;
         margin-bottom: 5px;
     }
 
@@ -194,7 +194,7 @@
     }
 
     .panel-heading p {
-        font-size: 11px;
+        font-size: 12px;
         color: #94a09b;
         margin: 0;
     }
@@ -217,7 +217,7 @@
 
     .info-label {
         color: #8a9891;
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 800;
         letter-spacing: .8px;
         margin-bottom: 6px;
@@ -236,7 +236,7 @@
         gap: 7px;
         padding: 7px 12px;
         border-radius: 30px;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 800;
     }
 
@@ -265,7 +265,7 @@
 
     .detail-footer {
         text-align: right;
-        font-size: 11px;
+        font-size: 12px;
         color: #a0aaa5;
         margin-top: 17px;
     }

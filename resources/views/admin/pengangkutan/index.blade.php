@@ -53,7 +53,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>NO.</th>
@@ -69,19 +69,19 @@
             <tbody>
                 @forelse($angkut as $item)
                     <tr>
-                        <td>{{ $angkut->firstItem() + $loop->index }}</td>
-                        <td><strong>{{ $item->tanggal?->format('d M Y') ?? '-' }}</strong></td>
-                        <td>
+                        <td data-label="No.">{{ $angkut->firstItem() + $loop->index }}</td>
+                        <td data-label="Tanggal"><strong>{{ $item->tanggal?->format('d M Y') ?? '-' }}</strong></td>
+                        <td data-label="Pengepul">
                             <strong>{{ $item->pengepul?->nama ?? 'Pengepul tidak ditemukan' }}</strong>
                             <small>ID Mitra: #{{ $item->id_pengepul }}</small>
                         </td>
-                        <td>
+                        <td data-label="Kendaraan">
                             <strong>{{ $item->kendaraan?->nama ?? 'Kendaraan tidak ditemukan' }}</strong>
                             <small>{{ $item->kendaraan?->nomor_polisi ?? '-' }}</small>
                         </td>
-                        <td>{{ $item->sopir ?? '-' }}</td>
-                        <td><strong>{{ number_format((float) $item->muatan_kg, 2, ',', '.') }} kg</strong></td>
-                        <td>
+                        <td data-label="Sopir">{{ $item->sopir ?? '-' }}</td>
+                        <td data-label="Muatan"><strong>{{ number_format((float) $item->muatan_kg, 2, ',', '.') }} kg</strong></td>
+                        <td data-label="Status">
                             @if($item->status === 'selesai')
                                 <span class="status success">Selesai</span>
                             @elseif($item->status === 'di jalan')
@@ -90,7 +90,7 @@
                                 <span class="status" style="background:#eef2ff;border:1px solid #c7d2fe;color:#4338ca;">Dijadwalkan</span>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Aksi" class="td-actions">
                             <div class="action-group">
                                 <a href="{{ route('admin.pengangkutan.show', $item) }}" class="act-btn view" title="Detail">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>

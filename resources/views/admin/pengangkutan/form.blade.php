@@ -42,66 +42,66 @@
 
             <div class="form-grid">
                 <div class="form-field">
-                    <label for="id_pengepul">Pengepul <span style="color:#e11d48;">*</span></label>
-                    <select name="id_pengepul" id="id_pengepul" required>
+                    <label for="id_pengepul">Pengepul <span class="req" aria-hidden="true">*</span></label>
+                    <select name="id_pengepul" id="id_pengepul" required @error('id_pengepul') aria-invalid="true" aria-describedby="err-id_pengepul" @enderror>
                         <option value="">-- Pilih Pengepul --</option>
                         @foreach($pengepul as $p)
                             <option value="{{ $p->id }}" @selected(old('id_pengepul', $angkut->id_pengepul) == $p->id)>{{ $p->nama }}</option>
                         @endforeach
                     </select>
                     @error('id_pengepul')
-                        <small style="color:#e11d48;">{{ $message }}</small>
-                    @enderror
+                    <small class="field-error" id="err-id_pengepul" role="alert">{{ $message }}</small>
+                @enderror
                 </div>
 
                 <div class="form-field">
-                    <label for="id_kendaraan">Kendaraan <span style="color:#e11d48;">*</span></label>
-                    <select name="id_kendaraan" id="id_kendaraan" required>
+                    <label for="id_kendaraan">Kendaraan <span class="req" aria-hidden="true">*</span></label>
+                    <select name="id_kendaraan" id="id_kendaraan" required @error('id_kendaraan') aria-invalid="true" aria-describedby="err-id_kendaraan" @enderror>
                         <option value="">-- Pilih Kendaraan --</option>
                         @foreach($kendaraan as $k)
-                            <option value="{{ $k->id }}" @selected(old('id_kendaraan', $angkut->id_kendaraan) == $k->id)>{{ $k->nama }} - {{ $k->nomor_polisi }}</option>
+                            <option value="{{ $k->id }}" @selected(old('id_kendaraan', $angkut->id_kendaraan) == $k->id) @disabled($k->status !== 'tersedia' && $angkut->id_kendaraan != $k->id)>{{ $k->nama }} - {{ $k->nomor_polisi }}{{ $k->status !== 'tersedia' ? ' (servis)' : '' }}</option>
                         @endforeach
                     </select>
                     @error('id_kendaraan')
-                        <small style="color:#e11d48;">{{ $message }}</small>
-                    @enderror
+                    <small class="field-error" id="err-id_kendaraan" role="alert">{{ $message }}</small>
+                @enderror
                 </div>
 
                 <div class="form-field">
-                    <label for="sopir">Nama Sopir <span style="color:#e11d48;">*</span></label>
-                    <input type="text" name="sopir" id="sopir" value="{{ old('sopir', $angkut->sopir) }}" maxlength="255" placeholder="Masukkan nama sopir" required>
+                    <label for="sopir">Nama Sopir <span class="req" aria-hidden="true">*</span></label>
+                    <input type="text" name="sopir" id="sopir" value="{{ old('sopir', $angkut->sopir) }}" maxlength="255" placeholder="Masukkan nama sopir" required @error('sopir') aria-invalid="true" aria-describedby="err-sopir" @enderror>
                     @error('sopir')
-                        <small style="color:#e11d48;">{{ $message }}</small>
-                    @enderror
+                    <small class="field-error" id="err-sopir" role="alert">{{ $message }}</small>
+                @enderror
                 </div>
 
                 <div class="form-field">
-                    <label for="muatan_kg">Muatan Sampah (Kg) <span style="color:#e11d48;">*</span></label>
-                    <input type="number" name="muatan_kg" id="muatan_kg" value="{{ old('muatan_kg', $angkut->muatan_kg) }}" min="0.01" step="0.01" placeholder="Contoh: 150.50" required>
+                    <label for="muatan_kg">Muatan Sampah (Kg) <span class="req" aria-hidden="true">*</span></label>
+                    <input type="number" name="muatan_kg" id="muatan_kg" value="{{ old('muatan_kg', $angkut->muatan_kg) }}" min="0.01" step="0.01" placeholder="Contoh: 150.50" required @error('muatan_kg') aria-invalid="true" aria-describedby="err-muatan_kg" @enderror>
                     @error('muatan_kg')
-                        <small style="color:#e11d48;">{{ $message }}</small>
-                    @enderror
+                    <small class="field-error" id="err-muatan_kg" role="alert">{{ $message }}</small>
+                @enderror
                 </div>
 
                 <div class="form-field">
-                    <label for="tanggal">Tanggal Pengangkutan <span style="color:#e11d48;">*</span></label>
-                    <input type="date" name="tanggal" id="tanggal" value="{{ old('tanggal', $angkut->tanggal?->format('Y-m-d')) }}" required>
+                    <label for="tanggal">Tanggal Pengangkutan <span class="req" aria-hidden="true">*</span></label>
+                    <input type="date" name="tanggal" id="tanggal" value="{{ old('tanggal', $angkut->tanggal?->format('Y-m-d')) }}" required @error('tanggal') aria-invalid="true" aria-describedby="err-tanggal" @enderror>
                     @error('tanggal')
-                        <small style="color:#e11d48;">{{ $message }}</small>
-                    @enderror
+                    <small class="field-error" id="err-tanggal" role="alert">{{ $message }}</small>
+                @enderror
                 </div>
 
                 <div class="form-field">
-                    <label for="status">Status Pengangkutan <span style="color:#e11d48;">*</span></label>
-                    <select name="status" id="status" required>
+                    <label for="status">Status Pengangkutan <span class="req" aria-hidden="true">*</span></label>
+                    <select name="status" id="status" required @error('status') aria-invalid="true" aria-describedby="err-status" @enderror>
                         <option value="">-- Pilih Status --</option>
                         <option value="dijadwalkan" @selected(old('status', $angkut->status) === 'dijadwalkan')>Dijadwalkan</option>
                         <option value="di jalan" @selected(old('status', $angkut->status) === 'di jalan')>Di Jalan</option>
                         <option value="selesai" @selected(old('status', $angkut->status) === 'selesai')>Selesai</option>
                     </select>
                     @error('status')
-                        <small style="color:#e11d48;">{{ $message }}</small>
-                    @enderror
+                    <small class="field-error" id="err-status" role="alert">{{ $message }}</small>
+                @enderror
                 </div>
             </div>
 

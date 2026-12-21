@@ -56,7 +56,7 @@
                         @if($promo->tipe_bonus === 'persen')
                             {{ number_format((float) $promo->nilai_bonus, 2, ',', '.') }}%
                         @else
-                            Rp {{ number_format((float) $promo->nilai_bonus, 0, ',', '.') }}
+                            Rp&nbsp;{{ number_format((float) $promo->nilai_bonus, 0, ',', '.') }}
                         @endif
                     </td>
                 </tr>

@@ -37,7 +37,7 @@
         </div>
         <div class="detail-item">
             <small>JUMLAH PENARIKAN</small>
-            <strong>Rp {{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}</strong>
+            <strong>Rp&nbsp;{{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
             <small>STATUS</small>
@@ -47,7 +47,7 @@
         </div>
         <div class="detail-item">
             <small>SALDO NASABAH SAAT INI</small>
-            <strong style="color:#15803d;">Rp {{ number_format($penarikanSaldo->nasabah->saldo, 0, ',', '.') }}</strong>
+            <strong style="color:#15803d;">Rp&nbsp;{{ number_format($penarikanSaldo->nasabah->saldo, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item detail-full">
             <small>CATATAN PETUGAS</small>

@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="@yield('meta_description', 'EcoBank — Sistem Informasi Pengelolaan Bank Sampah Digital Terpadu untuk pencatatan setoran, saldo nasabah, drop point, dan reward.')">
+    <meta name="theme-color" content="#4f9d8f">
     <title>@yield('title', 'Dashboard') · EcoBank</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" href="{{ asset('fonts/dm-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/manrope-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ filemtime(public_path('css/fonts.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/ecobank.css') }}?v={{ filemtime(public_path('css/ecobank.css')) }}">
     @stack('styles')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         .flash-container { margin-bottom: 20px; }
         .flash-msg {
@@ -45,11 +46,17 @@
     };
 @endphp
 <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-        <a class="brand" href="{{ $brandUrl }}">
-            <span class="brand-mark"><span></span><span></span><span></span></span>
-            <span>eco<span class="brand-light">bank</span><small>Sistem Informasi Bank Sampah</small></span>
-        </a>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+        <div class="sidebar-head">
+            <a class="brand" href="{{ $brandUrl }}">
+                <span class="brand-mark"><span></span><span></span><span></span></span>
+                <span>eco<span class="brand-light">bank</span><small>Sistem Informasi Bank Sampah</small></span>
+            </a>
+            <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Tutup menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
 
         @if($isNasabah)
             <div class="side-label">MENU NASABAH</div>
@@ -189,31 +196,58 @@
     </aside>
     <script>
     (function () {
+        // Posisi scroll sidebar antar-halaman (dijalankan inline, sebelum render pertama):
+        // - Desktop: saat menu sidebar diklik, posisi scroll disimpan sekali pakai lalu
+        //   dipulihkan di halaman berikutnya, sehingga menu tidak melompat.
+        // - Navigasi lain (refresh, back, link di luar sidebar) dan drawer mobile:
+        //   mulai dari atas, cukup pastikan menu aktif terlihat.
         const sb = document.getElementById('sidebar');
         if (!sb) return;
-        const saved = sessionStorage.getItem('ecobank_sidebar_scroll');
-        if (saved !== null) {
-            sb.scrollTop = parseInt(saved, 10) || 0;
-        } else {
-            const active = sb.querySelector('.side-nav a.active');
-            if (active) active.scrollIntoView({ block: 'nearest' });
-        }
-        sb.addEventListener('scroll', function () {
-            sessionStorage.setItem('ecobank_sidebar_scroll', String(sb.scrollTop));
-        }, { passive: true });
-        sb.querySelectorAll('a').forEach(function (link) {
-            link.addEventListener('click', function () {
-                sessionStorage.setItem('ecobank_sidebar_scroll', String(sb.scrollTop));
-            });
+        const KEY = 'ecobank.sidebarScroll';
+        const desktop = window.matchMedia('(min-width: 1024px)');
+
+        sb.addEventListener('click', function (e) {
+            if (!desktop.matches || !e.target.closest('.side-nav a')) return;
+            try {
+                sessionStorage.setItem(KEY, JSON.stringify({ top: Math.round(sb.scrollTop), t: Date.now() }));
+            } catch (err) {}
         });
+
+        // Geser HANYA sidebar (bukan scrollIntoView, yang bisa ikut menggeser halaman)
+        // secukupnya agar menu aktif terlihat.
+        function revealActive(pad) {
+            const active = sb.querySelector('.side-nav a.active');
+            if (!active) return;
+            const sbRect = sb.getBoundingClientRect();
+            const r = active.getBoundingClientRect();
+            if (r.top < sbRect.top + pad) {
+                sb.scrollTop -= (sbRect.top + pad) - r.top;
+            } else if (r.bottom > sbRect.bottom - pad) {
+                sb.scrollTop += r.bottom - (sbRect.bottom - pad);
+            }
+        }
+
+        let saved = null;
+        try {
+            saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+            sessionStorage.removeItem(KEY); // sekali pakai
+        } catch (e) { saved = null; }
+
+        if (desktop.matches && saved && typeof saved.top === 'number' && Date.now() - saved.t < 15000) {
+            sb.scrollTop = saved.top;
+            revealActive(0);
+        } else {
+            sb.scrollTop = 0;
+            revealActive(24);
+        }
     })();
     </script>
 
     <main class="main-area">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu navigasi">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <button type="button" class="mobile-menu" id="mobileMenu" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
                 <div class="breadcrumb">
                     <a href="{{ $brandUrl }}" class="breadcrumb-home" aria-label="Beranda">
@@ -250,14 +284,17 @@
                                 <div class="user-dropdown-meta">
                                     <strong>{{ Auth::user()->name }}</strong>
                                     <span>{{ Auth::user()->email }}</span>
-                                    <span class="role-badge {{ $roleClass }}" style="margin-top: 5px; font-size: 10px; padding: 2px 8px;">{{ ucfirst(Auth::user()->role) }}</span>
+                                    <span class="role-badge {{ $roleClass }}" style="margin-top: 5px; font-size: 12px; padding: 2px 8px;">{{ ucfirst(Auth::user()->role) }}</span>
                                 </div>
                             </div>
                             <div class="user-dropdown-divider"></div>
-                            <a href="{{ route('logout') }}" class="user-dropdown-item danger" role="menuitem">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-                                <span>Keluar dari Akun</span>
-                            </a>
+                            <form method="POST" action="{{ route('logout') }}" class="logout-form">
+                                @csrf
+                                <button type="submit" class="user-dropdown-item danger" role="menuitem">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                                    <span>Keluar dari Akun</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 @else
@@ -292,35 +329,11 @@
     </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="{{ asset('js/ecobank.js') }}?v={{ filemtime(public_path('js/ecobank.js')) }}"></script>
-<script>
-(function () {
-    const btn = document.getElementById('userMenuBtn');
-    const dropdown = document.getElementById('userDropdown');
-    const wrap = document.getElementById('userMenuWrap');
-    if (!btn || !dropdown || !wrap) return;
-
-    btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        const isOpen = dropdown.classList.toggle('open');
-        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    });
-
-    document.addEventListener('click', function (e) {
-        if (!wrap.contains(e.target)) {
-            dropdown.classList.remove('open');
-            btn.setAttribute('aria-expanded', 'false');
-        }
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            dropdown.classList.remove('open');
-            btn.setAttribute('aria-expanded', 'false');
-        }
-    });
-})();
-</script>
+<script src="{{ asset('js/ecobank.js') }}?v={{ filemtime(public_path('js/ecobank.js')) }}" defer></script>
+<script src="{{ asset('js/eco-nav.js') }}?v={{ filemtime(public_path('js/eco-nav.js')) }}" defer></script>
+{{-- Script khusus halaman. Dibungkus supaya eco-nav.js bisa menjalankannya ulang saat navigasi tanpa reload. --}}
+<div id="eco-page-scripts" style="display:contents">
 @stack('scripts')
+</div>
 </body>
 </html>

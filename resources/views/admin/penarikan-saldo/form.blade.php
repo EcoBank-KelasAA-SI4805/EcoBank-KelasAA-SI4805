@@ -21,55 +21,55 @@
 
         <div class="form-grid">
             <label class="form-field full">
-                Nasabah <span style="color:#dc2626">*</span>
-                <select name="nasabah_id" required>
+                <span class="field-title">Nasabah <span class="req" aria-hidden="true">*</span></span>
+                <select name="nasabah_id" required @error('nasabah_id') aria-invalid="true" aria-describedby="err-nasabah_id" @enderror>
                     <option value="">-- Pilih Nasabah --</option>
                     @foreach($nasabahList as $nasabah)
                         <option value="{{ $nasabah->id }}"
                             data-saldo="{{ $nasabah->saldo }}"
                             {{ old('nasabah_id') == $nasabah->id ? 'selected' : '' }}>
-                            {{ $nasabah->nama }} (NIK: {{ $nasabah->nik }}) – Saldo: Rp {{ number_format($nasabah->saldo, 0, ',', '.') }}
+                            {{ $nasabah->nama }} (NIK: {{ $nasabah->nik }}) – Saldo: Rp&nbsp;{{ number_format($nasabah->saldo, 0, ',', '.') }}
                         </option>
                     @endforeach
                 </select>
                 @error('nasabah_id')
-                    <small class="field-error">{{ $message }}</small>
+                    <small class="field-error" id="err-nasabah_id" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field full">
-                Metode Penarikan <span style="color:#dc2626">*</span>
-                <select name="metode_penarikan_id" required>
+                <span class="field-title">Metode Penarikan <span class="req" aria-hidden="true">*</span></span>
+                <select name="metode_penarikan_id" required @error('metode_penarikan_id') aria-invalid="true" aria-describedby="err-metode_penarikan_id" @enderror>
                     <option value="">-- Pilih Metode --</option>
                     @foreach($metodeList as $metode)
                         <option value="{{ $metode->id }}"
                             data-minimal="{{ $metode->minimal_tarik }}"
                             {{ old('metode_penarikan_id') == $metode->id ? 'selected' : '' }}>
-                            {{ $metode->nama_metode }} (Min: Rp {{ number_format($metode->minimal_tarik, 0, ',', '.') }})
+                            {{ $metode->nama_metode }} (Min: Rp&nbsp;{{ number_format($metode->minimal_tarik, 0, ',', '.') }})
                         </option>
                     @endforeach
                 </select>
                 @error('metode_penarikan_id')
-                    <small class="field-error">{{ $message }}</small>
+                    <small class="field-error" id="err-metode_penarikan_id" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field full">
-                Jumlah Penarikan (Rp) <span style="color:#dc2626">*</span>
+                <span class="field-title">Jumlah Penarikan (Rp) <span class="req" aria-hidden="true">*</span></span>
                 <input type="number" name="jumlah" value="{{ old('jumlah') }}"
                        required min="1" step="1000"
-                       placeholder="Contoh: 50000">
+                       placeholder="Contoh: 50000" @error('jumlah') aria-invalid="true" aria-describedby="err-jumlah" @enderror>
                 @error('jumlah')
-                    <small class="field-error">{{ $message }}</small>
+                    <small class="field-error" id="err-jumlah" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field full">
-                Catatan (opsional)
+                <span class="field-title">Catatan (opsional)</span>
                 <textarea name="catatan" maxlength="500"
-                          placeholder="Catatan tambahan untuk pengajuan...">{{ old('catatan') }}</textarea>
+                          placeholder="Catatan tambahan untuk pengajuan..." @error('catatan') aria-invalid="true" aria-describedby="err-catatan" @enderror>{{ old('catatan') }}</textarea>
                 @error('catatan')
-                    <small class="field-error">{{ $message }}</small>
+                    <small class="field-error" id="err-catatan" role="alert">{{ $message }}</small>
                 @enderror
             </label>
         </div>

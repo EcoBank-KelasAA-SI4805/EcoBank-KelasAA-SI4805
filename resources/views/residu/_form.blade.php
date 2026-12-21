@@ -6,7 +6,7 @@
         <input type="date" id="tanggal" name="tanggal"
                value="{{ old('tanggal', isset($residu) ? $residu->tanggal->format('Y-m-d') : date('Y-m-d')) }}" required>
         @error('tanggal')
-            <small class="field-error" style="color:#d94c4c; font-size:10px;">{{ $message }}</small>
+            <small class="field-error" style="color:#d94c4c; font-size:12px;">{{ $message }}</small>
         @enderror
     </label>
 
@@ -18,12 +18,12 @@
                 <option value="{{ $jr->id }}"
                         data-biaya="{{ $jr->biaya_per_kg }}"
                         {{ old('id_jenis_residu', $residu->id_jenis_residu ?? '') == $jr->id ? 'selected' : '' }}>
-                    {{ $jr->nama }} (Rp {{ number_format($jr->biaya_per_kg, 0, ',', '.') }}/kg)
+                    {{ $jr->nama }} (Rp&nbsp;{{ number_format($jr->biaya_per_kg, 0, ',', '.') }}/kg)
                 </option>
             @endforeach
         </select>
         @error('id_jenis_residu')
-            <small class="field-error" style="color:#d94c4c; font-size:10px;">{{ $message }}</small>
+            <small class="field-error" style="color:#d94c4c; font-size:12px;">{{ $message }}</small>
         @enderror
     </label>
 
@@ -33,7 +33,7 @@
                value="{{ old('berat_kg', $residu->berat_kg ?? '') }}"
                placeholder="Contoh: 12.5" oninput="hitungPreview()" required>
         @error('berat_kg')
-            <small class="field-error" style="color:#d94c4c; font-size:10px;">{{ $message }}</small>
+            <small class="field-error" style="color:#d94c4c; font-size:12px;">{{ $message }}</small>
         @enderror
     </label>
 
@@ -42,7 +42,7 @@
         <input type="text" id="asal" name="asal" maxlength="150"
                value="{{ old('asal', $residu->asal ?? '') }}" placeholder="Contoh: RT 02 / RW 05 Sukamaju" required>
         @error('asal')
-            <small class="field-error" style="color:#d94c4c; font-size:10px;">{{ $message }}</small>
+            <small class="field-error" style="color:#d94c4c; font-size:12px;">{{ $message }}</small>
         @enderror
     </label>
 
@@ -57,7 +57,7 @@
                 @endforeach
             </select>
             @error('status')
-                <small class="field-error" style="color:#d94c4c; font-size:10px;">{{ $message }}</small>
+                <small class="field-error" style="color:#d94c4c; font-size:12px;">{{ $message }}</small>
             @enderror
         </label>
     @endif
@@ -65,6 +65,6 @@
 
 {{-- Preview Perhitungan Otomatis Biaya --}}
 <div id="preview-total" style="display: none; background: #eaf7f0; border-left: 4px solid #16865b; padding: 12px 16px; border-radius: 8px; margin-top: 18px;">
-    <div style="font-size: 11px; color: #16865b; font-weight: 600;">ESTIMASI BIAYA PENANGANAN OTOMATIS:</div>
+    <div style="font-size: 12px; color: #16865b; font-weight: 600;">ESTIMASI BIAYA PENANGANAN OTOMATIS:</div>
     <div id="preview-nilai" style="font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 2px;">Rp 0</div>
 </div>

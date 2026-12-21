@@ -29,15 +29,15 @@
                 name="nama"
                 value="{{ old('nama', $promo->nama) }}"
                 required
-            >
+             autocomplete="name" @error('nama') aria-invalid="true" aria-describedby="err-nama" @enderror>
             @error('nama')
-                <small class="text-danger">{{ $message }}</small>
-            @enderror
+                    <small class="field-error" id="err-nama" role="alert">{{ $message }}</small>
+                @enderror
         </div>
 
         <div class="form-group">
             <label for="id_jenis">Jenis Sampah</label>
-            <select id="id_jenis" name="id_jenis" required>
+            <select id="id_jenis" name="id_jenis" required @error('id_jenis') aria-invalid="true" aria-describedby="err-id_jenis" @enderror>
                 @foreach($jenisSampah as $jenis)
                     <option value="{{ $jenis->id }}"
                         @selected(old('id_jenis', $promo->id_jenis) == $jenis->id)>
@@ -46,13 +46,13 @@
                 @endforeach
             </select>
             @error('id_jenis')
-                <small class="text-danger">{{ $message }}</small>
-            @enderror
+                    <small class="field-error" id="err-id_jenis" role="alert">{{ $message }}</small>
+                @enderror
         </div>
 
         <div class="form-group">
             <label for="tipe_bonus">Tipe Bonus</label>
-            <select id="tipe_bonus" name="tipe_bonus" required>
+            <select id="tipe_bonus" name="tipe_bonus" required @error('tipe_bonus') aria-invalid="true" aria-describedby="err-tipe_bonus" @enderror>
                 <option value="persen"
                     @selected(old('tipe_bonus', $promo->tipe_bonus) == 'persen')>
                     Persentase (%)
@@ -63,8 +63,8 @@
                 </option>
             </select>
             @error('tipe_bonus')
-                <small class="text-danger">{{ $message }}</small>
-            @enderror
+                    <small class="field-error" id="err-tipe_bonus" role="alert">{{ $message }}</small>
+                @enderror
         </div>
 
         <div class="form-group">
@@ -77,10 +77,10 @@
                 min="0.01"
                 step="0.01"
                 required
-            >
+             @error('nilai_bonus') aria-invalid="true" aria-describedby="err-nilai_bonus" @enderror>
             @error('nilai_bonus')
-                <small class="text-danger">{{ $message }}</small>
-            @enderror
+                    <small class="field-error" id="err-nilai_bonus" role="alert">{{ $message }}</small>
+                @enderror
         </div>
 
         <div class="form-group">
@@ -91,10 +91,10 @@
                 name="tgl_mulai"
                 value="{{ old('tgl_mulai', $promo->tgl_mulai->format('Y-m-d')) }}"
                 required
-            >
+             @error('tgl_mulai') aria-invalid="true" aria-describedby="err-tgl_mulai" @enderror>
             @error('tgl_mulai')
-                <small class="text-danger">{{ $message }}</small>
-            @enderror
+                    <small class="field-error" id="err-tgl_mulai" role="alert">{{ $message }}</small>
+                @enderror
         </div>
 
         <div class="form-group">
@@ -105,10 +105,10 @@
                 name="tgl_selesai"
                 value="{{ old('tgl_selesai', $promo->tgl_selesai->format('Y-m-d')) }}"
                 required
-            >
+             @error('tgl_selesai') aria-invalid="true" aria-describedby="err-tgl_selesai" @enderror>
             @error('tgl_selesai')
-                <small class="text-danger">{{ $message }}</small>
-            @enderror
+                    <small class="field-error" id="err-tgl_selesai" role="alert">{{ $message }}</small>
+                @enderror
         </div>
 
         <div class="form-actions">

@@ -24,24 +24,24 @@
 
         <div class="form-grid">
             <label class="form-field">
-                Tanggal Operasional <span style="color:#ef4444;">*</span>
-                <input type="date" name="tanggal" value="{{ old('tanggal', $jadwal->tanggal?->format('Y-m-d')) }}" required>
+                <span class="field-title">Tanggal Operasional <span class="req" aria-hidden="true">*</span></span>
+                <input type="date" name="tanggal" value="{{ old('tanggal', $jadwal->tanggal?->format('Y-m-d')) }}" required @error('tanggal') aria-invalid="true" aria-describedby="err-tanggal" @enderror>
                 @error('tanggal')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-tanggal" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                Jam Pelaksanaan <span style="color:#ef4444;">*</span>
-                <input type="time" name="jam" value="{{ old('jam', $jadwal->jam_hm ?: '') }}" required>
+                <span class="field-title">Jam Pelaksanaan <span class="req" aria-hidden="true">*</span></span>
+                <input type="time" name="jam" value="{{ old('jam', $jadwal->jam_hm ?: '') }}" required @error('jam') aria-invalid="true" aria-describedby="err-jam" @enderror>
                 @error('jam')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-jam" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                Wilayah Sasaran / RW <span style="color:#ef4444;">*</span>
-                <select name="wilayah_id" required>
+                <span class="field-title">Wilayah Sasaran / RW <span class="req" aria-hidden="true">*</span></span>
+                <select name="wilayah_id" required @error('wilayah_id') aria-invalid="true" aria-describedby="err-wilayah_id" @enderror>
                     <option value="">— Pilih Wilayah RW —</option>
                     @foreach($wilayahList as $w)
                         <option value="{{ $w->id }}" @selected(old('wilayah_id', $jadwal->wilayah_id) == $w->id)>
@@ -50,13 +50,13 @@
                     @endforeach
                 </select>
                 @error('wilayah_id')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-wilayah_id" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                Petugas Lapangan <span style="color:#ef4444;">*</span>
-                <select name="petugas_id" required>
+                <span class="field-title">Petugas Lapangan <span class="req" aria-hidden="true">*</span></span>
+                <select name="petugas_id" required @error('petugas_id') aria-invalid="true" aria-describedby="err-petugas_id" @enderror>
                     <option value="">— Pilih Petugas —</option>
                     @foreach($petugasList as $p)
                         <option value="{{ $p->id }}" @selected(old('petugas_id', $jadwal->petugas_id) == $p->id)>
@@ -65,7 +65,7 @@
                     @endforeach
                 </select>
                 @error('petugas_id')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-petugas_id" role="alert">{{ $message }}</small>
                 @enderror
             </label>
         </div>

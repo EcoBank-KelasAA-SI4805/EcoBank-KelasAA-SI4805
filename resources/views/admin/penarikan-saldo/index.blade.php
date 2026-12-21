@@ -50,7 +50,7 @@
         </div>
         <div>
             <small>TOTAL DICAIRKAN</small>
-            <strong>Rp {{ number_format($totalDicairkan, 0, ',', '.') }}</strong>
+            <strong>Rp&nbsp;{{ number_format($totalDicairkan, 0, ',', '.') }}</strong>
         </div>
     </div>
     <div class="mini-stat reward-stat-card">
@@ -89,7 +89,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>NASABAH</th>
@@ -103,31 +103,31 @@
             <tbody>
                 @forelse($penarikan as $item)
                     <tr>
-                        <td>
+                        <td data-label="Nasabah">
                             <strong>{{ $item->nasabah->nama }}</strong>
                             <div class="table-subtext">NIK {{ $item->nasabah->nik ?: '-' }}</div>
                         </td>
-                        <td>{{ $item->metodePenarikan->nama_metode }}</td>
-                        <td><strong>Rp {{ number_format($item->jumlah, 0, ',', '.') }}</strong></td>
-                        <td>
+                        <td data-label="Metode">{{ $item->metodePenarikan->nama_metode }}</td>
+                        <td data-label="Jumlah"><strong>Rp&nbsp;{{ number_format($item->jumlah, 0, ',', '.') }}</strong></td>
+                        <td data-label="Status">
                             <span class="status {{ $item->statusClass() }}">{{ $item->statusLabel() }}</span>
                         </td>
-                        <td style="font-size:11px;color:#84918c;">{{ $item->created_at->format('d M Y') }}</td>
-                        <td>
+                        <td style="font-size:12px;color:#84918c;" data-label="Tanggal">{{ $item->created_at->format('d M Y') }}</td>
+                        <td data-label="Aksi" class="td-actions">
                             <div class="action-group">
                                 <a class="act-btn view" href="{{ route('admin.penarikan-saldo.show', $item) }}" title="Detail">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <span>Detail</span>
                                 </a>
-                                @if($item->status === 'diajukan')
-                                    <a class="act-btn edit" href="{{ route('admin.penarikan-saldo.edit', $item) }}" title="Ubah Status">
+                                @if($item->bisaDiedit())
+                                    <a class="act-btn edit" href="{{ route('admin.penarikan-saldo.edit', $item) }}" title="Edit / Ubah Status">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-                                        <span>Status</span>
+                                        <span>Edit</span>
                                     </a>
                                 @endif
                                 @if($item->bisaDibatalkan())
                                     <form method="POST" action="{{ route('admin.penarikan-saldo.destroy', $item) }}"
-                                          data-gracia-confirm="Batalkan pengajuan penarikan Rp {{ number_format($item->jumlah, 0, ',', '.') }}?" style="margin:0;display:inline-flex;">
+                                          data-gracia-confirm="Batalkan pengajuan penarikan Rp&nbsp;{{ number_format($item->jumlah, 0, ',', '.') }}?" style="margin:0;display:inline-flex;">
                                         @csrf
                                         @method('DELETE')
                                         <button class="act-btn delete" type="submit" title="Batalkan">
@@ -141,7 +141,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="empty-table">Belum ada pengajuan penarikan atau data tidak ditemukan.</td>
+                        <td colspan="6" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada pengajuan penarikan atau data tidak ditemukan.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.penarikan-saldo.create') }}">+ Tambah Data</a>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
