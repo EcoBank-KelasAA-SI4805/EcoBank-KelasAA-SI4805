@@ -535,10 +535,6 @@
             text-decoration: underline;
         }
 
-        .mobile-info-link {
-            display: none;
-        }
-
         @media (max-height: 700px) and (min-width: 821px) {
             body { padding: 12px; }
             .auth-shell { min-height: auto; }
@@ -596,9 +592,6 @@
             }
             .input-control {
                 font-size: 16px;
-            }
-            .mobile-info-link {
-                display: inline-flex;
             }
         }
 
@@ -774,7 +767,6 @@
                 <span>Belum punya akun nasabah?</span>
                 <a href="{{ route('register') }}">Daftar sekarang</a>
             </div>
-            <a class="mobile-info-link" href="{{ route('pengumuman.public') }}">Lihat Info Publik &amp; Jadwal →</a>
         </div>
     </main>
 </div>
