@@ -659,7 +659,7 @@
             </div>
             <div class="aside-card-foot">
                 <span>Cek info &amp; jadwal warga?</span>
-                <a class="aside-pill" href="{{ route('pengumuman.public') }}">Info Publik</a>
+                <a class="aside-pill" href="{{ route('register') }}" title="Daftar dulu untuk melihat info &amp; jadwal warga">Info Publik</a>
             </div>
         </div>
     </aside>
