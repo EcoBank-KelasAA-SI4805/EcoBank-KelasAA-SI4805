@@ -49,7 +49,23 @@
                 @error('jumlah')
                     <small class="field-error" id="err-jumlah" role="alert">{{ $message }}</small>
                 @enderror
-            </label>
+
+                <div class="saldo-sim-box" data-saldo-simulator data-saldo-awal="{{ (float) ($nasabah->saldo ?? 0) }}">
+                    <div class="saldo-sim-item">
+                        <small>SALDO SAAT INI</small>
+                        <strong>Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+                    </div>
+                    <div class="saldo-sim-item">
+                        <small>NOMINAL PENARIKAN</small>
+                        <strong data-sim-nominal>Rp 0</strong>
+                    </div>
+                    <div class="saldo-sim-item">
+                        <small>ESTIMASI SISA SALDO</small>
+                        <strong data-sim-sisa>Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+                    </div>
+                    <p class="saldo-sim-warn" data-sim-warn style="display:none;"></p>
+                </div>
+            </div>
 
             <div class="form-field full">
                 <div class="saldo-sim-box" data-saldo-simulator data-saldo-awal="{{ (float) ($nasabah->saldo ?? 0) }}">
