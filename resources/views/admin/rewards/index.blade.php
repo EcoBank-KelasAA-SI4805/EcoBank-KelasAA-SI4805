@@ -12,7 +12,11 @@
         <h1>Katalog Reward</h1>
         <p>Kelola daftar reward dan produk daur ulang yang dapat ditukar oleh nasabah.</p>
     </div>
-    <a class="btn btn-primary" href="{{ route('admin.rewards.create') }}">＋ Tambah Reward</a>
+    <div class="heading-actions">
+        <a class="btn btn-outline" href="{{ route('admin.rewards.cetak', request()->query()) }}">Cetak Laporan</a>
+        <a class="btn btn-outline" href="{{ route('admin.rewards.export-csv', request()->query()) }}">Export CSV</a>
+        <a class="btn btn-primary" href="{{ route('admin.rewards.create') }}">＋ Tambah Reward</a>
+    </div>
 </div>
 
 <div class="reward-stats-grid">
