@@ -25,7 +25,11 @@
     <div class="detail-grid">
         <div class="detail-item">
             <small>NASABAH</small>
-            <strong>{{ $penarikanSaldo->nasabah->nama }}</strong>
+            <strong>
+                <a href="{{ route('admin.penarikan-saldo.nasabah', $penarikanSaldo->nasabah) }}" style="color:#16865b;text-decoration:none;">
+                    {{ $penarikanSaldo->nasabah->nama }} →
+                </a>
+            </strong>
         </div>
         <div class="detail-item">
             <small>NIK</small>
@@ -64,14 +68,32 @@
     </div>
 </div>
 
-@if($penarikanSaldo->bisaDibatalkan())
-<div style="margin-top:12px;">
-    <form method="POST" action="{{ route('admin.penarikan-saldo.destroy', $penarikanSaldo) }}"
-          data-gracia-confirm="Batalkan pengajuan penarikan ini?">
-        @csrf
-        @method('DELETE')
-        <button class="btn btn-danger" type="submit">Batalkan Pengajuan</button>
-    </form>
+@include('penarikan-saldo._timeline', ['penarikanSaldo' => $penarikanSaldo, 'lebar' => '100%'])
+
+@if($penarikanSaldo->bisaDibatalkan() || $penarikanSaldo->status === 'disetujui')
+<div class="aksi-detail" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+    @if($penarikanSaldo->status === 'diajukan')
+        <form method="POST" action="{{ route('admin.penarikan-saldo.setujui', $penarikanSaldo) }}">
+            @csrf
+            @method('PATCH')
+            <button class="btn btn-outline" type="submit">Setujui Pengajuan</button>
+        </form>
+    @endif
+    @if($penarikanSaldo->bisaDiedit())
+        <form method="POST" action="{{ route('admin.penarikan-saldo.selesaikan', $penarikanSaldo) }}">
+            @csrf
+            @method('PATCH')
+            <button class="btn btn-primary" type="submit">Selesaikan &amp; Potong Saldo</button>
+        </form>
+    @endif
+    @if($penarikanSaldo->bisaDibatalkan())
+        <form method="POST" action="{{ route('admin.penarikan-saldo.destroy', $penarikanSaldo) }}"
+              data-gracia-confirm="Batalkan pengajuan penarikan ini?">
+            @csrf
+            @method('DELETE')
+            <button class="btn btn-danger" type="submit">Batalkan Pengajuan</button>
+        </form>
+    @endif
 </div>
 @endif
 @endsection

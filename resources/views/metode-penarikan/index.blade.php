@@ -49,6 +49,9 @@
                     <strong>Rp&nbsp;{{ number_format($item->minimal_tarik, 0, ',', '.') }}</strong>
                 </div>
                 <p>{{ $item->deskripsi ?: 'Hubungi petugas kasir atau admin bank sampah saat mengajukan pencairan saldo.' }}</p>
+                <div style="margin-top:auto;padding-top:8px;">
+                    <a class="action-btn" href="{{ route('metode-penarikan.public.show', $item) }}">Lihat Detail</a>
+                </div>
             </article>
         @endforeach
     </div>

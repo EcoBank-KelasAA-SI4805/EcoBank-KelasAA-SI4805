@@ -41,4 +41,51 @@ class PenarikanSaldoLog extends Model
             default     => ucfirst($status),
         };
     }
+
+    public function scopeFilterStatusBaru($query, string $status)
+    {
+        if ($status === '') {
+            return $query;
+        }
+
+        return $query->where('status_baru', $status);
+    }
+
+    public function scopeCari($query, string $q)
+    {
+        if ($q === '') {
+            return $query;
+        }
+
+        return $query->where(function ($sub) use ($q) {
+            $sub->where('catatan', 'like', "%{$q}%")
+                ->orWhereHas('penarikanSaldo.nasabah', fn ($q2) =>
+                    $q2->where('nama', 'like', "%{$q}%")->orWhere('nik', 'like', "%{$q}%")
+                )
+                ->orWhereHas('diubahOleh', fn ($q3) =>
+                    $q3->where('nama', 'like', "%{$q}%")
+                );
+        });
+    }
+
+    public function scopeFilterTanggal($query, string $dariTanggal, string $sampaiTanggal)
+    {
+        return $query
+            ->when($dariTanggal !== '', fn ($q) => $q->whereDate('created_at', '>=', $dariTanggal))
+            ->when($sampaiTanggal !== '', fn ($q) => $q->whereDate('created_at', '<=', $sampaiTanggal));
+    }
+
+    public function toCsvRow(int $no): array
+    {
+        return [
+            $no,
+            $this->created_at?->format('Y-m-d H:i:s'),
+            $this->penarikan_saldo_id,
+            $this->penarikanSaldo?->nasabah?->nama ?? '-',
+            $this->labelStatus($this->status_lama),
+            $this->labelStatus($this->status_baru),
+            $this->diubahOleh?->nama ?? 'Sistem',
+            $this->catatan ?: '-',
+        ];
+    }
 }
