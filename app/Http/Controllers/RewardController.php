@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ExportsCsv;
 use App\Http\Controllers\Concerns\TogglesActiveStatus;
+use App\Http\Requests\RewardRequest;
 use App\Models\Reward;
 use Illuminate\Http\Request;
 
 class RewardController extends Controller
 {
+    use ExportsCsv;
     use TogglesActiveStatus;
+
     public function index(Request $request)
     {
         $q = $request->string('q')->trim()->toString();
@@ -36,6 +40,30 @@ class RewardController extends Controller
         ));
     }
 
+    public function exportCsv(Request $request)
+    {
+        $q = $request->string('q')->trim()->toString();
+        $status = $request->string('status')->trim()->toString();
+        $rows = Reward::cari($q)->filterStatus($status)->latest('id')->get();
+
+        return $this->streamCsvDownload(
+            'katalog-reward',
+            ['No', 'Nama Reward', 'Poin', 'Stok', 'Status', 'Deskripsi'],
+            $rows
+        );
+    }
+
+    public function cetakLaporan(Request $request)
+    {
+        $q = $request->string('q')->trim()->toString();
+        $status = $request->string('status')->trim()->toString();
+        $items = Reward::cari($q)->filterStatus($status)->latest('id')->get();
+        $totalStok = (int) $items->sum('stok');
+        $totalAktif = $items->where('status_aktif', true)->count();
+
+        return view('admin.rewards.cetak', compact('items', 'q', 'status', 'totalStok', 'totalAktif'));
+    }
+
     public function create()
     {
         return view('admin.rewards.form', [
@@ -44,9 +72,9 @@ class RewardController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(RewardRequest $request)
     {
-        $data = $this->validateReward($request);
+        $data = $request->payload();
         $data['status_aktif'] = $request->has('status_aktif')
             ? $request->boolean('status_aktif')
             : true;
@@ -70,9 +98,9 @@ class RewardController extends Controller
         ]);
     }
 
-    public function update(Request $request, Reward $reward)
+    public function update(RewardRequest $request, Reward $reward)
     {
-        $data = $this->validateReward($request);
+        $data = $request->payload();
         $data['status_aktif'] = $request->boolean('status_aktif');
 
         $reward->update($data);
@@ -87,9 +115,9 @@ class RewardController extends Controller
             'jumlah_stok' => ['required', 'integer', 'min:1', 'max:10000'],
         ], [
             'jumlah_stok.required' => 'Jumlah stok tambahan wajib diisi.',
-            'jumlah_stok.integer' => 'Jumlah stok tambahan harus berupa angka bulat.',
-            'jumlah_stok.min' => 'Jumlah stok tambahan minimal 1 unit.',
-            'jumlah_stok.max' => 'Jumlah stok tambahan maksimal 10.000 unit sekaligus.',
+            'jumlah_stok.integer'  => 'Jumlah stok tambahan harus berupa angka bulat.',
+            'jumlah_stok.min'      => 'Jumlah stok tambahan minimal 1 unit.',
+            'jumlah_stok.max'      => 'Jumlah stok tambahan maksimal 10.000 unit sekaligus.',
         ]);
 
         $reward->increment('stok', (int) $data['jumlah_stok']);
@@ -113,9 +141,6 @@ class RewardController extends Controller
             ->with('success', "Reward \"{$nama}\" berhasil dihapus dari katalog.");
     }
 
-    /**
-     * Halaman katalog reward untuk Nasabah & pengguna yang sudah login.
-     */
     public function nasabahIndex(Request $request)
     {
         $q = $request->string('q')->trim()->toString();
@@ -139,25 +164,5 @@ class RewardController extends Controller
         }
 
         return view('rewards.show', compact('reward'));
-    }
-
-    private function validateReward(Request $request): array
-    {
-        return $this->validateWithTrim($request, [
-            'nama_reward' => ['required', 'string', 'max:100'],
-            'poin_harga'  => ['required', 'integer', 'min:1'],
-            'stok'        => ['required', 'integer', 'min:0'],
-            'deskripsi'   => ['nullable', 'string', 'max:500'],
-        ], [
-            'nama_reward.required' => 'Nama reward wajib diisi.',
-            'nama_reward.max'      => 'Nama reward maksimal 100 karakter.',
-            'poin_harga.required'  => 'Poin yang dibutuhkan wajib diisi.',
-            'poin_harga.integer'   => 'Poin yang dibutuhkan harus berupa angka bulat.',
-            'poin_harga.min'       => 'Poin yang dibutuhkan minimal 1 poin.',
-            'stok.required'        => 'Jumlah stok wajib diisi.',
-            'stok.integer'         => 'Jumlah stok harus berupa angka bulat.',
-            'stok.min'             => 'Jumlah stok tidak boleh kurang dari 0.',
-            'deskripsi.max'        => 'Deskripsi maksimal 500 karakter.',
-        ], 'nama_reward');
     }
 }
