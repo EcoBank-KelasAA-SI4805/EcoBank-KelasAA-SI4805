@@ -413,4 +413,59 @@ class GraceSprint1Test extends TestCase
 
         $this->get(route('admin.metode-penarikan.index'))->assertStatus(403);
     }
+
+    public function test_p12_admin_rekap_pencairan_dan_nasabah_detail_metode(): void
+    {
+        $metodeAktif = MetodePenarikan::create([
+            'nama_metode'   => 'Bank Mandiri Rekap',
+            'kategori'      => 'transfer',
+            'minimal_tarik' => 20000,
+            'status_aktif'  => true,
+        ]);
+
+        $metodeMati = MetodePenarikan::create([
+            'nama_metode'   => 'Dompet Nonaktif',
+            'kategori'      => 'ewallet',
+            'minimal_tarik' => 10000,
+            'status_aktif'  => false,
+        ]);
+
+        $this->get(route('admin.metode-penarikan.rekap'))
+            ->assertOk()
+            ->assertSee('Rekap Pencairan per Metode')
+            ->assertSee('Bank Mandiri Rekap');
+
+        $nasabah = Nasabah::create([
+            'nama'     => 'Rina Nasabah',
+            'email'    => 'rina.p12@ecobank.test',
+            'password' => bcrypt('password'),
+            'role'     => 'Nasabah',
+            'status'   => 'Aktif',
+        ]);
+
+        $this->actingAs($nasabah);
+
+        $this->get(route('metode-penarikan.public.show', $metodeAktif))
+            ->assertOk()
+            ->assertSee('Bank Mandiri Rekap')
+            ->assertSee('20.000');
+
+        $this->get(route('metode-penarikan.public.show', $metodeMati))
+            ->assertStatus(404);
+    }
+
+    public function test_p11_p12_validasi_form_request_dan_role_akses(): void
+    {
+        $this->post(route('admin.rewards.store'), [
+            'nama_reward' => '',
+            'poin_harga'  => 0,
+            'stok'        => -2,
+        ])->assertSessionHasErrors(['nama_reward', 'poin_harga', 'stok']);
+
+        $this->post(route('admin.metode-penarikan.store'), [
+            'nama_metode'   => '',
+            'kategori'      => 'crypto',
+            'minimal_tarik' => -100,
+        ])->assertSessionHasErrors(['nama_metode', 'kategori', 'minimal_tarik']);
+    }
 }
