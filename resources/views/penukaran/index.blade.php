@@ -23,7 +23,7 @@
 
 <div class="panel">
     <div style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;">
+        <table class="table-responsive-cards" style="width:100%;border-collapse:collapse;">
             <thead>
                 <tr style="text-align:left;">
                     <th style="padding:10px;">Tanggal</th>
@@ -36,13 +36,13 @@
             <tbody>
                 @forelse ($penukaran as $item)
                     <tr style="border-top:1px solid #e5e7eb;">
-                        <td style="padding:10px;">{{ $item->created_at->format('d M Y H:i') }}</td>
-                        <td style="padding:10px;">{{ $item->reward->nama_reward ?? '-' }}</td>
-                        <td style="padding:10px;">{{ number_format($item->poin_dipakai, 0, ',', '.') }}</td>
-                        <td style="padding:10px;">
+                        <td data-label="Tanggal" style="padding:10px;">{{ $item->created_at->format('d M Y H:i') }}</td>
+                        <td data-label="Reward" style="padding:10px;">{{ $item->reward->nama_reward ?? '-' }}</td>
+                        <td data-label="Poin Dipakai" style="padding:10px;">{{ number_format($item->poin_dipakai, 0, ',', '.') }}</td>
+                        <td data-label="Status" style="padding:10px;">
                             <span class="status {{ $item->status === 'batal' ? 'inactive' : 'success' }}">{{ ucfirst($item->status) }}</span>
                         </td>
-                        <td style="padding:10px;">
+                        <td data-label="Aksi" class="td-actions" style="padding:10px;">
                             @if ($item->status === 'diproses')
                                 <form method="POST" action="{{ route('penukaran.batal', $item) }}"
                                       onsubmit="return confirm('Batalkan penukaran ini? Poin akan dikembalikan.')">
@@ -66,4 +66,4 @@
 </div>
 
 <div style="margin-top:16px;">{{ $penukaran->links() }}</div>
-@endsection
+@endsection

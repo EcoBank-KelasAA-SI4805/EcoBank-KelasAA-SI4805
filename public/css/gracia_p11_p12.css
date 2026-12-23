@@ -938,3 +938,23 @@ td.empty-table {
     .aksi-detail > form { flex: 1 1 100%; }
     .aksi-detail .btn { width: 100%; min-height: 44px; justify-content: center; }
 }
+
+/* Semua lebar layar: tabel muat tanpa tertutup kolom Aksi */
+@media (min-width: 768px) and (max-width: 1599.98px) {
+    table.table-responsive-cards thead th,
+    table.table-responsive-cards tbody td { padding-left: 7px; padding-right: 7px; white-space: normal; }
+    table.table-responsive-cards .action-group { gap: 4px; }
+}
+/* Di bawah 1440px tombol aksi jadi ikon saja agar kolom lain tidak tertutup */
+@media (min-width: 768px) and (max-width: 1439.98px) {
+    table.table-responsive-cards .act-btn:has(svg) { width: 34px; min-width: 0; padding: 0; }
+    table.table-responsive-cards .act-btn:has(svg) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 359.98px) {
+    .heading-actions { grid-template-columns: 1fr; }
+}
+@media screen and (max-width: 480px) {
+    table.struk-table { min-width: 0; }
+    table.struk-table th, table.struk-table td { white-space: normal; padding-left: 4px; padding-right: 4px; overflow-wrap: break-word; }
+}
+

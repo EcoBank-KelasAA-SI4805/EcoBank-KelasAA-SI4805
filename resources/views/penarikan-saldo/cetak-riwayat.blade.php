@@ -27,7 +27,10 @@
             .sheet { padding: 16px; overflow-x: auto; }
             .header { flex-direction: column; gap: 8px; }
             .meta { text-align: left; }
-        }
+                table { font-size: 9px; }
+                th, td { width: auto !important; padding: 4px 3px; overflow-wrap: normal; }
+                .sign-box { min-width: 0; }
+            }
         @media print { body { background: #fff; padding: 0; } .actions { display: none; } .sheet { border: none; padding: 0; } }
     </style>
 </head>
@@ -100,4 +103,4 @@
         </table>
     </div>
 </body>
-</html>
+</html>

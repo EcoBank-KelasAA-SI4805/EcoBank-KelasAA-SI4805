@@ -28,6 +28,15 @@
             .sheet { padding: 16px; overflow-x: auto; }
             .header { flex-direction: column; gap: 8px; }
             .meta { text-align: left; }
+                table { font-size: 9px; }
+                th, td { width: auto !important; padding: 4px 3px; overflow-wrap: normal; }
+                .sign-box { min-width: 0; }
+            }
+        @media screen and (max-width: 380px) {
+            body { padding: 6px; }
+            .sheet { padding: 10px 6px; }
+            table { font-size: 8px; }
+            th, td { padding: 3px 1px; }
         }
         @media print {
             body { background: #fff; padding: 0; }
@@ -113,4 +122,4 @@
         </div>
     </div>
 </body>
-</html>
+</html>
