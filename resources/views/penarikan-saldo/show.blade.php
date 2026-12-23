@@ -53,6 +53,8 @@
     </div>
 </div>
 
+@include('penarikan-saldo._timeline', ['penarikanSaldo' => $penarikanSaldo])
+
 @if($penarikanSaldo->bisaDibatalkan())
     <div style="margin-top:12px;">
         <form method="POST" action="{{ route('penarikan-saldo.public.destroy', $penarikanSaldo) }}"
