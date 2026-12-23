@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MetodePenarikan extends Model
 {
@@ -77,5 +78,22 @@ class MetodePenarikan extends Model
                 ->orWhere('kategori', 'like', "%{$q}%")
                 ->orWhere('deskripsi', 'like', "%{$q}%");
         });
+    }
+
+    public function penarikanSaldo(): HasMany
+    {
+        return $this->hasMany(PenarikanSaldo::class, 'metode_penarikan_id');
+    }
+
+    public function toCsvRow(int $no): array
+    {
+        return [
+            $no,
+            $this->nama_metode,
+            $this->kategoriLabel(),
+            (int) $this->minimal_tarik,
+            $this->status_aktif ? 'Aktif' : 'Nonaktif',
+            $this->deskripsi ?: '-',
+        ];
     }
 }

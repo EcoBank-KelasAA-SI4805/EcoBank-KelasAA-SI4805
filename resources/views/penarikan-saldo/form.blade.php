@@ -33,7 +33,7 @@
                 <select name="metode_penarikan_id" required>
                     <option value="">-- Pilih Metode Penarikan --</option>
                     @foreach($metodeList as $metode)
-                        <option value="{{ $metode->id }}" @selected(old('metode_penarikan_id') == $metode->id)>
+                        <option value="{{ $metode->id }}" data-minimal="{{ (int) $metode->minimal_tarik }}" @selected(old('metode_penarikan_id') == $metode->id)>
                             {{ $metode->nama_metode }} ({{ $metode->kategoriLabel() }} · Minimal Rp {{ number_format($metode->minimal_tarik, 0, ',', '.') }})
                         </option>
                     @endforeach
@@ -43,13 +43,31 @@
                 @enderror
             </label>
 
-            <label class="form-field full">
-                Nominal penarikan (Rp) <span style="color:#dc2626">*</span>
-                <input type="number" name="jumlah" value="{{ old('jumlah') }}" required min="1" placeholder="Contoh: 50000">
+            <div class="form-field full">
+                <label style="display:block;">
+                    Nominal penarikan (Rp) <span style="color:#dc2626">*</span>
+                    <input type="number" name="jumlah" value="{{ old('jumlah') }}" required min="1" placeholder="Contoh: 50000" style="margin-top:6px;">
+                </label>
                 @error('jumlah')
                     <small class="field-error">{{ $message }}</small>
                 @enderror
-            </label>
+
+                <div class="saldo-sim-box" data-saldo-simulator data-saldo-awal="{{ (float) ($nasabah->saldo ?? 0) }}">
+                    <div class="saldo-sim-item">
+                        <small>SALDO SAAT INI</small>
+                        <strong>Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+                    </div>
+                    <div class="saldo-sim-item">
+                        <small>NOMINAL PENARIKAN</small>
+                        <strong data-sim-nominal>Rp 0</strong>
+                    </div>
+                    <div class="saldo-sim-item">
+                        <small>ESTIMASI SISA SALDO</small>
+                        <strong data-sim-sisa>Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+                    </div>
+                    <p class="saldo-sim-warn" data-sim-warn style="display:none;"></p>
+                </div>
+            </div>
 
             <label class="form-field full">
                 Catatan / Nomor rekening atau tujuan pencairan
@@ -67,3 +85,7 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/gracia_p11_p12.js') }}?v={{ file_exists(public_path('js/gracia_p11_p12.js')) ? filemtime(public_path('js/gracia_p11_p12.js')) : '1' }}"></script>
+@endpush

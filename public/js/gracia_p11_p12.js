@@ -79,8 +79,90 @@
         });
     }
 
+    function bindBulkSelection() {
+        const checkAll = document.getElementById('bulk-check-all');
+        const checkboxes = Array.from(document.querySelectorAll('.bulk-row-check'));
+        const countEl = document.getElementById('bulk-selected-count');
+        const barEl = document.getElementById('bulk-bar');
+
+        if (!checkboxes.length || !barEl) return;
+
+        function refreshState() {
+            const selected = checkboxes.filter(function (cb) { return cb.checked; }).length;
+            if (countEl) countEl.textContent = selected + ' pengajuan dipilih';
+            barEl.style.display = selected > 0 ? 'flex' : 'none';
+            if (checkAll) {
+                checkAll.checked = selected > 0 && selected === checkboxes.length;
+            }
+        }
+
+        if (checkAll) {
+            checkAll.addEventListener('change', function () {
+                checkboxes.forEach(function (cb) { cb.checked = checkAll.checked; });
+                refreshState();
+            });
+        }
+
+        checkboxes.forEach(function (cb) {
+            cb.addEventListener('change', refreshState);
+        });
+
+        refreshState();
+    }
+
+    function formatRupiah(angka) {
+        return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function bindSaldoSimulator() {
+        document.querySelectorAll('[data-saldo-simulator]').forEach(function (box) {
+            const saldoAwal = parseFloat(box.getAttribute('data-saldo-awal') || '0');
+            const form = box.closest('form');
+            if (!form) return;
+
+            const jumlahInput = form.querySelector('input[name="jumlah"]');
+            const metodeSelect = form.querySelector('select[name="metode_penarikan_id"]');
+            const outNominal = box.querySelector('[data-sim-nominal]');
+            const outSisa = box.querySelector('[data-sim-sisa]');
+            const outWarn = box.querySelector('[data-sim-warn]');
+            if (!jumlahInput || !outNominal || !outSisa) return;
+
+            function refreshSim() {
+                const nominal = Math.max(0, parseFloat(jumlahInput.value || '0') || 0);
+                const sisa = saldoAwal - nominal;
+                let minTarik = 0;
+
+                if (metodeSelect && metodeSelect.selectedOptions.length > 0) {
+                    minTarik = parseFloat(metodeSelect.selectedOptions[0].getAttribute('data-minimal') || '0') || 0;
+                }
+
+                outNominal.textContent = formatRupiah(nominal);
+                outSisa.textContent = formatRupiah(Math.max(0, sisa));
+                outSisa.style.color = sisa < 0 ? '#dc2626' : '#16865b';
+
+                if (!outWarn) return;
+                if (nominal > saldoAwal) {
+                    outWarn.textContent = 'Nominal melebihi saldo tersedia (' + formatRupiah(saldoAwal) + ').';
+                    outWarn.style.display = 'block';
+                } else if (nominal > 0 && minTarik > 0 && nominal < minTarik) {
+                    outWarn.textContent = 'Nominal masih di bawah minimal metode (' + formatRupiah(minTarik) + ').';
+                    outWarn.style.display = 'block';
+                } else {
+                    outWarn.textContent = '';
+                    outWarn.style.display = 'none';
+                }
+            }
+
+            jumlahInput.addEventListener('input', refreshSim);
+            if (metodeSelect) metodeSelect.addEventListener('change', refreshSim);
+            refreshSim();
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         injectModal();
         bindForms();
+        bindBulkSelection();
+        bindSaldoSimulator();
     });
 })();

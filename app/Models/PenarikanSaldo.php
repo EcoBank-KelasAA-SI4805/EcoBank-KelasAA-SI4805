@@ -68,4 +68,45 @@ class PenarikanSaldo extends Model
     {
         return $this->hasMany(PenarikanSaldoLog::class, 'penarikan_saldo_id')->latest('id');
     }
+
+    public function scopeFilterStatus($query, string $status)
+    {
+        if ($status === '') {
+            return $query;
+        }
+
+        return $query->where('status', $status);
+    }
+
+    public function scopeCari($query, string $q)
+    {
+        if ($q === '') {
+            return $query;
+        }
+
+        return $query->whereHas('nasabah', fn ($q2) =>
+            $q2->where(fn ($sub) => $sub->where('nama', 'like', "%{$q}%")->orWhere('nik', 'like', "%{$q}%"))
+        );
+    }
+
+    public function scopeFilterTanggal($query, string $dariTanggal, string $sampaiTanggal)
+    {
+        return $query
+            ->when($dariTanggal !== '', fn ($q) => $q->whereDate('created_at', '>=', $dariTanggal))
+            ->when($sampaiTanggal !== '', fn ($q) => $q->whereDate('created_at', '<=', $sampaiTanggal));
+    }
+
+    public function toCsvRow(int $no): array
+    {
+        return [
+            $this->id,
+            $this->created_at?->format('Y-m-d H:i'),
+            $this->nasabah?->nama ?? '-',
+            $this->nasabah?->nik ?? '-',
+            $this->metodePenarikan?->nama_metode ?? '-',
+            (int) $this->jumlah,
+            $this->statusLabel(),
+            $this->catatan ?: '-',
+        ];
+    }
 }

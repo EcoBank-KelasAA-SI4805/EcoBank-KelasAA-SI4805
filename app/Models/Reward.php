@@ -46,4 +46,26 @@ class Reward extends Model
             default => $query,
         };
     }
+
+    public function statusLabel(): string
+    {
+        return $this->status_aktif ? 'Aktif' : 'Nonaktif';
+    }
+
+    public function tersedia(): bool
+    {
+        return $this->status_aktif && $this->stok > 0;
+    }
+
+    public function toCsvRow(int $no): array
+    {
+        return [
+            $no,
+            $this->nama_reward,
+            $this->poin_harga,
+            $this->stok,
+            $this->statusLabel(),
+            $this->deskripsi ?: '-',
+        ];
+    }
 }

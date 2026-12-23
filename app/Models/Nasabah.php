@@ -66,8 +66,13 @@ class Nasabah extends Authenticatable
         $this->attributes['nama'] = $value;
     }
 
-      public function penukaranReward(): HasMany
+    public function penukaranReward(): HasMany
     {
         return $this->hasMany(PenukaranReward::class, 'nasabah_id');
+    }
+
+    public function penarikanSaldo(): HasMany
+    {
+        return $this->hasMany(PenarikanSaldo::class, 'nasabah_id');
     }
 }

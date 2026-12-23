@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ExportsCsv;
 use App\Http\Controllers\Concerns\TogglesActiveStatus;
+use App\Http\Requests\MetodePenarikanRequest;
 use App\Models\MetodePenarikan;
+use App\Models\PenarikanSaldo;
 use Illuminate\Http\Request;
 
 class MetodePenarikanController extends Controller
 {
+    use ExportsCsv;
     use TogglesActiveStatus;
+
     public function index(Request $request)
     {
         $q = $request->string('q')->trim()->toString();
@@ -39,6 +44,70 @@ class MetodePenarikanController extends Controller
         ));
     }
 
+    public function exportCsv(Request $request)
+    {
+        $q = $request->string('q')->trim()->toString();
+        $kategori = $request->string('kategori')->trim()->toString();
+        $status = $request->string('status')->trim()->toString();
+        $rows = MetodePenarikan::cari($q)
+            ->filterKategori($kategori)
+            ->filterStatus($status)
+            ->latest('id')
+            ->get();
+
+        return $this->streamCsvDownload(
+            'metode-penarikan',
+            ['No', 'Nama Metode', 'Kategori', 'Minimal Tarik (Rp)', 'Status', 'Deskripsi'],
+            $rows
+        );
+    }
+
+    public function rekap()
+    {
+        $rekapList = MetodePenarikan::withCount([
+            'penarikanSaldo as total_pengajuan',
+            'penarikanSaldo as jumlah_diajukan' => fn ($query) => $query->where('status', 'diajukan'),
+            'penarikanSaldo as jumlah_selesai' => fn ($query) => $query->where('status', 'selesai'),
+        ])
+            ->withSum([
+                'penarikanSaldo as nominal_dicairkan' => fn ($query) => $query->where('status', 'selesai'),
+            ], 'jumlah')
+            ->orderByDesc('nominal_dicairkan')
+            ->get();
+
+        $totalDicairkan = (float) PenarikanSaldo::where('status', 'selesai')->sum('jumlah');
+        $totalTransaksiSelesai = PenarikanSaldo::where('status', 'selesai')->count();
+
+        return view('admin.metode-penarikan.rekap', compact(
+            'rekapList',
+            'totalDicairkan',
+            'totalTransaksiSelesai'
+        ));
+    }
+
+    public function cetakRekap()
+    {
+        $rekapList = MetodePenarikan::withCount([
+            'penarikanSaldo as total_pengajuan',
+            'penarikanSaldo as jumlah_diajukan' => fn ($query) => $query->where('status', 'diajukan'),
+            'penarikanSaldo as jumlah_selesai' => fn ($query) => $query->where('status', 'selesai'),
+        ])
+            ->withSum([
+                'penarikanSaldo as nominal_dicairkan' => fn ($query) => $query->where('status', 'selesai'),
+            ], 'jumlah')
+            ->orderByDesc('nominal_dicairkan')
+            ->get();
+
+        $totalDicairkan = (float) PenarikanSaldo::where('status', 'selesai')->sum('jumlah');
+        $totalTransaksiSelesai = PenarikanSaldo::where('status', 'selesai')->count();
+
+        return view('admin.metode-penarikan.cetak-rekap', compact(
+            'rekapList',
+            'totalDicairkan',
+            'totalTransaksiSelesai'
+        ));
+    }
+
     public function create()
     {
         return view('admin.metode-penarikan.form', [
@@ -47,9 +116,9 @@ class MetodePenarikanController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(MetodePenarikanRequest $request)
     {
-        $data = $this->validateMetode($request);
+        $data = $request->payload();
         $data['status_aktif'] = $request->has('status_aktif')
             ? $request->boolean('status_aktif')
             : true;
@@ -73,9 +142,9 @@ class MetodePenarikanController extends Controller
         ]);
     }
 
-    public function update(Request $request, MetodePenarikan $metodePenarikan)
+    public function update(MetodePenarikanRequest $request, MetodePenarikan $metodePenarikan)
     {
-        $data = $this->validateMetode($request);
+        $data = $request->payload();
         $data['status_aktif'] = $request->boolean('status_aktif');
 
         $metodePenarikan->update($data);
@@ -98,9 +167,6 @@ class MetodePenarikanController extends Controller
             ->with('success', "Metode penarikan \"{$nama}\" berhasil dihapus.");
     }
 
-    /**
-     * Halaman daftar metode penarikan aktif untuk Nasabah yang sudah login.
-     */
     public function nasabahIndex(Request $request)
     {
         $kategori = $request->string('kategori')->trim()->toString();
@@ -113,22 +179,10 @@ class MetodePenarikanController extends Controller
         return view('metode-penarikan.index', compact('metodeList', 'kategori'));
     }
 
-    private function validateMetode(Request $request): array
+    public function nasabahShow(MetodePenarikan $metodePenarikan)
     {
-        return $this->validateWithTrim($request, [
-            'nama_metode'   => ['required', 'string', 'max:100'],
-            'kategori'      => ['required', 'string', 'in:transfer,ewallet,tunai'],
-            'minimal_tarik' => ['required', 'numeric', 'min:0'],
-            'deskripsi'     => ['nullable', 'string', 'max:500'],
-        ], [
-            'nama_metode.required'   => 'Nama metode penarikan wajib diisi.',
-            'nama_metode.max'        => 'Nama metode penarikan maksimal 100 karakter.',
-            'kategori.required'      => 'Kategori jalur penarikan wajib dipilih.',
-            'kategori.in'            => 'Kategori jalur harus Tunai, Transfer Bank, atau E-Wallet.',
-            'minimal_tarik.required' => 'Minimal penarikan wajib diisi.',
-            'minimal_tarik.numeric'  => 'Minimal penarikan harus berupa angka.',
-            'minimal_tarik.min'      => 'Minimal penarikan tidak boleh kurang dari 0.',
-            'deskripsi.max'          => 'Deskripsi maksimal 500 karakter.',
-        ], 'nama_metode');
+        abort_if(!$metodePenarikan->status_aktif, 404);
+
+        return view('metode-penarikan.show', ['metode' => $metodePenarikan]);
     }
 }

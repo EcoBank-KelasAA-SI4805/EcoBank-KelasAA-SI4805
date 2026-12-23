@@ -13,6 +13,9 @@
         <p>Kelola pengajuan dan pencairan saldo tabungan nasabah.</p>
     </div>
     <div class="heading-actions">
+        <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.analitik') }}">Analitik</a>
+        <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.logs') }}">Audit Log</a>
+        <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.cetak', request()->query()) }}">Cetak Laporan</a>
         <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.export-csv', request()->query()) }}">Export CSV</a>
         <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.create') }}">＋ Ajukan Penarikan</a>
     </div>
@@ -81,10 +84,26 @@
         </form>
     </div>
 
+    <form id="bulk-action-form" method="POST" action="{{ route('admin.penarikan-saldo.bulk') }}">
+        @csrf
+    </form>
+
+    <div id="bulk-bar" class="bulk-bar" style="display:none;">
+        <div class="bulk-bar-left" id="bulk-selected-count">0 pengajuan dipilih</div>
+        <div class="bulk-bar-actions">
+            <input type="text" name="catatan" form="bulk-action-form" class="bulk-note-input" maxlength="500" placeholder="Catatan proses massal (opsional)">
+            <button type="submit" name="aksi" value="disetujui" form="bulk-action-form" class="btn btn-primary">Setujui Terpilih</button>
+            <button type="submit" name="aksi" value="ditolak" form="bulk-action-form" class="btn btn-danger">Tolak Terpilih</button>
+        </div>
+    </div>
+
     <div class="table-scroll">
         <table>
             <thead>
                 <tr>
+                    <th style="width:34px;">
+                        <input type="checkbox" id="bulk-check-all" aria-label="Pilih semua pengajuan diajukan">
+                    </th>
                     <th>NASABAH</th>
                     <th>METODE</th>
                     <th>JUMLAH</th>
@@ -97,7 +116,14 @@
                 @forelse($penarikan as $item)
                     <tr>
                         <td>
-                            <strong>{{ $item->nasabah->nama }}</strong>
+                            @if($item->status === 'diajukan')
+                                <input type="checkbox" class="bulk-row-check" name="ids[]" value="{{ $item->id }}" form="bulk-action-form" aria-label="Pilih pengajuan #{{ $item->id }}">
+                            @endif
+                        </td>
+                        <td>
+                            <a href="{{ route('admin.penarikan-saldo.nasabah', $item->nasabah) }}" style="color:#0f172a;font-weight:700;text-decoration:none;">
+                                {{ $item->nasabah->nama }}
+                            </a>
                             <div class="table-subtext">NIK {{ $item->nasabah->nik ?: '-' }}</div>
                         </td>
                         <td>{{ $item->metodePenarikan->nama_metode }}</td>
@@ -109,6 +135,19 @@
                         <td>
                             <div class="row-actions">
                                 <a class="action-btn" href="{{ route('admin.penarikan-saldo.show', $item) }}">Detail</a>
+                                @if($item->status === 'diajukan')
+                                    <form method="POST" action="{{ route('admin.penarikan-saldo.setujui', $item) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="action-btn activate" type="submit">Setujui</button>
+                                    </form>
+                                @elseif($item->status === 'disetujui')
+                                    <form method="POST" action="{{ route('admin.penarikan-saldo.selesaikan', $item) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="action-btn activate" type="submit">Selesaikan</button>
+                                    </form>
+                                @endif
                                 @if($item->bisaDiedit())
                                     <a class="action-btn edit" href="{{ route('admin.penarikan-saldo.edit', $item) }}">Edit</a>
                                 @endif
@@ -125,7 +164,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="empty-table">Belum ada pengajuan penarikan atau data tidak ditemukan.</td>
+                        <td colspan="7" class="empty-table">Belum ada pengajuan penarikan atau data tidak ditemukan.</td>
                     </tr>
                 @endforelse
             </tbody>
