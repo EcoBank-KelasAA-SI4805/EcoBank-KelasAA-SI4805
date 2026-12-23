@@ -9,13 +9,17 @@
 @section('content')
 <div class="page-heading">
     <div>
+        <div class="eyebrow">REWARD · KATALOG PENUKARAN</div>
         <h1>Katalog Reward</h1>
         <p>Kelola daftar reward dan produk daur ulang yang dapat ditukar oleh nasabah.</p>
     </div>
     <div class="heading-actions">
-        <a class="btn btn-outline" href="{{ route('admin.rewards.cetak', request()->query()) }}">Cetak Laporan</a>
-        <a class="btn btn-outline" href="{{ route('admin.rewards.export-csv', request()->query()) }}">Export CSV</a>
-        <a class="btn btn-primary" href="{{ route('admin.rewards.create') }}">＋ Tambah Reward</a>
+        <a class="btn btn-outline" href="{{ route('admin.rewards.cetak', request()->query()) }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Cetak Laporan</span></a>
+        <a class="btn btn-outline" href="{{ route('admin.rewards.export-csv', request()->query()) }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg><span>Export CSV</span></a>
+        <a class="btn btn-primary" href="{{ route('admin.rewards.create') }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Tambah Reward</span>
+        </a>
     </div>
 </div>
 
@@ -80,7 +84,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>NAMA REWARD</th>
@@ -93,48 +97,69 @@
             <tbody>
                 @forelse($rewards as $item)
                     <tr>
-                        <td>
+                        <td data-label="Nama Reward">
                             <strong>{{ $item->nama_reward }}</strong>
                             @if($item->deskripsi)
                                 <div class="table-subtext">{{ Str::limit($item->deskripsi, 70) }}</div>
                             @endif
                         </td>
-                        <td><strong>{{ number_format($item->poin_harga, 0, ',', '.') }}</strong> poin</td>
-                        <td>
+                        <td data-label="Poin Dibutuhkan"><strong>{{ number_format($item->poin_harga, 0, ',', '.') }}</strong> poin</td>
+                        <td data-label="Stok Tersedia">
                             @if($item->stok > 0)
                                 <span class="stock-badge ok">{{ $item->stok }} unit</span>
                             @else
                                 <span class="stock-badge empty">Habis</span>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <span class="status {{ $item->status_aktif ? 'success' : 'inactive' }}">
                                 {{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}
                             </span>
                         </td>
-                        <td>
-                            <div class="row-actions">
-                                <a class="action-btn" href="{{ route('admin.rewards.show', $item) }}">Detail</a>
-                                <a class="action-btn" href="{{ route('admin.rewards.edit', $item) }}">Edit</a>
-                                <form method="POST" action="{{ route('admin.rewards.status', $item) }}">
+                        <td data-label="Aksi" class="td-actions">
+                            <div class="action-group">
+                                <a class="act-btn view" href="{{ route('admin.rewards.show', $item) }}" title="Detail">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span>Detail</span>
+                                </a>
+                                <a class="act-btn edit" href="{{ route('admin.rewards.edit', $item) }}" title="Edit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                                    <span>Edit</span>
+                                </a>
+                                <form method="POST" action="{{ route('admin.rewards.status', $item) }}" style="margin:0;display:inline-flex;">
                                     @csrf
                                     @method('PATCH')
-                                    <button class="action-btn {{ $item->status_aktif ? 'warn' : 'activate' }}" type="submit">
-                                        {{ $item->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                    <button class="act-btn {{ $item->status_aktif ? 'status-deactivate' : 'status-activate' }}" type="submit" title="{{ $item->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}">
+                                        @if($item->status_aktif)
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                                            <span>Nonaktifkan</span>
+                                        @else
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                            <span>Aktifkan</span>
+                                        @endif
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.rewards.destroy', $item) }}"
-                                      data-gracia-confirm="Hapus reward {{ $item->nama_reward }}?">
+                                      data-gracia-confirm="Hapus reward {{ $item->nama_reward }}?" style="margin:0;display:inline-flex;">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="action-btn delete" type="submit">Hapus</button>
+                                    <button class="act-btn delete" type="submit" title="Hapus">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                        <span>Hapus</span>
+                                    </button>
                                 </form>
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="empty-table">Belum ada katalog reward atau data tidak ditemukan.</td>
+                        <td colspan="5" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada katalog reward atau data tidak ditemukan.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.rewards.create') }}">+ Tambah Data</a>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

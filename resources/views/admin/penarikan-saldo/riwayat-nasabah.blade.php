@@ -9,12 +9,13 @@
 @section('content')
 <div class="page-heading">
     <div>
+        <div class="eyebrow">PENARIKAN · RIWAYAT NASABAH</div>
         <h1>Riwayat Penarikan: {{ $nasabah->nama }}</h1>
         <p>Rekap seluruh pengajuan pencairan saldo atas nama nasabah {{ $nasabah->nama }}.</p>
     </div>
     <div class="heading-actions">
         <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.index') }}">← Semua Penarikan</a>
-        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.create') }}">＋ Ajukan Baru</a>
+        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.create') }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Ajukan Baru</span></a>
     </div>
 </div>
 
@@ -25,7 +26,7 @@
         </div>
         <div>
             <small>SALDO SAAT INI</small>
-            <strong style="color:#16865b;">Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+            <strong style="color:var(--green-dark);">Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
         </div>
     </div>
     <div class="mini-stat reward-stat-card">
@@ -57,7 +58,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards tanpa-sticky tabel-riwayat">
             <thead>
                 <tr>
                     <th>TANGGAL</th>
@@ -71,15 +72,15 @@
             <tbody>
                 @forelse($riwayat as $item)
                     <tr>
-                        <td style="font-size:12px;color:#475569;">{{ $item->created_at?->format('d M Y, H:i') }}</td>
-                        <td><strong>{{ $item->metodePenarikan?->nama_metode ?? '-' }}</strong></td>
-                        <td><strong>Rp {{ number_format($item->jumlah, 0, ',', '.') }}</strong></td>
-                        <td><span class="status {{ $item->statusClass() }}">{{ $item->statusLabel() }}</span></td>
-                        <td style="font-size:12px;color:#64748b;">{{ $item->catatan ? Str::limit($item->catatan, 55) : '-' }}</td>
-                        <td>
-                            <div class="row-actions">
-                                <a class="action-btn" href="{{ route('admin.penarikan-saldo.show', $item) }}">Detail</a>
-                                <a class="action-btn" href="{{ route('admin.penarikan-saldo.struk', $item) }}">Struk</a>
+                        <td data-label="Tanggal" style="font-size:12px;color:#475569;">{{ $item->created_at?->format('d M Y, H:i') }}</td>
+                        <td data-label="Metode"><strong>{{ $item->metodePenarikan?->nama_metode ?? '-' }}</strong></td>
+                        <td data-label="Nominal"><strong>Rp {{ number_format($item->jumlah, 0, ',', '.') }}</strong></td>
+                        <td data-label="Status"><span class="status {{ $item->statusClass() }}">{{ $item->statusLabel() }}</span></td>
+                        <td data-label="Catatan" style="font-size:12px;color:#64748b;">{{ $item->catatan ? Str::limit($item->catatan, 55) : '-' }}</td>
+                        <td data-label="Aksi" class="td-actions">
+                            <div class="action-group">
+                                <a class="act-btn view" href="{{ route('admin.penarikan-saldo.show', $item) }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Detail</span></a>
+                                <a class="act-btn view" href="{{ route('admin.penarikan-saldo.struk', $item) }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Struk</span></a>
                             </div>
                         </td>
                     </tr>

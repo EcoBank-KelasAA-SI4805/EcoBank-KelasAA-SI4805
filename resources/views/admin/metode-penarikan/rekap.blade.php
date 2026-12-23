@@ -9,13 +9,14 @@
 @section('content')
 <div class="page-heading">
     <div>
+        <div class="eyebrow">PENARIKAN · REKAP PENCAIRAN</div>
         <h1>Rekap Pencairan per Metode</h1>
         <p>Ringkasan volume transaksi dan nominal saldo yang telah dicairkan pada masing-masing jalur penarikan.</p>
     </div>
     <div class="heading-actions">
         <a class="btn btn-outline" href="{{ route('admin.metode-penarikan.index') }}">← Daftar Metode</a>
-        <a class="btn btn-outline" href="{{ route('admin.metode-penarikan.cetak') }}">Cetak Rekap</a>
-        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.index') }}">Lihat Penarikan Saldo</a>
+        <a class="btn btn-outline" href="{{ route('admin.metode-penarikan.cetak') }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Cetak Rekap</span></a>
+        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.index') }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Lihat Penarikan Saldo</span></a>
     </div>
 </div>
 
@@ -49,7 +50,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards tanpa-sticky">
             <thead>
                 <tr>
                     <th>METODE PENARIKAN</th>
@@ -64,25 +65,25 @@
             <tbody>
                 @forelse($rekapList as $item)
                     <tr>
-                        <td>
+                        <td data-label="Metode Penarikan">
                             <a href="{{ route('admin.metode-penarikan.show', $item) }}" style="color:#0f172a;font-weight:700;text-decoration:none;">
                                 {{ $item->nama_metode }}
                             </a>
                         </td>
-                        <td>
+                        <td data-label="Kategori">
                             <span class="kategori-pill {{ $item->kategoriClass() }}">
                                 {{ $item->kategoriLabel() }}
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <span class="status {{ $item->status_aktif ? 'success' : 'inactive' }}">
                                 {{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}
                             </span>
                         </td>
-                        <td>{{ $item->total_pengajuan }}</td>
-                        <td>{{ $item->jumlah_diajukan }}</td>
-                        <td>{{ $item->jumlah_selesai }}</td>
-                        <td class="align-right"><strong>Rp {{ number_format((float) ($item->nominal_dicairkan ?? 0), 0, ',', '.') }}</strong></td>
+                        <td data-label="Total Pengajuan">{{ $item->total_pengajuan }}</td>
+                        <td data-label="Menunggu">{{ $item->jumlah_diajukan }}</td>
+                        <td data-label="Selesai">{{ $item->jumlah_selesai }}</td>
+                        <td data-label="Nominal Dicairkan" class="align-right"><strong>Rp {{ number_format((float) ($item->nominal_dicairkan ?? 0), 0, ',', '.') }}</strong></td>
                     </tr>
                 @empty
                     <tr>

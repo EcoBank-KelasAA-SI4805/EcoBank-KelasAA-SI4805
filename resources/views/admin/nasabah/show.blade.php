@@ -34,8 +34,8 @@
             </div>
         </div>
         <div style="text-align: right;">
-            <small style="font-size: 11px; font-weight: 700; color: #047857; text-transform: uppercase;">SALDO SIMPANAN AKTIF</small>
-            <div style="font: 800 24px 'Manrope', sans-serif; color: #166534;">Rp {{ number_format($nasabah->saldo, 0, ',', '.') }}</div>
+            <small style="font-size: 12px; font-weight: 700; color: #047857; text-transform: uppercase;">SALDO SIMPANAN AKTIF</small>
+            <div style="font: 800 24px 'Manrope', sans-serif; color: #166534;">Rp&nbsp;{{ number_format($nasabah->saldo, 0, ',', '.') }}</div>
         </div>
     </div>
 

@@ -7,7 +7,7 @@
     <style>
         body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 24px; background: #f8fafc; }
         .sheet { max-width: 960px; margin: 0 auto; background: #fff; padding: 32px; border: 1px solid #e2e8f0; border-radius: 12px; }
-        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #16865b; padding-bottom: 16px; margin-bottom: 18px; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2f7a6e; padding-bottom: 16px; margin-bottom: 18px; }
         .header h1 { margin: 0 0 4px; font-size: 20px; }
         .header p { margin: 0; font-size: 12px; color: #64748b; }
         .meta { text-align: right; font-size: 12px; color: #64748b; line-height: 1.5; }
@@ -19,7 +19,16 @@
         .total-row td { font-weight: 700; background: #f0fdf4; color: #166534; }
         .actions { max-width: 960px; margin: 0 auto 16px; display: flex; justify-content: flex-end; gap: 8px; }
         .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
-        .btn-primary { background: #16865b; color: #fff; border-color: #16865b; }
+        .btn-primary { background: #2f7a6e; color: #fff; border-color: #2f7a6e; }
+            @media screen and (max-width: 600px) {
+            body { padding: 12px; }
+            .sheet { padding: 16px; overflow-x: auto; }
+            .header { flex-direction: column; gap: 8px; }
+            .meta { text-align: left; }
+                table { font-size: 9px; }
+                th, td { width: auto !important; padding: 4px 3px; overflow-wrap: normal; }
+                .sign-box { min-width: 0; }
+            }
         @media print { body { background: #fff; padding: 0; } .actions { display: none; } .sheet { border: none; padding: 0; } }
     </style>
 </head>
@@ -83,4 +92,4 @@
         </table>
     </div>
 </body>
-</html>
+</html>

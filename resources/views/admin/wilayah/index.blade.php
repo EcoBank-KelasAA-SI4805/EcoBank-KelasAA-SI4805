@@ -24,8 +24,8 @@
             <h3>Daftar Wilayah Operasional</h3>
             <p>{{ $wilayah->total() }} wilayah RW terdaftar dalam sistem</p>
         </div>
-        <form class="toolbar-actions" method="GET" action="{{ route('admin.wilayah.index') }}">
-            <input class="data-search" type="search" name="q" value="{{ $q }}" placeholder="Cari RW atau kelurahan..." style="width: 240px;">
+        <form class="toolbar-actions search-inline-form" method="GET" action="{{ route('admin.wilayah.index') }}">
+            <input class="data-search" type="search" name="q" value="{{ $q }}" placeholder="Cari RW atau kelurahan...">
             <button class="btn btn-outline" type="submit">Cari</button>
             @if($q)
                 <a class="btn btn-outline" href="{{ route('admin.wilayah.index') }}">Reset</a>
@@ -34,7 +34,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>WILAYAH / RW</th>
@@ -46,7 +46,7 @@
             <tbody>
                 @forelse($wilayah as $item)
                     <tr>
-                        <td>
+                        <td data-label="Wilayah / RW">
                             <div class="table-person">
                                 <div class="avatar pastel-green">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
@@ -56,13 +56,13 @@
                                 </div>
                             </div>
                         </td>
-                        <td>{{ $item->kelurahan }}</td>
-                        <td>
+                        <td data-label="Kelurahan">{{ $item->kelurahan }}</td>
+                        <td data-label="Jumlah Nasabah">
                             <span class="type-pill" style="background:#f1f5f9; color:#475569;">
                                 {{ $item->nasabah_count }} Nasabah
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Aksi" class="td-actions">
                             <div class="action-group">
                                 <a class="act-btn view" href="{{ route('admin.wilayah.show', $item) }}" title="Lihat Detail">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -85,7 +85,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="empty-table">Belum ada data wilayah RW atau pencarian tidak ditemukan.</td>
+                        <td colspan="4" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada data wilayah RW atau pencarian tidak ditemukan.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.wilayah.create') }}">+ Tambah Data</a>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

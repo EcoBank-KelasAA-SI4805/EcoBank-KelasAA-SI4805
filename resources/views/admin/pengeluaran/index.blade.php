@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Pengeluaran Operasional · EcoBank')
+@section('title', 'Pengeluaran Operasional')
 @section('breadcrumb', 'Pengeluaran Operasional')
 
 @section('content')
@@ -26,25 +26,9 @@
         max-width: 600px;
         line-height: 1.5;
     }
-    .btn-create-pengeluaran {
-        background: #16865b;
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 12px;
-        padding: 10px 18px;
-        border-radius: 9px;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        text-decoration: none;
-        box-shadow: 0 4px 14px rgba(22, 134, 91, 0.22);
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        border: 1px solid #147952;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
+    .btn-create-pengeluaran { background: var(--green); color: #ffffff; font-weight: 700; font-size: 12.5px; padding: 10px 20px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: 0 6px 16px rgba(28, 160, 152, 0.25); transition: all 0.18s ease; border: 1.5px solid transparent; white-space: nowrap; }
     .btn-create-pengeluaran:hover {
-        background: #116c49;
+        background: #15827b;
         transform: translateY(-1px);
         box-shadow: 0 6px 18px rgba(22, 134, 91, 0.28);
         color: #ffffff;
@@ -53,7 +37,7 @@
     /* KPI Grid */
     .kpi-grid-expense {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
         gap: 16px;
         margin-bottom: 24px;
     }
@@ -108,7 +92,7 @@
         color: #94a3b8;
     }
     .kpi-foot {
-        font-size: 11px;
+        font-size: 12px;
         color: #64748b;
     }
     .kpi-accent {
@@ -145,7 +129,7 @@
         margin: 0 0 2px;
     }
     .filter-bar-title p {
-        font-size: 11px;
+        font-size: 12px;
         color: #64748b;
         margin: 0;
     }
@@ -181,7 +165,7 @@
     .filter-bar-form select:focus,
     .filter-bar-form input[type="date"]:focus {
         outline: none;
-        border-color: #16865b;
+        border-color: #1ca098;
         box-shadow: 0 0 0 3px rgba(22, 134, 91, 0.15);
     }
     .filter-bar-form select,
@@ -256,7 +240,7 @@
         background: #f8fafc;
         border-bottom: 1px solid #e2e8f0;
         padding: 12px 16px;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
         letter-spacing: 0.5px;
         color: #64748b;
@@ -285,54 +269,12 @@
         width: 100%;
         flex-wrap: nowrap;
     }
-    .act-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        font-size: 11px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.15s ease;
-        border: 1px solid transparent;
-        cursor: pointer;
-        white-space: nowrap !important;
-        word-break: keep-all !important;
-        flex-shrink: 0 !important;
-        line-height: 1.2;
-    }
-    .act-btn.view {
-        background: #f8fafc;
-        border-color: #e2e8f0;
-        color: #334155;
-    }
-    .act-btn.view:hover {
-        background: #f1f5f9;
-        border-color: #cbd5e1;
-        color: #0f172a;
-    }
-    .act-btn.edit {
-        background: #eef2ff;
-        border-color: #e0e7ff;
-        color: #4338ca;
-    }
-    .act-btn.edit:hover {
-        background: #e0e7ff;
-        border-color: #c7d2fe;
-        color: #3730a3;
-    }
-    .act-btn.delete {
-        background: #fff;
-        border-color: #fecdd3;
-        color: #e11d48;
-    }
-    .act-btn.delete:hover {
-        background: #fff1f2;
-        border-color: #fda4af;
-        color: #be123c;
-    }
+
+
+
+
+
+
 
     /* Category Pill */
     .category-pill {
@@ -341,11 +283,11 @@
         gap: 5px;
         padding: 3px 9px;
         border-radius: 6px;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
-        background: #f0fdf4;
-        color: #166534;
-        border: 1px solid #bbf7d0;
+        background: #eef9f8;
+        color: #116a64;
+        border: 1px solid #bceae5;
         white-space: nowrap;
     }
 
@@ -379,13 +321,7 @@
         padding-top: 12px;
         border-top: 1px solid #f1f5f9;
     }
-    .mobile-card-actions .act-btn {
-        flex: 1;
-        height: 38px;
-        justify-content: center;
-        font-size: 12px;
-        border-radius: 8px;
-    }
+    .mobile-card-actions 
 
     /* --- TAMPILAN RESPONSIVE MOBILE TINGKAT TINGGI (< 768px) --- */
     @media (max-width: 767px) {
@@ -410,12 +346,7 @@
             font-size: 12px !important;
             line-height: 1.4;
         }
-        .btn-create-pengeluaran {
-            width: 100% !important;
-            justify-content: center;
-            height: 42px;
-            font-size: 13px !important;
-        }
+        .btn-create-pengeluaran { background: var(--green); color: #ffffff; font-weight: 700; font-size: 12.5px; padding: 10px 20px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: 0 6px 16px rgba(28, 160, 152, 0.25); transition: all 0.18s ease; border: 1.5px solid transparent; white-space: nowrap; }
 
         /* KPI cards: 2 kolom compact berdampingan, bukan numpuk raksasa */
         .kpi-grid-expense {
@@ -432,7 +363,7 @@
             margin-bottom: 8px !important;
         }
         .kpi-title {
-            font-size: 11px !important;
+            font-size: 12px !important;
         }
         .kpi-icon-wrap {
             width: 28px !important;
@@ -449,7 +380,7 @@
             line-height: 1.2 !important;
         }
         .kpi-foot {
-            font-size: 9px !important;
+            font-size: 12px !important;
             line-height: 1.3 !important;
             display: -webkit-box;
             -webkit-line-clamp: 1;
@@ -539,7 +470,7 @@
 
 <div class="pengeluaran-header">
     <div>
-        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">P-13 · MASTER DATA OPERASIONAL</div>
+        <div class="eyebrow" style="color: #1ca098; font-weight: 700; letter-spacing: 1.2px; font-size: 12px; margin-bottom: 4px;">P-13 · MASTER DATA OPERASIONAL</div>
         <h1>Pengeluaran Operasional</h1>
         <p>Kelola, pantau, dan catat riwayat pengeluaran kas operasional bank sampah.</p>
     </div>
@@ -563,14 +494,14 @@
 </div>
 
 @if(session('success'))
-    <div style="margin-bottom: 18px; padding: 12px 18px; background: #ecfdf5; color: #065f46; border-radius: 9px; font-size: 12px; font-weight: 600; border-left: 4px solid #10b981; display: flex; align-items: center; gap: 8px;">
+    <div style="margin-bottom: 18px; padding: 12px 18px; background: #e2f6f4; color: #065f46; border-radius: 999px; font-size: 12px; font-weight: 600; border-left: 4px solid #10b981; display: flex; align-items: center; gap: 8px;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         <span>{{ session('success') }}</span>
     </div>
 @endif
 
 @if(session('error'))
-    <div style="margin-bottom: 18px; padding: 12px 18px; background: #fff1f2; color: #9f1239; border-radius: 9px; font-size: 12px; font-weight: 600; border-left: 4px solid #f43f5e; display: flex; align-items: center; gap: 8px;">
+    <div style="margin-bottom: 18px; padding: 12px 18px; background: #fff1f2; color: #9f1239; border-radius: 999px; font-size: 12px; font-weight: 600; border-left: 4px solid #f43f5e; display: flex; align-items: center; gap: 8px;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
         <span>{{ session('error') }}</span>
     </div>
@@ -589,7 +520,7 @@
             </div>
         </div>
         <div class="kpi-value" style="color: #b45309;">
-            Rp {{ number_format($totalNominal ?? 0, 0, ',', '.') }}
+            Rp&nbsp;{{ number_format($totalNominal ?? 0, 0, ',', '.') }}
         </div>
         <div class="kpi-foot">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Akumulasi pengeluaran kas' }}</div>
         <div class="kpi-accent amber"></div>
@@ -598,7 +529,7 @@
     <article class="kpi-card">
         <div class="kpi-top">
             <span class="kpi-title">Pengeluaran Bulan Ini</span>
-            <div class="kpi-icon-wrap" style="background: #ecfdf5; color: #16865b; border: 1px solid #a7f3d0;">
+            <div class="kpi-icon-wrap" style="background: #e2f6f4; color: #1ca098; border: 1px solid #a7f3d0;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
                     <line x1="16" x2="16" y1="2" y2="6"/>
@@ -607,11 +538,11 @@
                 </svg>
             </div>
         </div>
-        <div class="kpi-value" style="color: #16865b;">
-            Rp {{ number_format($totalBulanIni ?? 0, 0, ',', '.') }}
+        <div class="kpi-value" style="color: #1ca098;">
+            Rp&nbsp;{{ number_format($totalBulanIni ?? 0, 0, ',', '.') }}
         </div>
         <div class="kpi-foot">{{ now()->translatedFormat('F Y') }}</div>
-        <div class="kpi-accent" style="background: #16865b;"></div>
+        <div class="kpi-accent" style="background: #1ca098;"></div>
     </article>
 
     <article class="kpi-card">
@@ -638,14 +569,14 @@
 <div class="data-panel" style="margin-bottom: 20px; padding: 16px 20px;">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
         <h3 style="font: 700 14px 'Manrope', sans-serif; color: #0f172a; margin: 0;">Ringkasan per Kategori</h3>
-        <span style="font-size: 11px; color: #64748b;">{{ !empty($isFiltered) ? 'Berdasarkan filter aktif' : 'Semua periode' }}</span>
+        <span style="font-size: 12px; color: #64748b;">{{ !empty($isFiltered) ? 'Berdasarkan filter aktif' : 'Semua periode' }}</span>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
         @foreach($ringkasanKategori as $katRow)
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px;">
-                <div style="font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px;">{{ $katRow->kategori }}</div>
-                <div style="font: 700 15px 'Manrope', sans-serif; color: #0f172a;">Rp {{ number_format($katRow->total, 0, ',', '.') }}</div>
-                <div style="font-size: 11px; color: #64748b; margin-top: 2px;">{{ $katRow->jumlah }} transaksi</div>
+                <div style="font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">{{ $katRow->kategori }}</div>
+                <div style="font: 700 15px 'Manrope', sans-serif; color: #0f172a;">Rp&nbsp;{{ number_format($katRow->total, 0, ',', '.') }}</div>
+                <div style="font-size: 12px; color: #64748b; margin-top: 2px;">{{ $katRow->jumlah }} transaksi</div>
             </div>
         @endforeach
     </div>
@@ -678,7 +609,7 @@
 
             <div class="date-range-container">
                 <input type="date" name="start_date" value="{{ $startDate }}" title="Tanggal awal">
-                <span style="color: #94a3b8; font-size: 11px;">—</span>
+                <span style="color: #94a3b8; font-size: 12px;">—</span>
                 <input type="date" name="end_date" value="{{ $endDate }}" title="Tanggal akhir">
             </div>
 
@@ -700,7 +631,7 @@
 
     {{-- Desktop Table View --}}
     <div class="table-responsive-desktop">
-        <table class="expense-table">
+        <table class="expense-table table-responsive-cards">
             <colgroup>
                 <col style="width: 16%;">
                 <col style="width: 18%;">
@@ -720,29 +651,29 @@
             <tbody>
                 @forelse($pengeluaran as $item)
                     <tr>
-                        <td>
+                        <td data-label="Tanggal">
                             <strong style="color: #0f172a; font-size: 12px; display: flex; align-items: center; gap: 5px;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color: #64748b;"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                                 {{ \Carbon\Carbon::parse($item->tanggal)->format('d M Y') }}
                             </strong>
-                            <small style="color: #64748b; font-size: 11px; margin-top: 2px;">{{ \Carbon\Carbon::parse($item->tanggal)->diffForHumans() }}</small>
+                            <small style="color: #64748b; font-size: 12px; margin-top: 2px;">{{ \Carbon\Carbon::parse($item->tanggal)->diffForHumans() }}</small>
                         </td>
-                        <td>
+                        <td data-label="Kategori">
                             <span class="category-pill">
                                 {{ $item->kategori }}
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Keterangan" class="col-wrap">
                             <span style="color: #334155; font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45;">
                                 {{ $item->keterangan ?: '—' }}
                             </span>
                         </td>
-                        <td style="text-align: right;">
+                        <td style="text-align: right;" data-label="Nominal">
                             <strong style="color: #e11d48; font-size: 13px; font-family: 'Manrope', sans-serif;">
-                                Rp {{ number_format($item->nominal, 0, ',', '.') }}
+                                Rp&nbsp;{{ number_format($item->nominal, 0, ',', '.') }}
                             </strong>
                         </td>
-                        <td>
+                        <td data-label="Aksi" class="td-actions">
                             <div class="action-group">
                                 <a class="act-btn view" href="{{ route('admin.pengeluaran.show', $item) }}" title="Lihat Detail">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -806,11 +737,11 @@
                 <div class="mobile-card-top">
                     <span class="category-pill">{{ $item->kategori }}</span>
                     <strong style="color: #e11d48; font-size: 14px; font-family: 'Manrope', sans-serif;">
-                        Rp {{ number_format($item->nominal, 0, ',', '.') }}
+                        Rp&nbsp;{{ number_format($item->nominal, 0, ',', '.') }}
                     </strong>
                 </div>
 
-                <div style="font-size: 11px; color: #64748b; display: flex; align-items: center; gap: 5px;">
+                <div style="font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 5px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                     <span>{{ \Carbon\Carbon::parse($item->tanggal)->format('d M Y') }} &bull; {{ \Carbon\Carbon::parse($item->tanggal)->diffForHumans() }}</span>
                 </div>

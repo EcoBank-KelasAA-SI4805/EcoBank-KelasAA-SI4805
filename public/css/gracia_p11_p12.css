@@ -44,7 +44,7 @@ td.empty-table {
     margin: 0 0 2px;
 }
 .data-toolbar p {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     margin: 0;
 }
@@ -85,7 +85,7 @@ td.empty-table {
     align-items: center;
     padding: 3px 10px;
     border-radius: 20px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 .status.success {
@@ -116,7 +116,7 @@ td.empty-table {
 /* Field validation error */
 .field-error {
     color: #e11d48;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     margin-top: 2px;
 }
@@ -136,7 +136,7 @@ td.empty-table {
 }
 .detail-item small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: .6px;
     color: var(--muted);
     font-weight: 700;
@@ -209,7 +209,7 @@ td.empty-table {
 }
 .reward-stat-card small {
     display: block;
-    font-size: 10.5px;
+    font-size: 12px;
     color: #64748b;
     font-weight: 700;
     letter-spacing: 0.4px;
@@ -522,7 +522,7 @@ td.empty-table {
     display: inline-block;
     padding: 3px 9px;
     border-radius: 6px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
 }
 .kategori-pill.cat-transfer {
@@ -545,7 +545,7 @@ td.empty-table {
 }
 .metode-min-box small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #64748b;
     letter-spacing: 0.4px;
@@ -574,7 +574,7 @@ td.empty-table {
 }
 .saldo-banner small {
     display: block;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #065f46;
     letter-spacing: 0.4px;
@@ -624,7 +624,7 @@ td.empty-table {
 }
 .struk-ref small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #64748b;
 }
@@ -647,7 +647,7 @@ td.empty-table {
 .struk-amount-box small {
     display: block;
     width: 100%;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #64748b;
 }
@@ -684,7 +684,7 @@ td.empty-table {
     text-align: center;
 }
 .struk-footer small {
-    font-size: 11px;
+    font-size: 12px;
     color: #64748b;
 }
 .struk-sign-line {
@@ -716,6 +716,25 @@ td.empty-table {
         box-shadow: none;
         max-width: 100%;
     }
+}
+
+
+/* Accessibility & responsive overrides */
+.data-toolbar p,
+.status,
+.field-error,
+.detail-item small,
+.reward-stat-card small,
+.metode-min-box small,
+.saldo-banner small,
+.struk-ref small,
+.struk-amount-box small,
+.struk-footer small {
+    font-size: 12px;
+}
+
+.reward-stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 
 .timeline-wrap {
@@ -867,3 +886,75 @@ td.empty-table {
         grid-template-columns: 1fr;
     }
 }
+
+/* Penyelarasan fitur P-11/P-12/P-16 dengan desain redesign */
+@media (min-width: 768px) {
+    table.tabel-riwayat td[data-label="Catatan"] { white-space: normal; min-width: 150px; }
+    table.tabel-riwayat thead th,
+    table.tabel-riwayat tbody td { padding-left: 12px; padding-right: 12px; }
+
+    table.table-responsive-cards.tanpa-sticky thead th:last-child,
+    table.table-responsive-cards.tanpa-sticky tbody td:last-child:not([colspan]) {
+        position: static;
+        box-shadow: none;
+    }
+    table.tabel-log td:last-child { white-space: normal; min-width: 180px; }
+    table.tabel-log thead th,
+    table.tabel-log tbody td { padding-left: 12px; padding-right: 12px; }
+}
+
+/* Daftar penarikan: tombol aksi tetap satu baris */
+@media (min-width: 768px) {
+    table.tabel-penarikan thead th,
+    table.tabel-penarikan tbody td { padding-left: 10px; padding-right: 10px; }
+    table.tabel-penarikan td[data-label="Metode"] { white-space: normal; }
+    table.tabel-penarikan .act-btn.status-activate { min-width: 0; }
+}
+/* Layar sedang: tombol aksi jadi ikon saja */
+@media (min-width: 768px) and (max-width: 1439.98px) {
+    table.tabel-penarikan .act-btn { width: 34px; min-width: 0; padding: 0; }
+    table.tabel-penarikan .act-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 767.98px) {
+    .heading-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .heading-actions > * { justify-content: center; text-align: center; min-height: 44px; }
+    .heading-actions > .btn-primary:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .toolbar-actions { width: 100%; }
+    .toolbar-actions > * { flex: 1 1 100%; width: 100%; min-height: 44px; justify-content: center; }
+    .bulk-bar { flex-direction: column; align-items: stretch; padding: 12px 16px; }
+    .bulk-bar-actions > * { flex: 1 1 100%; width: 100%; min-height: 44px; justify-content: center; }
+    table.tabel-penarikan td[data-label="Pilih"]:not(:has(input)) { display: none; }
+}
+
+/* Kartu tabel di HP: nama dan deskripsi ditumpuk, angka tidak terpisah */
+@media (max-width: 767.98px) {
+    table.table-responsive-cards td[data-label="Nama Reward"],
+    table.table-responsive-cards td[data-label="Nama Metode"],
+    table.table-responsive-cards td[data-label="Metode"] { flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
+    table.table-responsive-cards td[data-label="Poin Dibutuhkan"] { justify-content: flex-end; gap: 4px; }
+    table.table-responsive-cards td[data-label="Poin Dibutuhkan"]::before { margin-right: auto; }
+}
+@media (max-width: 767.98px) {
+    .aksi-detail > form { flex: 1 1 100%; }
+    .aksi-detail .btn { width: 100%; min-height: 44px; justify-content: center; }
+}
+
+/* Semua lebar layar: tabel muat tanpa tertutup kolom Aksi */
+@media (min-width: 768px) and (max-width: 1599.98px) {
+    table.table-responsive-cards thead th,
+    table.table-responsive-cards tbody td { padding-left: 7px; padding-right: 7px; white-space: normal; }
+    table.table-responsive-cards .action-group { gap: 4px; }
+}
+/* Di bawah 1440px tombol aksi jadi ikon saja agar kolom lain tidak tertutup */
+@media (min-width: 768px) and (max-width: 1439.98px) {
+    table.table-responsive-cards .act-btn:has(svg) { width: 34px; min-width: 0; padding: 0; }
+    table.table-responsive-cards .act-btn:has(svg) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 359.98px) {
+    .heading-actions { grid-template-columns: 1fr; }
+}
+@media screen and (max-width: 480px) {
+    table.struk-table { min-width: 0; }
+    table.struk-table th, table.struk-table td { white-space: normal; padding-left: 4px; padding-right: 4px; overflow-wrap: break-word; }
+}
+

@@ -1,36 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Penjualan ke Pengepul · EcoBank')
+@section('title', 'Penjualan ke Pengepul')
 @section('breadcrumb', 'Penjualan ke Pengepul')
 
 @section('content')
 <style>
-    .penjualan-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-    .penjualan-header h1 { font: 800 26px/1.25 'Manrope', sans-serif; color: #0f172a; margin: 0 0 6px; letter-spacing: -0.5px; }
-    .penjualan-header p { font-size: 13px; color: #64748b; margin: 0; max-width: 620px; line-height: 1.5; }
-    .btn-create-penjualan { background: #16865b; color: #ffffff; font-weight: 600; font-size: 12px; padding: 10px 18px; border-radius: 9px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: 0 4px 14px rgba(22, 134, 91, 0.22); transition: all 0.2s ease; border: 1px solid #147952; white-space: nowrap; }
-    .btn-create-penjualan:hover { background: #116c49; transform: translateY(-1px); color: #ffffff; }
-    .kpi-grid-sales { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); position: relative; overflow: hidden; }
-    .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .kpi-title { font-size: 12px; font-weight: 600; color: #64748b; }
-    .kpi-value { font: 800 24px/1.1 'Manrope', sans-serif; color: #0f172a; margin-bottom: 6px; }
-    .kpi-foot { font-size: 11px; color: #64748b; }
-    .kpi-accent { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; }
-    .data-panel { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); overflow: hidden; }
-    .filter-bar { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    .filter-bar-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .filter-bar-form input, .filter-bar-form select { height: 38px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; font-size: 12px; color: #0f172a; background: #ffffff; }
-    .btn-filter { height: 38px; padding: 0 14px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 600; font-size: 12px; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-    .sales-table { width: 100%; border-collapse: collapse; }
-    .sales-table thead th { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 16px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; text-align: left; }
-    .sales-table tbody td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 12px; color: #334155; vertical-align: middle; }
-    .pill-jenis { display: inline-flex; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
-    .act-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; cursor: pointer; }
-    .act-btn.edit { background: #eef2ff; border-color: #e0e7ff; color: #4338ca; }
-    .act-btn.delete { background: #ffffff; border-color: #fecdd3; color: #e11d48; }
-    .mobile-cards { display: none; padding: 12px; gap: 12px; flex-direction: column; }
-    .mobile-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .kpi-grid-sales { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .pill-jenis { display: inline-flex; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-border); }
+    .mobile-cards { display: none; padding: 14px; gap: 12px; flex-direction: column; }
+    .mobile-card { background: #ffffff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm); }
     @media (max-width: 767px) {
         .kpi-grid-sales { grid-template-columns: 1fr; }
         .desktop-table { display: none; }
@@ -38,59 +16,75 @@
     }
 </style>
 
-<div class="penjualan-header">
+<div class="page-heading">
     <div>
-        <div style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">P-17 · TRANSAKSI PENJUALAN</div>
+        <div class="eyebrow">P-17 · TRANSAKSI PENJUALAN</div>
         <h1>Penjualan ke Pengepul</h1>
         <p>Catat transaksi penjualan sampah terkumpul ke pengepul, pantau total pendapatan, dan sesuaikan stok gudang secara otomatis.</p>
     </div>
-    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <a class="act-btn" style="height: 38px; padding: 0 14px; font-size: 12px;" href="{{ route('admin.penjualan.export-csv', request()->query()) }}">Export CSV</a>
-        <a class="act-btn" style="height: 38px; padding: 0 14px; font-size: 12px;" href="{{ route('admin.penjualan.cetak', request()->query()) }}" target="_blank">Cetak Laporan</a>
-        <a class="btn-create-penjualan" href="{{ route('admin.penjualan.create') }}">
-            <span>+ Catat Penjualan</span>
+    <div class="heading-actions">
+        <a class="btn btn-outline" href="{{ route('admin.penjualan.export-csv', request()->query()) }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Export CSV</span>
+        </a>
+        <a class="btn btn-outline" href="{{ route('admin.penjualan.cetak', request()->query()) }}" target="_blank">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>Cetak Laporan</span>
+        </a>
+        <a class="btn btn-primary" href="{{ route('admin.penjualan.create') }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Catat Penjualan</span>
         </a>
     </div>
 </div>
 
-@if(session('success'))
-    <div style="margin-bottom: 18px; padding: 12px 18px; background: #ecfdf5; color: #065f46; border-radius: 9px; font-size: 12px; font-weight: 600; border-left: 4px solid #10b981;">
-        {{ session('success') }}
-    </div>
-@endif
-
 <div class="kpi-grid-sales">
-    <article class="kpi-card">
-        <div class="kpi-top"><span class="kpi-title">Total Pendapatan</span></div>
-        <div class="kpi-value" style="color: #16865b;">Rp {{ number_format($totalPendapatan ?? 0, 0, ',', '.') }}</div>
-        <div class="kpi-foot">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Akumulasi pendapatan penjualan' }}</div>
-        <div class="kpi-accent" style="background: #16865b;"></div>
+    <article class="stat-card">
+        <div class="stat-top">
+            <span>TOTAL PENDAPATAN</span>
+            <div class="stat-icon green">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+        </div>
+        <div class="stat-value" style="color: var(--green-dark);">Rp&nbsp;{{ number_format($totalPendapatan ?? 0, 0, ',', '.') }}</div>
+        <div class="stat-foot neutral">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Akumulasi pendapatan penjualan' }}</div>
+        <div class="stat-accent" style="background: var(--green);"></div>
     </article>
 
-    <article class="kpi-card">
-        <div class="kpi-top"><span class="kpi-title">Total Berat Terjual</span></div>
-        <div class="kpi-value">{{ number_format($totalBerat ?? 0, 2, ',', '.') }} <small style="font-size: 12px; color: #64748b;">kg</small></div>
-        <div class="kpi-foot">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Total sampah terjual ke pengepul' }}</div>
-        <div class="kpi-accent" style="background: #f59e0b;"></div>
+    <article class="stat-card">
+        <div class="stat-top">
+            <span>TOTAL BERAT TERJUAL</span>
+            <div class="stat-icon orange">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ number_format($totalBerat ?? 0, 2, ',', '.') }} <small>kg</small></div>
+        <div class="stat-foot neutral">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Total sampah terjual ke pengepul' }}</div>
+        <div class="stat-accent" style="background: #f59e0b;"></div>
     </article>
 
-    <article class="kpi-card">
-        <div class="kpi-top"><span class="kpi-title">Total Transaksi</span></div>
-        <div class="kpi-value">{{ $totalTransaksi ?? 0 }} <small style="font-size: 12px; color: #64748b;">transaksi</small></div>
-        <div class="kpi-foot">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Tercatat resmi di sistem' }}</div>
-        <div class="kpi-accent" style="background: #3b82f6;"></div>
+    <article class="stat-card">
+        <div class="stat-top">
+            <span>TOTAL TRANSAKSI</span>
+            <div class="stat-icon blue">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ $totalTransaksi ?? 0 }} <small>transaksi</small></div>
+        <div class="stat-foot neutral">{{ !empty($isFiltered) ? 'Sesuai filter aktif' : 'Tercatat resmi di sistem' }}</div>
+        <div class="stat-accent" style="background: #3b82f6;"></div>
     </article>
 </div>
 
-<div class="data-panel">
-    <div class="filter-bar">
+<div class="panel">
+    <div class="data-toolbar">
         <div>
-            <h3 style="font: 700 15px 'Manrope', sans-serif; color: #0f172a; margin: 0 0 2px;">Daftar Penjualan</h3>
-            <p style="font-size: 11px; color: #64748b; margin: 0;">{{ $penjualan->total() }} transaksi ditemukan</p>
+            <h3>Daftar Penjualan</h3>
+            <p>{{ $penjualan->total() }} transaksi ditemukan</p>
         </div>
 
-        <form class="filter-bar-form" method="GET" action="{{ route('admin.penjualan.index') }}">
-            <input type="search" name="q" value="{{ $q }}" placeholder="Cari pengepul / jenis / catatan...">
+        <form class="toolbar-actions" method="GET" action="{{ route('admin.penjualan.index') }}">
+            <input class="data-search" type="search" name="q" value="{{ $q }}" placeholder="Cari pengepul / jenis..." style="width: 190px;">
             <select name="pengepul_id">
                 <option value="Semua">Semua Pengepul</option>
                 @foreach($daftarPengepul as $p)
@@ -103,51 +97,66 @@
                     <option value="{{ $j->id }}" {{ (string) $jenisSampahId === (string) $j->id ? 'selected' : '' }}>{{ $j->nama_jenis }}</option>
                 @endforeach
             </select>
-            <input type="date" name="start_date" value="{{ $startDate }}" title="Tanggal awal">
-            <input type="date" name="end_date" value="{{ $endDate }}" title="Tanggal akhir">
-            <button class="btn-filter" type="submit">Filter</button>
+            <input class="date-input" type="date" name="start_date" value="{{ $startDate }}" title="Tanggal awal">
+            <input class="date-input" type="date" name="end_date" value="{{ $endDate }}" title="Tanggal akhir">
+            <button class="btn btn-outline" type="submit">Filter</button>
             @if(!empty($isFiltered))
-                <a class="btn-filter" href="{{ route('admin.penjualan.index') }}">Reset</a>
+                <a class="btn btn-outline" href="{{ route('admin.penjualan.index') }}">Reset</a>
             @endif
         </form>
     </div>
 
-    <div class="desktop-table" style="overflow-x: auto;">
-        <table class="sales-table">
+    <div class="desktop-table table-scroll">
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
-                    <th>Tanggal</th>
-                    <th>Pengepul</th>
-                    <th>Jenis Sampah</th>
-                    <th style="text-align: right;">Berat</th>
-                    <th style="text-align: right;">Harga/kg</th>
-                    <th style="text-align: right;">Total Pendapatan</th>
-                    <th style="text-align: right;">Aksi</th>
+                    <th>TANGGAL</th>
+                    <th>PENGEPUL</th>
+                    <th>JENIS SAMPAH</th>
+                    <th style="text-align: right;">BERAT</th>
+                    <th style="text-align: right;">HARGA/KG</th>
+                    <th style="text-align: right;">TOTAL PENDAPATAN</th>
+                    <th style="text-align: right;">AKSI</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($penjualan as $item)
                     <tr>
-                        <td><strong>{{ \Carbon\Carbon::parse($item->tanggal_penjualan)->format('d M Y') }}</strong></td>
-                        <td>{{ $item->pengepul->nama ?? '—' }}</td>
-                        <td><span class="pill-jenis">{{ $item->jenisSampah->nama_jenis ?? '—' }}</span></td>
-                        <td style="text-align: right;">{{ number_format($item->berat_kg, 2, ',', '.') }} kg</td>
-                        <td style="text-align: right;">Rp {{ number_format($item->harga_jual_per_kg, 0, ',', '.') }}</td>
-                        <td style="text-align: right;"><strong style="color: #16865b;">Rp {{ number_format($item->total_pendapatan, 0, ',', '.') }}</strong></td>
-                        <td style="text-align: right; white-space: nowrap;">
-                            <a class="act-btn" href="{{ route('admin.penjualan.show', $item) }}">Detail</a>
-                            <a class="act-btn edit" href="{{ route('admin.penjualan.edit', $item) }}">Edit</a>
-                            <form method="POST" action="{{ route('admin.penjualan.destroy', $item) }}" onsubmit="return confirm('Hapus penjualan ini? Stok gudang akan dikembalikan otomatis.')" style="display: inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button class="act-btn delete" type="submit">Hapus</button>
-                            </form>
+                        <td data-label="Tanggal"><strong>{{ \Carbon\Carbon::parse($item->tanggal_penjualan)->format('d M Y') }}</strong></td>
+                        <td data-label="Pengepul">{{ $item->pengepul->nama ?? '—' }}</td>
+                        <td data-label="Jenis Sampah"><span class="pill-jenis">{{ $item->jenisSampah->nama_jenis ?? '—' }}</span></td>
+                        <td style="text-align: right;" data-label="Berat">{{ number_format($item->berat_kg, 2, ',', '.') }} kg</td>
+                        <td style="text-align: right;" data-label="Harga/KG">Rp&nbsp;{{ number_format($item->harga_jual_per_kg, 0, ',', '.') }}</td>
+                        <td style="text-align: right;" data-label="Total Pendapatan"><strong style="color: var(--green-dark);">Rp&nbsp;{{ number_format($item->total_pendapatan, 0, ',', '.') }}</strong></td>
+                        <td data-label="Aksi" class="td-actions">
+                            <div class="action-group">
+                                <a class="act-btn view" href="{{ route('admin.penjualan.show', $item) }}" title="Detail">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span>Detail</span>
+                                </a>
+                                <a class="act-btn edit" href="{{ route('admin.penjualan.edit', $item) }}" title="Edit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                                    <span>Edit</span>
+                                </a>
+                                <form method="POST" action="{{ route('admin.penjualan.destroy', $item) }}" onsubmit="return confirm('Hapus penjualan ini? Stok gudang akan dikembalikan otomatis.')" style="margin:0;display:inline-flex;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="act-btn delete" type="submit" title="Hapus">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                        <span>Hapus</span>
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" style="text-align: center; padding: 40px; color: #64748b;">
-                            Belum ada data penjualan ke pengepul.
+                        <td colspan="7" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada data penjualan ke pengepul.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.penjualan.create') }}">+ Tambah Data</a>
+                            </div>
                         </td>
                     </tr>
                 @endforelse
@@ -160,32 +169,39 @@
             <div class="mobile-card">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span class="pill-jenis">{{ $item->jenisSampah->nama_jenis ?? '—' }}</span>
-                    <strong style="color: #16865b;">Rp {{ number_format($item->total_pendapatan, 0, ',', '.') }}</strong>
+                    <strong style="color: var(--green-dark);">Rp&nbsp;{{ number_format($item->total_pendapatan, 0, ',', '.') }}</strong>
                 </div>
-                <div style="font-size: 12px; color: #0f172a; font-weight: 600;">{{ $item->pengepul->nama ?? '—' }}</div>
-                <div style="font-size: 11px; color: #64748b;">
+                <div style="font-size: 13px; color: var(--ink); font-weight: 700;">{{ $item->pengepul->nama ?? '—' }}</div>
+                <div style="font-size: 12px; color: var(--muted);">
                     {{ \Carbon\Carbon::parse($item->tanggal_penjualan)->format('d M Y') }} &bull;
-                    {{ number_format($item->berat_kg, 2, ',', '.') }} kg &times; Rp {{ number_format($item->harga_jual_per_kg, 0, ',', '.') }}
+                    {{ number_format($item->berat_kg, 2, ',', '.') }} kg &times; Rp&nbsp;{{ number_format($item->harga_jual_per_kg, 0, ',', '.') }}
                 </div>
-                <div style="display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9;">
-                    <a class="act-btn" style="flex: 1; justify-content: center;" href="{{ route('admin.penjualan.show', $item) }}">Detail</a>
-                    <a class="act-btn edit" style="flex: 1; justify-content: center;" href="{{ route('admin.penjualan.edit', $item) }}">Edit</a>
-                    <form method="POST" action="{{ route('admin.penjualan.destroy', $item) }}" onsubmit="return confirm('Hapus penjualan ini? Stok gudang akan dikembalikan otomatis.')" style="flex: 1; display: flex;">
+                <div class="action-group" style="padding-top: 8px; border-top: 1px solid var(--line-subtle);">
+                    <a class="act-btn view" style="flex: 1;" href="{{ route('admin.penjualan.show', $item) }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span>Detail</span>
+                    </a>
+                    <a class="act-btn edit" style="flex: 1;" href="{{ route('admin.penjualan.edit', $item) }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                        <span>Edit</span>
+                    </a>
+                    <form method="POST" action="{{ route('admin.penjualan.destroy', $item) }}" onsubmit="return confirm('Hapus penjualan ini? Stok gudang akan dikembalikan otomatis.')" style="flex: 1; display: flex; margin: 0;">
                         @csrf
                         @method('DELETE')
-                        <button class="act-btn delete" style="width: 100%; justify-content: center;" type="submit">Hapus</button>
+                        <button class="act-btn delete" style="width: 100%;" type="submit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            <span>Hapus</span>
+                        </button>
                     </form>
                 </div>
             </div>
         @empty
-            <div style="text-align: center; padding: 32px; color: #64748b;">Belum ada data penjualan ke pengepul.</div>
+            <div class="empty-table">Belum ada data penjualan ke pengepul.</div>
         @endforelse
     </div>
 
     @if($penjualan->hasPages())
-        <div style="padding: 14px 20px; border-top: 1px solid #f1f5f9;">
-            {{ $penjualan->links() }}
-        </div>
+        <div class="table-bottom">{{ $penjualan->links() }}</div>
     @endif
 </div>
 @endsection

@@ -9,12 +9,13 @@
 @section('content')
 <div class="page-heading">
     <div>
+        <div class="eyebrow">PENARIKAN · ANALITIK</div>
         <h1>Analitik Penarikan Saldo</h1>
         <p>Ringkasan tren pencairan dana, rasio persetujuan, dan distribusi metode pembayaran.</p>
     </div>
     <div class="heading-actions">
         <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.index') }}">Kembali ke Daftar</a>
-        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.export-csv') }}">Export CSV</a>
+        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.export-csv') }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg><span>Export CSV</span></a>
     </div>
 </div>
 
@@ -94,7 +95,7 @@
         </div>
     </div>
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards tanpa-sticky">
             <thead>
                 <tr>
                     <th>Nasabah</th>
@@ -106,7 +107,7 @@
             <tbody>
                 @forelse($topNasabah as $row)
                     <tr>
-                        <td>
+                        <td data-label="Nasabah">
                             @if($row->nasabah)
                                 <a href="{{ route('admin.penarikan-saldo.nasabah', $row->nasabah) }}" style="color:#0f172a;font-weight:700;text-decoration:none;">
                                     {{ $row->nasabah->nama }}
@@ -115,9 +116,9 @@
                                 -
                             @endif
                         </td>
-                        <td>{{ $row->nasabah?->nik ?: '-' }}</td>
-                        <td>{{ $row->jumlah_transaksi }} transaksi</td>
-                        <td class="align-right"><strong>Rp {{ number_format((float) $row->total_nominal, 0, ',', '.') }}</strong></td>
+                        <td data-label="NIK">{{ $row->nasabah?->nik ?: '-' }}</td>
+                        <td data-label="Jumlah Transaksi">{{ $row->jumlah_transaksi }} transaksi</td>
+                        <td data-label="Total Dicairkan" class="align-right"><strong>Rp {{ number_format((float) $row->total_nominal, 0, ',', '.') }}</strong></td>
                     </tr>
                 @empty
                     <tr>
@@ -131,6 +132,7 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof Chart === 'undefined') return;
@@ -144,8 +146,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Nominal Dicairkan (Rp)',
                     data: @json($trenNominal),
-                    backgroundColor: 'rgba(22, 134, 91, 0.2)',
-                    borderColor: '#16865b',
+                    backgroundColor: 'rgba(28, 160, 152, 0.22)',
+                    borderColor: '#1ca098',
                     borderWidth: 2,
                     borderRadius: 6
                 }]
@@ -169,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 labels: @json($komposisiLabels),
                 datasets: [{
                     data: @json($komposisiNominal),
-                    backgroundColor: ['#16865b', '#2563eb', '#7c3aed'],
+                    backgroundColor: ['#1ca098', '#2f6fdb', '#7c5cdb'],
                     borderWidth: 0
                 }]
             },

@@ -68,7 +68,7 @@
 
 <div class="page-heading">
     <div>
-        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">DETAIL PENGUMUMAN</div>
+        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 12px; margin-bottom: 4px;">DETAIL PENGUMUMAN</div>
         <h1 style="font: 800 24px/1.3 'Manrope', sans-serif; color: #0f172a; margin: 0 0 4px;">Detail Pengumuman</h1>
         <p style="font-size: 12px; color: #64748b; margin: 0;">Pratinjau konten pengumuman resmi bank sampah.</p>
     </div>
@@ -100,12 +100,12 @@
         <div class="detail-meta-bar">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 @if($isTayang)
-                    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
                         <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span>
                         <span>Sedang Tayang</span>
                     </span>
                 @else
-                    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; background: #fffbeb; color: #b45309; border: 1px solid #fde68a;">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: #fffbeb; color: #b45309; border: 1px solid #fde68a;">
                         <span style="width: 6px; height: 6px; border-radius: 50%; background: #f59e0b;"></span>
                         <span>Terjadwal</span>
                     </span>
@@ -117,7 +117,7 @@
                 </span>
             </div>
 
-            <span style="font-size: 11px; color: #94a3b8; display: inline-flex; align-items: center; gap: 4px;">
+            <span style="font-size: 12px; color: #94a3b8; display: inline-flex; align-items: center; gap: 4px;">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
                 Dibuat: {{ $pengumuman->created_at ? $pengumuman->created_at->format('d M Y, H:i') : '—' }}
             </span>

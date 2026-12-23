@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ExportsCsv;
+use App\Http\Controllers\Concerns\ReadsFilters;
 use App\Http\Requests\PenarikanSaldoRequest;
 use App\Models\MetodePenarikan;
 use App\Models\Nasabah;
 use App\Models\PenarikanSaldo;
-use App\Models\PenarikanSaldoLog;
 use App\Services\PenarikanSaldoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 class PenarikanSaldoController extends Controller
 {
     use ExportsCsv;
+    use ReadsFilters;
 
     public function __construct(
         private readonly PenarikanSaldoService $service
@@ -22,10 +23,7 @@ class PenarikanSaldoController extends Controller
 
     public function index(Request $request)
     {
-        $status = $request->string('status')->trim()->toString();
-        $q = $request->string('q')->trim()->toString();
-        $dariTanggal = $request->string('dari_tanggal')->trim()->toString();
-        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
+        [$status, $q, $dariTanggal, $sampaiTanggal] = $this->filterTeks($request, 'status', 'q', 'dari_tanggal', 'sampai_tanggal');
 
         $penarikan = $this->buildAdminQuery($request)
             ->latest('id')
@@ -71,10 +69,7 @@ class PenarikanSaldoController extends Controller
 
     public function cetakLaporan(Request $request)
     {
-        $status = $request->string('status')->trim()->toString();
-        $q = $request->string('q')->trim()->toString();
-        $dariTanggal = $request->string('dari_tanggal')->trim()->toString();
-        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
+        [$status, $q, $dariTanggal, $sampaiTanggal] = $this->filterTeks($request, 'status', 'q', 'dari_tanggal', 'sampai_tanggal');
 
         $items = $this->buildAdminQuery($request)->latest('id')->get();
         $totalNominal = (float) $items->sum('jumlah');
@@ -150,60 +145,6 @@ class PenarikanSaldoController extends Controller
             'totalDicairkan',
             'totalDiajukan'
         ));
-    }
-
-    public function logAktivitas(Request $request)
-    {
-        $status = $request->string('status')->trim()->toString();
-        $q = $request->string('q')->trim()->toString();
-        $dariTanggal = $request->string('dari_tanggal')->trim()->toString();
-        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
-
-        $logs = PenarikanSaldoLog::with(['penarikanSaldo.nasabah', 'penarikanSaldo.metodePenarikan', 'diubahOleh'])
-            ->filterStatusBaru($status)
-            ->cari($q)
-            ->filterTanggal($dariTanggal, $sampaiTanggal)
-            ->latest('id')
-            ->paginate(15);
-        $logs->withQueryString();
-
-        $totalLog = PenarikanSaldoLog::count();
-        $totalDisetujui = PenarikanSaldoLog::where('status_baru', 'disetujui')->count();
-        $totalSelesai = PenarikanSaldoLog::where('status_baru', 'selesai')->count();
-        $totalDitolak = PenarikanSaldoLog::where('status_baru', 'ditolak')->count();
-
-        return view('admin.penarikan-saldo.logs', compact(
-            'logs',
-            'status',
-            'q',
-            'dariTanggal',
-            'sampaiTanggal',
-            'totalLog',
-            'totalDisetujui',
-            'totalSelesai',
-            'totalDitolak'
-        ));
-    }
-
-    public function exportLogCsv(Request $request)
-    {
-        $status = $request->string('status')->trim()->toString();
-        $q = $request->string('q')->trim()->toString();
-        $dariTanggal = $request->string('dari_tanggal')->trim()->toString();
-        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
-
-        $rows = PenarikanSaldoLog::with(['penarikanSaldo.nasabah', 'diubahOleh'])
-            ->filterStatusBaru($status)
-            ->cari($q)
-            ->filterTanggal($dariTanggal, $sampaiTanggal)
-            ->latest('id')
-            ->get();
-
-        return $this->streamCsvDownload(
-            'audit-log-penarikan-saldo',
-            ['No', 'Waktu', 'ID Pengajuan', 'Nasabah', 'Status Lama', 'Status Baru', 'Diubah Oleh', 'Catatan'],
-            $rows
-        );
     }
 
     public function create()
@@ -313,128 +254,13 @@ class PenarikanSaldoController extends Controller
             ->with('success', 'Pengajuan penarikan berhasil dibatalkan.');
     }
 
-    public function nasabahIndex(Request $request)
-    {
-        $nasabah = Auth::user();
-        $status = $request->string('status')->trim()->toString();
-        $dariTanggal = $request->string('dari_tanggal')->trim()->toString();
-        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
-
-        $penarikan = PenarikanSaldo::with('metodePenarikan')
-            ->where('nasabah_id', $nasabah->id)
-            ->filterStatus($status)
-            ->filterTanggal($dariTanggal, $sampaiTanggal)
-            ->latest('id')
-            ->paginate(10);
-        $penarikan->withQueryString();
-
-        $totalMenunggu = PenarikanSaldo::where('nasabah_id', $nasabah->id)->where('status', 'diajukan')->count();
-        $totalDicairkan = (float) PenarikanSaldo::where('nasabah_id', $nasabah->id)->where('status', 'selesai')->sum('jumlah');
-
-        return view('penarikan-saldo.index', compact(
-            'nasabah',
-            'penarikan',
-            'status',
-            'dariTanggal',
-            'sampaiTanggal',
-            'totalMenunggu',
-            'totalDicairkan'
-        ));
-    }
-
-    public function nasabahCreate()
-    {
-        $nasabah = Auth::user();
-        $metodeList = MetodePenarikan::where('status_aktif', true)->orderBy('minimal_tarik')->get();
-
-        return view('penarikan-saldo.form', compact('nasabah', 'metodeList'));
-    }
-
-    public function nasabahStore(PenarikanSaldoRequest $request)
-    {
-        $nasabah = Auth::user();
-        $result = $this->service->ajukan($nasabah, $request->validated(), $nasabah->id);
-
-        if ($result['error'] !== null) {
-            return back()->withInput()->withErrors(['jumlah' => $result['error']]);
-        }
-
-        return redirect()->route('penarikan-saldo.public')
-            ->with('success', 'Pengajuan penarikan saldo berhasil dikirim dan menunggu verifikasi petugas.');
-    }
-
-    public function nasabahShow(PenarikanSaldo $penarikanSaldo)
-    {
-        abort_if($penarikanSaldo->nasabah_id !== Auth::id(), 403, 'Anda tidak berhak melihat pengajuan milik nasabah lain.');
-
-        $penarikanSaldo->load(['metodePenarikan', 'logs.diubahOleh']);
-
-        return view('penarikan-saldo.show', [
-            'nasabah'        => Auth::user(),
-            'penarikanSaldo' => $penarikanSaldo,
-        ]);
-    }
-
-    public function nasabahCetakStruk(PenarikanSaldo $penarikanSaldo)
-    {
-        abort_if($penarikanSaldo->nasabah_id !== Auth::id(), 403, 'Anda tidak berhak mencetak struk milik nasabah lain.');
-
-        $penarikanSaldo->load(['nasabah', 'metodePenarikan']);
-
-        return view('penarikan-saldo.struk', [
-            'penarikanSaldo' => $penarikanSaldo,
-            'backUrl'        => route('penarikan-saldo.public.show', $penarikanSaldo),
-        ]);
-    }
-
-    public function nasabahCetakRiwayat(Request $request)
-    {
-        $nasabah = Auth::user();
-        $status = $request->string('status')->trim()->toString();
-        $dariTanggal = $request->string('dari_tanggal')->trim()->toString();
-        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
-
-        $items = PenarikanSaldo::with('metodePenarikan')
-            ->where('nasabah_id', $nasabah->id)
-            ->filterStatus($status)
-            ->filterTanggal($dariTanggal, $sampaiTanggal)
-            ->latest('id')
-            ->get();
-
-        $totalDicairkan = (float) $items->where('status', 'selesai')->sum('jumlah');
-
-        return view('penarikan-saldo.cetak-riwayat', compact(
-            'nasabah',
-            'items',
-            'status',
-            'dariTanggal',
-            'sampaiTanggal',
-            'totalDicairkan'
-        ));
-    }
-
-    public function nasabahDestroy(PenarikanSaldo $penarikanSaldo)
-    {
-        abort_if($penarikanSaldo->nasabah_id !== Auth::id(), 403, 'Anda tidak berhak membatalkan pengajuan milik nasabah lain.');
-
-        if (!$this->service->batalkan($penarikanSaldo)) {
-            return back()->with('error', 'Hanya pengajuan dengan status "Diajukan" yang dapat dibatalkan.');
-        }
-
-        return redirect()->route('penarikan-saldo.public')
-            ->with('success', 'Pengajuan penarikan saldo berhasil dibatalkan.');
-    }
-
     private function buildAdminQuery(Request $request)
     {
-        $status = $request->string('status')->trim()->toString();
-        $q = $request->string('q')->trim()->toString();
-        $dariTanggal = $request->string('dari_tanggal')->trim()->toString();
-        $sampaiTanggal = $request->string('sampai_tanggal')->trim()->toString();
+        [$status, $q, $dariTanggal, $sampaiTanggal] = $this->filterTeks($request, 'status', 'q', 'dari_tanggal', 'sampai_tanggal');
 
         return PenarikanSaldo::with(['nasabah', 'metodePenarikan'])
             ->filterStatus($status)
             ->cari($q)
             ->filterTanggal($dariTanggal, $sampaiTanggal);
     }
-}
+}

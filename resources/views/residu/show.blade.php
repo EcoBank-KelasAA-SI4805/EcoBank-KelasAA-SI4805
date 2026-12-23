@@ -51,11 +51,11 @@
         </div>
         <div class="detail-item">
             <small>TARIF BIAYA PER KG</small>
-            <strong>Rp {{ number_format($residu->biaya_per_kg, 0, ',', '.') }}</strong>
+            <strong>Rp&nbsp;{{ number_format($residu->biaya_per_kg, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item" style="grid-column: 1 / -1; background: #f8fafc; padding: 14px 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
             <small style="font-weight: 700; color: #64748b;">TOTAL BIAYA PENANGANAN</small>
-            <strong style="color: #16865b; font-size: 22px; display: block; margin-top: 4px;">Rp {{ number_format($residu->total_biaya, 0, ',', '.') }}</strong>
+            <strong style="color: #16865b; font-size: 22px; display: block; margin-top: 4px;">Rp&nbsp;{{ number_format($residu->total_biaya, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
             <small>DICATAT PADA</small>

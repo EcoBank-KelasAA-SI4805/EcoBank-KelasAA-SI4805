@@ -14,8 +14,8 @@
 
 <div class="panel" style="padding:28px; max-width:820px;">
     <div style="background:#f8fafc; border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px; margin-bottom:20px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-        <div><small style="font-size:10.5px; color:#64748b; font-weight:700;">STOK MENURUT SISTEM</small><strong id="stokSistem" data-nilai="{{ $stokSistem }}" style="font-size:20px; display:block;">{{ number_format($stokSistem, 2, ',', '.') }} kg</strong></div>
-        <div style="text-align:right;"><small style="font-size:10.5px; color:#64748b; font-weight:700;">PERKIRAAN SELISIH</small><strong id="selisih" style="font-size:20px; display:block; color:#64748b;">—</strong></div>
+        <div><small style="font-size:12px; color:#64748b; font-weight:700;">STOK MENURUT SISTEM</small><strong id="stokSistem" data-nilai="{{ $stokSistem }}" style="font-size:20px; display:block;">{{ number_format($stokSistem, 2, ',', '.') }} kg</strong></div>
+        <div style="text-align:right;"><small style="font-size:12px; color:#64748b; font-weight:700;">PERKIRAAN SELISIH</small><strong id="selisih" style="font-size:20px; display:block; color:#64748b;">—</strong></div>
     </div>
 
     <form method="POST" action="{{ route('admin.stok.opname.update', $jenisSampah) }}">
@@ -25,19 +25,19 @@
             <label class="form-field">
                 Stok Fisik Hasil Timbang (kg) <span style="color:#ef4444;">*</span>
                 <input type="number" id="stokFisik" name="stok_fisik" value="{{ old('stok_fisik') }}" step="0.01" min="0" max="99999.99" required placeholder="Contoh: 48.75">
-                @error('stok_fisik')<small style="color:#ef4444; font-size:11px;">{{ $message }}</small>@enderror
+                @error('stok_fisik')<small style="color:#ef4444; font-size:12px;">{{ $message }}</small>@enderror
             </label>
 
             <label class="form-field">
                 Tanggal Opname <span style="color:#ef4444;">*</span>
                 <input type="date" name="tanggal" value="{{ old('tanggal', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required>
-                @error('tanggal')<small style="color:#ef4444; font-size:11px;">{{ $message }}</small>@enderror
+                @error('tanggal')<small style="color:#ef4444; font-size:12px;">{{ $message }}</small>@enderror
             </label>
 
             <label class="form-field full">
                 Alasan / Keterangan <span style="color:#ef4444;">*</span>
                 <textarea name="alasan" required maxlength="255" placeholder="Contoh: Opname akhir bulan, susut karena kadar air berkurang">{{ old('alasan') }}</textarea>
-                @error('alasan')<small style="color:#ef4444; font-size:11px;">{{ $message }}</small>@enderror
+                @error('alasan')<small style="color:#ef4444; font-size:12px;">{{ $message }}</small>@enderror
             </label>
         </div>
 

@@ -36,37 +36,37 @@
 
         <div class="form-grid">
             <label class="form-field">
-                Nasabah <span style="color:#ef4444;">*</span>
-                @if($isEdit)
-                    <input type="text" value="{{ $setoran->nasabah?->nama }}" disabled>
+                <span class="field-title">Nasabah <span class="req" aria-hidden="true">*</span>
+                @if($isEdit)</span>
+                <input type="text" value="{{ $setoran->nasabah?->nama }}" disabled>
                 @else
-                    <select name="nasabah_id" required>
+                    <select name="nasabah_id" required @error('nasabah_id') aria-invalid="true" aria-describedby="err-nasabah_id" @enderror>
                         <option value="">— Pilih Nasabah —</option>
                         @foreach($nasabahList as $n)
                             <option value="{{ $n->id }}" @selected(old('nasabah_id') == $n->id)>
-                                {{ $n->nama }}{{ $n->rw ? ' · RW ' . $n->rw : '' }} (saldo Rp {{ number_format($n->saldo, 0, ',', '.') }})
+                                {{ $n->nama }}{{ $n->rw ? ' · RW ' . $n->rw : '' }} (saldo Rp&nbsp;{{ number_format($n->saldo, 0, ',', '.') }})
                             </option>
                         @endforeach
                     </select>
                 @endif
                 @error('nasabah_id')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-nasabah_id" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                Tanggal Setoran <span style="color:#ef4444;">*</span>
-                <input type="date" name="tanggal" value="{{ old('tanggal', $setoran->tanggal?->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" required>
+                <span class="field-title">Tanggal Setoran <span class="req" aria-hidden="true">*</span></span>
+                <input type="date" name="tanggal" value="{{ old('tanggal', $setoran->tanggal?->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" required @error('tanggal') aria-invalid="true" aria-describedby="err-tanggal" @enderror>
                 @error('tanggal')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-tanggal" role="alert">{{ $message }}</small>
                 @enderror
             </label>
         </div>
 
         <h3 style="margin: 22px 0 10px; font-size: 14px;">Rincian Sampah</h3>
         @error('items')
-            <small style="display:block; color:#ef4444; font-size:12px; margin-bottom:8px;">{{ $message }}</small>
-        @enderror
+                    <small class="field-error" id="err-items" role="alert">{{ $message }}</small>
+                @enderror
 
         <div class="table-scroll">
             <table>
@@ -86,18 +86,18 @@
                                     <option value="">— Pilih Jenis —</option>
                                     @foreach($jenisList as $j)
                                         <option value="{{ $j->id }}" @selected(($row['jenis_sampah_id'] ?? '') == $j->id)>
-                                            {{ $j->nama_jenis }} ({{ $j->kategori }}) · Rp {{ number_format($hargaMap[$j->id], 0, ',', '.') }}/kg
+                                            {{ $j->nama_jenis }} ({{ $j->kategori }}) · Rp&nbsp;{{ number_format($hargaMap[$j->id], 0, ',', '.') }}/kg
                                         </option>
                                     @endforeach
                                 </select>
                                 @error("items.$i.jenis_sampah_id")
-                                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                                    <small style="color:#ef4444; font-size:12px;">{{ $message }}</small>
                                 @enderror
                             </td>
                             <td>
                                 <input type="number" name="items[{{ $i }}][berat]" class="data-search item-berat" style="width: 100%;" step="0.01" min="0.01" value="{{ $row['berat'] ?? '' }}" required>
                                 @error("items.$i.berat")
-                                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                                    <small style="color:#ef4444; font-size:12px;">{{ $message }}</small>
                                 @enderror
                             </td>
                             <td class="item-subtotal">Rp 0</td>
@@ -120,10 +120,10 @@
 
         <div class="form-grid" style="margin-top: 18px;">
             <label class="form-field full">
-                Catatan
-                <textarea name="catatan" rows="2" placeholder="Opsional">{{ old('catatan', $setoran->catatan) }}</textarea>
+                <span class="field-title">Catatan</span>
+                <textarea name="catatan" rows="2" placeholder="Opsional" @error('catatan') aria-invalid="true" aria-describedby="err-catatan" @enderror>{{ old('catatan', $setoran->catatan) }}</textarea>
                 @error('catatan')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-catatan" role="alert">{{ $message }}</small>
                 @enderror
             </label>
         </div>

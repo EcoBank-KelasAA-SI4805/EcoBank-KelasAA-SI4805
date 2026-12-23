@@ -10,7 +10,7 @@
     <div class="detail-item"><small>NAMA JENIS</small><strong>{{ $jenis->nama_jenis }}</strong></div>
     <div class="detail-item"><small>STATUS</small><strong>{{ $jenis->status_aktif ? 'Aktif' : 'Nonaktif' }}</strong></div>
     <div class="detail-item"><small>KATEGORI</small><strong>{{ $jenis->kategori }}</strong></div>
-    <div class="detail-item"><small>HARGA SAAT INI</small><strong>Rp {{ number_format($jenis->harga_per_kg,0,',','.') }} / {{ $jenis->satuan }}</strong></div>
+    <div class="detail-item"><small>HARGA SAAT INI</small><strong>Rp&nbsp;{{ number_format($jenis->harga_per_kg,0,',','.') }} / {{ $jenis->satuan }}</strong></div>
     <div class="detail-item"><small>DITAMBAHKAN</small><strong>{{ $jenis->created_at?->format('d M Y') }}</strong></div>
 </div></div>
 <div class="panel">
@@ -22,7 +22,7 @@
         <tr>
             <td>{{ $r->diubah_pada?->format('d M Y H:i') }}</td>
             <td>{{ $r->harga_lama === null ? '— (harga awal)' : 'Rp '.number_format($r->harga_lama,0,',','.') }}</td>
-            <td><strong class="{{ $r->harga_lama !== null ? ((float)$r->harga_baru > (float)$r->harga_lama ? 'price-down' : 'price-up') : '' }}">Rp {{ number_format($r->harga_baru,0,',','.') }}</strong></td>
+            <td><strong class="{{ $r->harga_lama !== null ? ((float)$r->harga_baru > (float)$r->harga_lama ? 'price-down' : 'price-up') : '' }}">Rp&nbsp;{{ number_format($r->harga_baru,0,',','.') }}</strong></td>
             <td>{{ $r->diubah_oleh ? 'User #'.$r->diubah_oleh : '—' }}</td>
         </tr>
         @empty

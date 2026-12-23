@@ -18,7 +18,7 @@
     </a>
 </div>
 
-<div class="stats-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+<div class="stats-grid">
     <article class="stat-card">
         <div class="stat-top">
             <span>JUMLAH TRANSAKSI</span>
@@ -46,7 +46,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
         </div>
-        <div class="stat-value">Rp {{ number_format($totalRupiah, 0, ',', '.') }}</div>
+        <div class="stat-value">Rp&nbsp;{{ number_format($totalRupiah, 0, ',', '.') }}</div>
         <div class="stat-accent green-accent"></div>
     </article>
 </div>
@@ -57,30 +57,35 @@
             <h3>Riwayat Setoran</h3>
             <p>{{ $setoran->total() }} setoran ditemukan</p>
         </div>
-        <form class="toolbar-actions" method="GET" action="{{ route('admin.setoran.index') }}">
-            <select class="data-search" name="nasabah_id" style="width: auto;">
-                <option value="">Semua Nasabah</option>
-                @foreach($nasabahList as $n)
-                    <option value="{{ $n->id }}" @selected($nasabahId == $n->id)>{{ $n->nama }}</option>
-                @endforeach
-            </select>
-            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #475569;">
-                Dari:
-                <input class="data-search" type="date" name="dari" value="{{ $dari }}" style="width: auto;">
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #475569;">
-                Sampai:
-                <input class="data-search" type="date" name="sampai" value="{{ $sampai }}" style="width: auto;">
-            </label>
-            <button class="btn btn-outline" type="submit">Filter</button>
-            @if($dari || $sampai || $nasabahId)
-                <a class="btn btn-outline" href="{{ route('admin.setoran.index') }}">Reset</a>
-            @endif
+        <form class="filter-setoran-grid" method="GET" action="{{ route('admin.setoran.index') }}">
+            <div class="filter-setoran-field filter-setoran-select">
+                <label for="filterNasabah">Nasabah</label>
+                <select id="filterNasabah" class="data-search" name="nasabah_id">
+                    <option value="">Semua Nasabah</option>
+                    @foreach($nasabahList as $n)
+                        <option value="{{ $n->id }}" @selected($nasabahId == $n->id)>{{ $n->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="filter-setoran-field">
+                <label for="filterDari">Dari</label>
+                <input id="filterDari" class="data-search" type="date" name="dari" value="{{ $dari }}">
+            </div>
+            <div class="filter-setoran-field">
+                <label for="filterSampai">Sampai</label>
+                <input id="filterSampai" class="data-search" type="date" name="sampai" value="{{ $sampai }}">
+            </div>
+            <div class="filter-setoran-actions">
+                <button class="btn btn-outline" type="submit">Filter</button>
+                @if($dari || $sampai || $nasabahId)
+                    <a class="btn btn-outline" href="{{ route('admin.setoran.index') }}">Reset</a>
+                @endif
+            </div>
         </form>
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>TANGGAL</th>
@@ -95,18 +100,18 @@
             <tbody>
                 @forelse($setoran as $item)
                     <tr>
-                        <td><strong style="color: #0f172a;">{{ $item->tanggal->format('d M Y') }}</strong></td>
-                        <td>
+                        <td data-label="Tanggal"><strong style="color: #0f172a;">{{ $item->tanggal->format('d M Y') }}</strong></td>
+                        <td data-label="Nasabah">
                             <div>
                                 <strong>{{ $item->nasabah?->nama ?? '-' }}</strong>
                                 <small style="display:block; color:#64748b;">{{ $item->nasabah?->rw ? 'RW ' . $item->nasabah->rw : '' }}</small>
                             </div>
                         </td>
-                        <td>{{ $item->detail_count }} jenis</td>
-                        <td>{{ number_format($item->total_berat, 2, ',', '.') }} kg</td>
-                        <td><strong style="color: #166534;">Rp {{ number_format($item->total_rupiah, 0, ',', '.') }}</strong></td>
-                        <td>{{ $item->petugas?->nama ?? '-' }}</td>
-                        <td>
+                        <td data-label="Jenis">{{ $item->detail_count }} jenis</td>
+                        <td data-label="Total Berat">{{ number_format($item->total_berat, 2, ',', '.') }} kg</td>
+                        <td data-label="Total Rupiah"><strong style="color: #166534;">Rp&nbsp;{{ number_format($item->total_rupiah, 0, ',', '.') }}</strong></td>
+                        <td data-label="Petugas">{{ $item->petugas?->nama ?? '-' }}</td>
+                        <td data-label="Aksi" class="td-actions">
                             <div class="action-group">
                                 <a class="act-btn view" href="{{ route('admin.setoran.show', $item) }}" title="Lihat Detail">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -129,7 +134,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="empty-table">Belum ada setoran atau data tidak ditemukan.</td>
+                        <td colspan="7" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m16 11-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                                <p>Belum ada data setoran sampah.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.setoran.create') }}">+ Catat Setoran</a>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

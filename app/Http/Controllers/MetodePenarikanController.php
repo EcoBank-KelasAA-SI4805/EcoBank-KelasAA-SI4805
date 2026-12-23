@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ExportsCsv;
+use App\Http\Controllers\Concerns\ReadsFilters;
 use App\Http\Controllers\Concerns\TogglesActiveStatus;
 use App\Http\Requests\MetodePenarikanRequest;
 use App\Models\MetodePenarikan;
@@ -12,19 +13,14 @@ use Illuminate\Http\Request;
 class MetodePenarikanController extends Controller
 {
     use ExportsCsv;
+    use ReadsFilters;
     use TogglesActiveStatus;
 
     public function index(Request $request)
     {
-        $q = $request->string('q')->trim()->toString();
-        $kategori = $request->string('kategori')->trim()->toString();
-        $status = $request->string('status')->trim()->toString();
+        [$q, $kategori, $status] = $this->filterTeks($request, 'q', 'kategori', 'status');
 
-        $metodeList = MetodePenarikan::cari($q)
-            ->filterKategori($kategori)
-            ->filterStatus($status)
-            ->latest('id')
-            ->paginate(10);
+        $metodeList = $this->queryTerfilter($q, $kategori, $status)->paginate(10);
         $metodeList->withQueryString();
 
         $totalMetode = MetodePenarikan::count();
@@ -46,14 +42,8 @@ class MetodePenarikanController extends Controller
 
     public function exportCsv(Request $request)
     {
-        $q = $request->string('q')->trim()->toString();
-        $kategori = $request->string('kategori')->trim()->toString();
-        $status = $request->string('status')->trim()->toString();
-        $rows = MetodePenarikan::cari($q)
-            ->filterKategori($kategori)
-            ->filterStatus($status)
-            ->latest('id')
-            ->get();
+        [$q, $kategori, $status] = $this->filterTeks($request, 'q', 'kategori', 'status');
+        $rows = $this->queryTerfilter($q, $kategori, $status)->get();
 
         return $this->streamCsvDownload(
             'metode-penarikan',
@@ -64,48 +54,12 @@ class MetodePenarikanController extends Controller
 
     public function rekap()
     {
-        $rekapList = MetodePenarikan::withCount([
-            'penarikanSaldo as total_pengajuan',
-            'penarikanSaldo as jumlah_diajukan' => fn ($query) => $query->where('status', 'diajukan'),
-            'penarikanSaldo as jumlah_selesai' => fn ($query) => $query->where('status', 'selesai'),
-        ])
-            ->withSum([
-                'penarikanSaldo as nominal_dicairkan' => fn ($query) => $query->where('status', 'selesai'),
-            ], 'jumlah')
-            ->orderByDesc('nominal_dicairkan')
-            ->get();
-
-        $totalDicairkan = (float) PenarikanSaldo::where('status', 'selesai')->sum('jumlah');
-        $totalTransaksiSelesai = PenarikanSaldo::where('status', 'selesai')->count();
-
-        return view('admin.metode-penarikan.rekap', compact(
-            'rekapList',
-            'totalDicairkan',
-            'totalTransaksiSelesai'
-        ));
+        return view('admin.metode-penarikan.rekap', $this->dataRekap());
     }
 
     public function cetakRekap()
     {
-        $rekapList = MetodePenarikan::withCount([
-            'penarikanSaldo as total_pengajuan',
-            'penarikanSaldo as jumlah_diajukan' => fn ($query) => $query->where('status', 'diajukan'),
-            'penarikanSaldo as jumlah_selesai' => fn ($query) => $query->where('status', 'selesai'),
-        ])
-            ->withSum([
-                'penarikanSaldo as nominal_dicairkan' => fn ($query) => $query->where('status', 'selesai'),
-            ], 'jumlah')
-            ->orderByDesc('nominal_dicairkan')
-            ->get();
-
-        $totalDicairkan = (float) PenarikanSaldo::where('status', 'selesai')->sum('jumlah');
-        $totalTransaksiSelesai = PenarikanSaldo::where('status', 'selesai')->count();
-
-        return view('admin.metode-penarikan.cetak-rekap', compact(
-            'rekapList',
-            'totalDicairkan',
-            'totalTransaksiSelesai'
-        ));
+        return view('admin.metode-penarikan.cetak-rekap', $this->dataRekap());
     }
 
     public function create()
@@ -169,7 +123,7 @@ class MetodePenarikanController extends Controller
 
     public function nasabahIndex(Request $request)
     {
-        $kategori = $request->string('kategori')->trim()->toString();
+        [$kategori] = $this->filterTeks($request, 'kategori');
 
         $metodeList = MetodePenarikan::aktif()
             ->filterKategori($kategori)
@@ -184,5 +138,32 @@ class MetodePenarikanController extends Controller
         abort_if(!$metodePenarikan->status_aktif, 404);
 
         return view('metode-penarikan.show', ['metode' => $metodePenarikan]);
+    }
+
+    private function queryTerfilter(string $q, string $kategori, string $status)
+    {
+        return MetodePenarikan::cari($q)
+            ->filterKategori($kategori)
+            ->filterStatus($status)
+            ->latest('id');
+    }
+
+    private function dataRekap(): array
+    {
+        $rekapList = MetodePenarikan::withCount([
+            'penarikanSaldo as total_pengajuan',
+            'penarikanSaldo as jumlah_diajukan' => fn ($query) => $query->where('status', 'diajukan'),
+            'penarikanSaldo as jumlah_selesai' => fn ($query) => $query->where('status', 'selesai'),
+        ])
+            ->withSum([
+                'penarikanSaldo as nominal_dicairkan' => fn ($query) => $query->where('status', 'selesai'),
+            ], 'jumlah')
+            ->orderByDesc('nominal_dicairkan')
+            ->get();
+
+        $totalDicairkan = (float) PenarikanSaldo::where('status', 'selesai')->sum('jumlah');
+        $totalTransaksiSelesai = PenarikanSaldo::where('status', 'selesai')->count();
+
+        return compact('rekapList', 'totalDicairkan', 'totalTransaksiSelesai');
     }
 }

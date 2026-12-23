@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Detail Pengeluaran · EcoBank')
+@section('title', 'Detail Pengeluaran')
 @section('breadcrumb', 'Pengeluaran Operasional / Detail')
 
 @section('content')
@@ -64,7 +64,7 @@
 
 <div class="page-heading">
     <div>
-        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">DETAIL PENGELUARAN</div>
+        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 12px; margin-bottom: 4px;">DETAIL PENGELUARAN</div>
         <h1 style="font: 800 24px/1.3 'Manrope', sans-serif; color: #0f172a; margin: 0 0 4px;">Detail Catatan Pengeluaran</h1>
         <p style="font-size: 12px; color: #64748b; margin: 0;">Rincian pengeluaran kas operasional bank sampah.</p>
     </div>
@@ -91,7 +91,7 @@
     <div class="detail-card">
         <div class="detail-grid">
             <div>
-                <small style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">TANGGAL TRANSAKSI</small>
+                <small style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">TANGGAL TRANSAKSI</small>
                 <strong style="font-size: 15px; color: #0f172a; display: flex; align-items: center; gap: 6px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color: #64748b;"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                     {{ \Carbon\Carbon::parse($pengeluaran->tanggal)->format('d F Y') }}
@@ -99,7 +99,7 @@
             </div>
 
             <div>
-                <small style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">KATEGORI BIAYA</small>
+                <small style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">KATEGORI BIAYA</small>
                 <span style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 6px; display: inline-block;">
                     {{ $pengeluaran->kategori }}
                 </span>
@@ -107,30 +107,30 @@
 
             <div class="amount-highlight-box">
                 <div>
-                    <small style="font-size: 11px; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">NOMINAL PENGELUARAN KAS</small>
+                    <small style="font-size: 12px; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">NOMINAL PENGELUARAN KAS</small>
                     <strong style="font: 800 28px/1 'Manrope', sans-serif; color: #e11d48;">
-                        Rp {{ number_format($pengeluaran->nominal, 0, ',', '.') }}
+                        Rp&nbsp;{{ number_format($pengeluaran->nominal, 0, ',', '.') }}
                     </strong>
                 </div>
-                <div style="font-size: 11px; color: #78350f;">
+                <div style="font-size: 12px; color: #78350f;">
                     Status: <span style="font-weight: 700;">Tercatat Resmi</span>
                 </div>
             </div>
 
             <div style="grid-column: 1 / -1;">
-                <small style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px;">KETERANGAN / RINCIAN BIAYA</small>
+                <small style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px;">KETERANGAN / RINCIAN BIAYA</small>
                 <div style="background: #fafcfb; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; font-size: 13px; color: #1e293b; line-height: 1.6; white-space: pre-line;">
                     {{ $pengeluaran->keterangan ?: 'Tidak ada keterangan tambahan yang dicantumkan.' }}
                 </div>
             </div>
 
             <div>
-                <small style="font-size: 11px; color: #94a3b8; display: block; margin-bottom: 2px;">Ditambahkan pada</small>
+                <small style="font-size: 12px; color: #94a3b8; display: block; margin-bottom: 2px;">Ditambahkan pada</small>
                 <span style="font-size: 12px; color: #475569; font-weight: 600;">{{ $pengeluaran->created_at ? $pengeluaran->created_at->format('d M Y, H:i') : '—' }}</span>
             </div>
 
             <div>
-                <small style="font-size: 11px; color: #94a3b8; display: block; margin-bottom: 2px;">Terakhir diperbarui</small>
+                <small style="font-size: 12px; color: #94a3b8; display: block; margin-bottom: 2px;">Terakhir diperbarui</small>
                 <span style="font-size: 12px; color: #475569; font-weight: 600;">{{ $pengeluaran->updated_at ? $pengeluaran->updated_at->format('d M Y, H:i') : '—' }}</span>
             </div>
         </div>

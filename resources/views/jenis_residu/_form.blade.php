@@ -6,7 +6,7 @@
         <input type="text" id="nama" name="nama"
                value="{{ old('nama', $jenisResidu->nama ?? '') }}" placeholder="Contoh: Popok Bayi Bekas" required maxlength="100">
         @error('nama')
-            <small class="field-error" style="color:#d94c4c; font-size:10px;">{{ $message }}</small>
+            <small class="field-error" style="color:#d94c4c; font-size:12px;">{{ $message }}</small>
         @enderror
     </label>
 
@@ -21,7 +21,7 @@
             @endforeach
         </select>
         @error('cara_penanganan')
-            <small class="field-error" style="color:#d94c4c; font-size:10px;">{{ $message }}</small>
+            <small class="field-error" style="color:#d94c4c; font-size:12px;">{{ $message }}</small>
         @enderror
     </label>
 
@@ -31,16 +31,16 @@
                value="{{ old('biaya_per_kg', $jenisResidu->biaya_per_kg ?? '') }}"
                placeholder="Contoh: 1500" required>
         @error('biaya_per_kg')
-            <small class="field-error" style="color:#d94c4c; font-size:10px;">{{ $message }}</small>
+            <small class="field-error" style="color:#d94c4c; font-size:12px;">{{ $message }}</small>
         @enderror
     </label>
 
     <label class="form-field full">
         Alasan Tidak Layak Daur Ulang <span style="color:#d94c4c;">*</span>
-        <textarea id="alasan" name="alasan" rows="3" style="width:100%; padding:10px; border:1px solid #e4ebe6; border-radius:7px; font-size:11px;"
+        <textarea id="alasan" name="alasan" rows="3" style="width:100%; padding:10px; border:1px solid #e4ebe6; border-radius:7px; font-size:12px;"
                   placeholder="Jelaskan alasan mengapa sampah ini tidak layak didaur ulang..." required>{{ old('alasan', $jenisResidu->alasan ?? '') }}</textarea>
         @error('alasan')
-            <small class="field-error" style="color:#d94c4c; font-size:10px;">{{ $message }}</small>
+            <small class="field-error" style="color:#d94c4c; font-size:12px;">{{ $message }}</small>
         @enderror
     </label>
 </div>

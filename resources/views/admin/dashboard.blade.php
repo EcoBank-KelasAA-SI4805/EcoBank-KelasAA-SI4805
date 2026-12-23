@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Dashboard Utama · EcoBank')
+@section('title', 'Dashboard Utama')
 @section('breadcrumb', 'Dashboard')
 
 @section('content')
@@ -15,7 +15,7 @@
     <div class="heading-actions">
         <div class="date-chip">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span id="todayLabel">Memuat tanggal...</span>
+            <span id="todayLabel">{{ now()->locale('id')->translatedFormat('j F Y') }}</span>
         </div>
         <a href="{{ route('admin.dashboard') }}" class="btn btn-primary">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
@@ -35,7 +35,7 @@
         </div>
         <div class="stat-value" id="totalDeposits">{{ $totalNasabah }} <small>warga terdaftar</small></div>
         <div class="stat-foot neutral">
-            <span>Total Saldo: <b>Rp {{ number_format($totalSaldoNasabah, 0, ',', '.') }}</b></span>
+            <span>Total Saldo: <b>Rp&nbsp;{{ number_format($totalSaldoNasabah, 0, ',', '.') }}</b></span>
         </div>
         <div class="stat-accent blue-accent"></div>
     </article>
@@ -61,7 +61,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
             </div>
         </div>
-        <div class="stat-value" id="withdrawValue">Rp {{ number_format($totalPengeluaran, 0, ',', '.') }}</div>
+        <div class="stat-value" id="withdrawValue">Rp&nbsp;{{ number_format($totalPengeluaran, 0, ',', '.') }}</div>
         <div class="stat-foot neutral">
             <span>Total kas keluar operasional</span>
         </div>
@@ -96,7 +96,7 @@
             </div>
             <div>
                 <strong style="color: #0f172a; font-size: 13.5px; display: block;">Data Nasabah</strong>
-                <small style="color: #64748b; font-size: 11.5px;">P-01 · {{ $totalNasabah }} Terdaftar</small>
+                <small style="color: #64748b; font-size: 12px;">P-01 · {{ $totalNasabah }} Terdaftar</small>
             </div>
         </a>
 
@@ -106,7 +106,7 @@
             </div>
             <div>
                 <strong style="color: #0f172a; font-size: 13.5px; display: block;">Drop Points</strong>
-                <small style="color: #64748b; font-size: 11.5px;">P-02 · {{ $totalDropPointsAktif }} Lokasi Aktif</small>
+                <small style="color: #64748b; font-size: 12px;">P-02 · {{ $totalDropPointsAktif }} Lokasi Aktif</small>
             </div>
         </a>
 
@@ -116,7 +116,7 @@
             </div>
             <div>
                 <strong style="color: #0f172a; font-size: 13.5px; display: block;">Pengeluaran</strong>
-                <small style="color: #64748b; font-size: 11.5px;">P-13 · Kas Operasional</small>
+                <small style="color: #64748b; font-size: 12px;">P-13 · Kas Operasional</small>
             </div>
         </a>
 
@@ -126,7 +126,7 @@
             </div>
             <div>
                 <strong style="color: #0f172a; font-size: 13.5px; display: block;">Kelola Pengumuman</strong>
-                <small style="color: #64748b; font-size: 11.5px;">P-14 · {{ $totalPengumuman }} Informasi</small>
+                <small style="color: #64748b; font-size: 12px;">P-14 · {{ $totalPengumuman }} Informasi</small>
             </div>
         </a>
     </div>
@@ -148,11 +148,11 @@
         <div class="bar-summary">
             <div>
                 <small>Total Saldo Nasabah</small>
-                <strong id="chartDeposit">Rp {{ number_format($totalSaldoNasabah, 0, ',', '.') }}</strong>
+                <strong id="chartDeposit">Rp&nbsp;{{ number_format($totalSaldoNasabah, 0, ',', '.') }}</strong>
             </div>
             <div>
                 <small>Pengeluaran Operasional</small>
-                <strong id="chartWithdraw">Rp {{ number_format($totalPengeluaran, 0, ',', '.') }}</strong>
+                <strong id="chartWithdraw">Rp&nbsp;{{ number_format($totalPengeluaran, 0, ',', '.') }}</strong>
             </div>
         </div>
         <div class="chart-wrap bar-wrap">
@@ -162,7 +162,7 @@
 </div>
 
 {{-- Dua Panel Tabel Terbaru --}}
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; margin-bottom: 24px;">
+<div class="dashboard-tables-grid">
     {{-- Tabel Nasabah Terbaru --}}
     <div class="panel">
         <div class="panel-heading">
@@ -173,7 +173,7 @@
             <a class="btn btn-outline btn-sm" href="{{ route('admin.nasabah.index') }}">Kelola Nasabah →</a>
         </div>
         <div class="table-scroll">
-            <table>
+            <table class="table-responsive-cards">
                 <thead>
                     <tr>
                         <th>NASABAH</th>
@@ -185,7 +185,7 @@
                 <tbody>
                     @forelse($nasabahTerbaru as $n)
                         <tr>
-                            <td>
+                            <td data-label="Nasabah">
                                 <div class="table-person">
                                     <div class="avatar pastel-green">{{ strtoupper(substr($n->nama ?? $n->name, 0, 2)) }}</div>
                                     <div>
@@ -194,12 +194,17 @@
                                     </div>
                                 </div>
                             </td>
-                            <td>{{ $n->nik }}</td>
-                            <td>RW {{ $n->rw }}</td>
-                            <td><strong style="color: #166534;">Rp {{ number_format($n->saldo, 0, ',', '.') }}</strong></td>
+                            <td data-label="NIK">{{ $n->nik }}</td>
+                            <td data-label="RW">RW {{ $n->rw }}</td>
+                            <td data-label="Saldo Simpanan"><strong style="color: #166534;">Rp&nbsp;{{ number_format($n->saldo, 0, ',', '.') }}</strong></td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="empty-table">Belum ada nasabah terdaftar.</td></tr>
+                        <tr><td colspan="4" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada nasabah terdaftar.</p>
+                            </div>
+                        </td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -216,7 +221,7 @@
             <a class="btn btn-outline btn-sm" href="{{ route('admin.pengeluaran.index') }}">Lihat Semua →</a>
         </div>
         <div class="table-scroll">
-            <table>
+            <table class="table-responsive-cards">
                 <thead>
                     <tr>
                         <th>TANGGAL</th>
@@ -228,13 +233,18 @@
                 <tbody>
                     @forelse($pengeluaranTerbaru as $p)
                         <tr>
-                            <td>{{ $p->tanggal ? $p->tanggal->format('d M Y') : '-' }}</td>
-                            <td><span class="type-pill withdraw-type">{{ $p->kategori }}</span></td>
-                            <td><strong style="color: #b91c1c;">Rp {{ number_format($p->nominal, 0, ',', '.') }}</strong></td>
-                            <td><small>{{ Str::limit($p->keterangan, 36) }}</small></td>
+                            <td data-label="Tanggal">{{ $p->tanggal ? $p->tanggal->format('d M Y') : '-' }}</td>
+                            <td data-label="Kategori"><span class="type-pill withdraw-type">{{ $p->kategori }}</span></td>
+                            <td data-label="Nominal"><strong style="color: #b91c1c;">Rp&nbsp;{{ number_format($p->nominal, 0, ',', '.') }}</strong></td>
+                            <td data-label="Keterangan" class="col-wrap"><small>{{ Str::limit($p->keterangan, 36) }}</small></td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="empty-table">Belum ada catatan pengeluaran.</td></tr>
+                        <tr><td colspan="4" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada catatan pengeluaran.</p>
+                            </div>
+                        </td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -257,12 +267,12 @@
                 <div style="border-left: 3px solid var(--green); padding-left: 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px;">
                         <strong style="color: #0f172a; font-size: 13.5px;">{{ $peng->judul }}</strong>
-                        <small style="color: #64748b; font-size: 11px;">{{ $peng->tanggal_tayang ? $peng->tanggal_tayang->format('d M Y') : '-' }}</small>
+                        <small style="color: #64748b; font-size: 12px;">{{ $peng->tanggal_tayang ? $peng->tanggal_tayang->format('d M Y') : '-' }}</small>
                     </div>
                     <p style="margin: 0; color: #475569; font-size: 12px; line-height: 1.45;">
                         {{ Str::limit($peng->isi, 95) }}
                     </p>
-                    <a href="{{ route('admin.pengumuman.show', $peng) }}" style="font-size: 11.5px; color: var(--green); font-weight: 700; display: inline-block; margin-top: 4px;">Lihat selengkapnya ↗</a>
+                    <a href="{{ route('admin.pengumuman.show', $peng) }}" style="font-size: 12px; color: var(--green); font-weight: 700; display: inline-block; margin-top: 4px;">Lihat selengkapnya ↗</a>
                 </div>
             @empty
                 <p class="empty-table">Belum ada pengumuman.</p>
@@ -273,11 +283,17 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    if (typeof initDashboard === 'function') {
-        initDashboard();
+window.addEventListener('DOMContentLoaded', function () {
+    function bootChart() {
+        if (typeof window.Chart !== 'undefined' && typeof initDashboard === 'function') {
+            initDashboard();
+        } else {
+            setTimeout(bootChart, 40);
+        }
     }
+    bootChart();
 });
 </script>
 @endpush

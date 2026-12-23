@@ -48,7 +48,7 @@
         box-shadow: 0 0 0 3px rgba(22, 134, 91, 0.15);
     }
     .form-group-field small {
-        font-size: 11px;
+        font-size: 12px;
         color: #64748b;
     }
     .form-footer-actions {
@@ -77,7 +77,7 @@
 
 <div class="page-heading">
     <div>
-        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 11px; margin-bottom: 4px;">P-14 · INFORMASI & PENGUMUMAN</div>
+        <div class="eyebrow" style="color: #16865b; font-weight: 700; letter-spacing: 1.2px; font-size: 12px; margin-bottom: 4px;">P-14 · INFORMASI & PENGUMUMAN</div>
         <h1 style="font: 800 24px/1.3 'Manrope', sans-serif; color: #0f172a; margin: 0 0 4px;">{{ $isEdit ? 'Edit Pengumuman' : 'Buat Pengumuman Baru' }}</h1>
         <p style="font-size: 12px; color: #64748b; margin: 0;">{{ $isEdit ? 'Perbarui konten pengumuman dan tanggal tayang.' : 'Tulis dan publikasikan informasi resmi pengurus bank sampah untuk nasabah.' }}</p>
     </div>
@@ -97,7 +97,7 @@
 
             {{-- Judul Pengumuman --}}
             <div class="form-group-field">
-                <label>Judul Pengumuman <span style="color: #e11d48;">*</span></label>
+                <label>Judul Pengumuman <span class="req" aria-hidden="true">*</span></label>
                 <input 
                     type="text" 
                     name="judul" 
@@ -105,10 +105,10 @@
                     placeholder="Contoh: Jadwal Penimbangan Rutin dan Penyesuaian Harga Plastik" 
                     maxlength="150" 
                     required
-                >
+                 @error('judul') aria-invalid="true" aria-describedby="err-judul" @enderror>
                 <small>Maksimal 150 karakter. Buat judul singkat, jelas, dan informatif.</small>
                 @error('judul')
-                    <small style="color: #e11d48; font-weight: 600;">{{ $message }}</small>
+                    <small class="field-error" id="err-judul" role="alert">{{ $message }}</small>
                 @enderror
             </div>
 
@@ -133,32 +133,32 @@
 
             {{-- Tanggal Mulai Tayang --}}
             <div class="form-group-field">
-                <label>Tanggal Mulai Tayang <span style="color: #e11d48;">*</span></label>
+                <label>Tanggal Mulai Tayang <span class="req" aria-hidden="true">*</span></label>
                 <input 
                     type="date" 
                     name="tanggal_tayang" 
                     value="{{ old('tanggal_tayang', $pengumuman->tanggal_tayang ? \Carbon\Carbon::parse($pengumuman->tanggal_tayang)->format('Y-m-d') : now()->format('Y-m-d')) }}" 
                     required
-                >
+                 @error('tanggal_tayang') aria-invalid="true" aria-describedby="err-tanggal_tayang" @enderror>
                 <small>Pengumuman otomatis aktif dan dapat dibaca oleh nasabah mulai tanggal ini.</small>
                 @error('tanggal_tayang')
-                    <small style="color: #e11d48; font-weight: 600;">{{ $message }}</small>
+                    <small class="field-error" id="err-tanggal_tayang" role="alert">{{ $message }}</small>
                 @enderror
             </div>
 
             {{-- Isi Pengumuman --}}
             <div class="form-group-field">
-                <label>Isi Lengkap Pengumuman <span style="color: #e11d48;">*</span></label>
+                <label>Isi Lengkap Pengumuman <span class="req" aria-hidden="true">*</span></label>
                 <textarea 
                     name="isi" 
                     rows="8" 
                     maxlength="3000" 
                     placeholder="Tuliskan isi pengumuman secara rinci, ketentuan, jadwal, lokasi, atau informasi penting lainnya..." 
                     required
-                >{{ old('isi', $pengumuman->isi) }}</textarea>
+                 @error('isi') aria-invalid="true" aria-describedby="err-isi" @enderror>{{ old('isi', $pengumuman->isi) }}</textarea>
                 <small>Maksimal 3.000 karakter.</small>
                 @error('isi')
-                    <small style="color: #e11d48; font-weight: 600;">{{ $message }}</small>
+                    <small class="field-error" id="err-isi" role="alert">{{ $message }}</small>
                 @enderror
             </div>
 

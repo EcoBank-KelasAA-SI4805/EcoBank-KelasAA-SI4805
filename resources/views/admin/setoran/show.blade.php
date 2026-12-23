@@ -33,7 +33,7 @@
         </div>
         <div class="detail-item">
             <small>SALDO NASABAH SAAT INI</small>
-            <strong>Rp {{ number_format($setoran->nasabah?->saldo ?? 0, 0, ',', '.') }}</strong>
+            <strong>Rp&nbsp;{{ number_format($setoran->nasabah?->saldo ?? 0, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
             <small>PETUGAS PENCATAT</small>
@@ -45,7 +45,7 @@
         </div>
         <div class="detail-item">
             <small>TOTAL RUPIAH</small>
-            <strong style="color: #166534; font-size: 15px;">Rp {{ number_format($setoran->total_rupiah, 0, ',', '.') }}</strong>
+            <strong style="color: #166534; font-size: 15px;">Rp&nbsp;{{ number_format($setoran->total_rupiah, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
             <small>CATATAN</small>
@@ -74,15 +74,15 @@
                         <td><strong>{{ $d->jenisSampah?->nama_jenis ?? '-' }}</strong></td>
                         <td>{{ $d->jenisSampah?->kategori ?? '-' }}</td>
                         <td>{{ number_format($d->berat, 2, ',', '.') }} kg</td>
-                        <td>Rp {{ number_format($d->harga_per_kg, 0, ',', '.') }}</td>
-                        <td class="align-right">Rp {{ number_format($d->subtotal, 0, ',', '.') }}</td>
+                        <td>Rp&nbsp;{{ number_format($d->harga_per_kg, 0, ',', '.') }}</td>
+                        <td class="align-right">Rp&nbsp;{{ number_format($d->subtotal, 0, ',', '.') }}</td>
                     </tr>
                 @endforeach
                 <tr>
                     <td colspan="2"><strong>TOTAL</strong></td>
                     <td><strong>{{ number_format($setoran->total_berat, 2, ',', '.') }} kg</strong></td>
                     <td></td>
-                    <td class="align-right"><strong style="color: #166534;">Rp {{ number_format($setoran->total_rupiah, 0, ',', '.') }}</strong></td>
+                    <td class="align-right"><strong style="color: #166534;">Rp&nbsp;{{ number_format($setoran->total_rupiah, 0, ',', '.') }}</strong></td>
                 </tr>
             </tbody>
         </table>

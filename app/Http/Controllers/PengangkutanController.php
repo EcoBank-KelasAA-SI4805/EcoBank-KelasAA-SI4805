@@ -81,7 +81,7 @@ class PengangkutanController extends Controller
 
     public function update(Request $request, Angkut $pengangkutan)
     {
-        $pengangkutan->update($this->validated($request));
+        $pengangkutan->update($this->validated($request, $pengangkutan));
 
         return redirect()
             ->route('admin.pengangkutan.show', $pengangkutan)
@@ -97,15 +97,32 @@ class PengangkutanController extends Controller
             ->with('success', 'Data pengangkutan berhasil dihapus.');
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Angkut $angkut = null): array
     {
+        // Kendaraan berstatus servis tidak boleh dipilih, kecuali tetap memakai
+        // kendaraan yang sudah tercatat pada data pengangkutan yang sedang diedit.
+        $kendaraanLama = $angkut?->id_kendaraan;
+
         return $request->validate([
             'id_pengepul' => ['required', 'integer', 'exists:pengepul,id'],
-            'id_kendaraan' => ['required', 'integer', 'exists:kendaraan_pengangkut,id'],
+            'id_kendaraan' => [
+                'required',
+                'integer',
+                Rule::exists('kendaraan_pengangkut', 'id')->where(function ($query) use ($kendaraanLama) {
+                    $query->where(function ($q) use ($kendaraanLama) {
+                        $q->where('status', 'tersedia');
+                        if ($kendaraanLama) {
+                            $q->orWhere('id', $kendaraanLama);
+                        }
+                    });
+                }),
+            ],
             'sopir' => ['required', 'string', 'max:255'],
             'muatan_kg' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
             'tanggal' => ['required', 'date'],
             'status' => ['required', Rule::in(Angkut::STATUSES)],
+        ], [
+            'id_kendaraan.exists' => 'Kendaraan tidak terdaftar atau sedang servis.',
         ]);
     }
 }

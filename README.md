@@ -5,8 +5,11 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)
 ![Testing](https://img.shields.io/badge/Tests-PHPUnit%20%26%20Laravel%20Dusk-16A34A?style=flat-square)
 ![Security](https://img.shields.io/badge/Trivy%20%26%20Audit-0%20Vulnerabilities-059669?style=flat-square)
+![Live](https://img.shields.io/badge/Live-ecobank.loc.cc-2F7A6E?style=flat-square)
 
 **EcoBank** adalah aplikasi web terpusat untuk digitalisasi pengelolaan bank sampah — mencakup manajemen nasabah, katalog jenis & harga sampah, setoran sampah, saldo & penarikan, katalog reward, pencatatan residu, inventaris stok gudang, penjualan ke pengepul, pengangkutan, hingga laporan keuangan operasional.
+
+- **Live Production:** [https://ecobank.loc.cc](https://ecobank.loc.cc)
 
 Proyek ini dikembangkan oleh **Kelompok A — SI4805** sebagai Tugas Besar **Praktikum Pengembangan Perangkat Lunak (PPL) 2026** dengan metode **Agile Scrum** serta mendukung **SDG 12 (Konsumsi dan Produksi yang Bertanggung Jawab)**.
 
@@ -76,7 +79,9 @@ EcoBank menerapkan arsitektur **3-Tier** dengan pola **MVC (Model–View–Contr
 
 - **Backend:** PHP 8.2+, Laravel 12.x
 - **Database:** MySQL (InnoDB dengan transaksi atomik `DB::transaction` untuk saldo & stok)
-- **Frontend:** Blade Template Engine, HTML5, CSS3, JavaScript (responsif desktop & mobile)
+- **Frontend & UI/UX:** Blade Template Engine, HTML5, CSS3, JavaScript (`defer`), self-hosted variable fonts (**DM Sans** & **Manrope** `.woff2` dengan `font-display: swap`), Chart.js v4.4.7 (hanya dimuat di Dashboard), responsif penuh dari `320px` hingga `1440px+` (mobile drawer, tabel responsif `.table-responsive-cards`, sticky action column, target sentuh ≥44px)
+- **Aksesibilitas & Performa:** Kontras warna WCAG AA (≥4.5:1), `:focus-visible`, `aria-describedby` & `aria-invalid` pada validasi form, serta `Cache-Control: public, max-age=31536000, immutable` untuk aset `/css`, `/js`, dan `/fonts`
+- **Deployment:** Nginx Reverse Proxy + PM2 (`PM2_HOME=/datas/.pm2`) + Cloudflare HTTPS
 - **Testing:** PHPUnit 11 (Feature Tests) & Laravel Dusk (Browser E2E Tests)
 - **Code Quality & Security:** Code Smell Explorer, SonarQube, Trivy, & Composer Audit
 
@@ -129,13 +134,23 @@ Buka aplikasi di browser: **http://127.0.0.1:8000**
 
 ## 5. Akun Demo (Seeder)
 
-Semua akun default menggunakan password: **`password`**
+Semua akun default dari seeder menggunakan password: **`password`** (tombol *Akses Cepat Uji Coba Akun* di halaman login hanya tampil pada environment `local` dan `staging`).
 
 | Peran | Email | Halaman Utama Setelah Login |
 |---|---|---|
 | **Admin** | `admin@ecobank.test` | `/admin/dashboard` |
 | **Petugas** | `petugas@ecobank.test` | `/admin/dashboard` |
 | **Nasabah** | `nasabah@ecobank.test` | `/pengumuman` (Portal Nasabah) |
+
+### Rotasi Password Akun Demo (Production)
+Untuk mengganti seluruh password akun demo/seeder yang masih memakai `"password"` di server production:
+```bash
+# Cek akun yang masih memakai password default (tanpa mengubah DB)
+php artisan ecobank:rotate-demo-passwords --dry-run
+
+# Rotasi otomatis ke password acak kuat 16 karakter per akun
+php artisan ecobank:rotate-demo-passwords
+```
 
 ---
 
@@ -162,6 +177,7 @@ php artisan dusk tests/Browser/RenaldiPbiTest.php
 ## 7. Kualitas Kode & Keamanan
 
 - **Security Audit (`composer audit` & `trivy fs .`):** `0` kerentanan (*vulnerabilities*) dan `0` kebocoran *secrets*.
+- **Hardening Autentikasi & Sesi:** Endpoint `/logout` hanya menerima `POST` dengan token `@csrf`, kotak akses cepat demo hanya aktif di `local`/`staging`, tautan lupa kata sandi tidak mengekspos kredensial default, dan tersedia command `ecobank:rotate-demo-passwords` untuk production.
 - **Code Smell Refactoring:** Ekstraksi `BaseFormRequest`, trait `ExportsCsv` & `TogglesActiveStatus`, pemindahan logika filter ke Eloquent Scopes, serta pemecahan method panjang (`P1: 0`, `P2: 0` pada Code Smell Explorer).
 
 ---

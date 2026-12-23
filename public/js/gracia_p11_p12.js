@@ -138,7 +138,7 @@
 
                 outNominal.textContent = formatRupiah(nominal);
                 outSisa.textContent = formatRupiah(Math.max(0, sisa));
-                outSisa.style.color = sisa < 0 ? '#dc2626' : '#16865b';
+                outSisa.style.color = sisa < 0 ? '#dc2626' : '#2f7a6e';
 
                 if (!outWarn) return;
                 if (nominal > saldoAwal) {

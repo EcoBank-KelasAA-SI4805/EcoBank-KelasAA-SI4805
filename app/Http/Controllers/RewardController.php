@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ExportsCsv;
+use App\Http\Controllers\Concerns\ReadsFilters;
 use App\Http\Controllers\Concerns\TogglesActiveStatus;
 use App\Http\Requests\RewardRequest;
 use App\Models\Reward;
@@ -11,17 +12,14 @@ use Illuminate\Http\Request;
 class RewardController extends Controller
 {
     use ExportsCsv;
+    use ReadsFilters;
     use TogglesActiveStatus;
 
     public function index(Request $request)
     {
-        $q = $request->string('q')->trim()->toString();
-        $status = $request->string('status')->trim()->toString();
+        [$q, $status] = $this->filterTeks($request, 'q', 'status');
 
-        $rewards = Reward::cari($q)
-            ->filterStatus($status)
-            ->latest('id')
-            ->paginate(10);
+        $rewards = $this->queryTerfilter($q, $status)->paginate(10);
         $rewards->withQueryString();
 
         $totalReward = Reward::count();
@@ -42,9 +40,8 @@ class RewardController extends Controller
 
     public function exportCsv(Request $request)
     {
-        $q = $request->string('q')->trim()->toString();
-        $status = $request->string('status')->trim()->toString();
-        $rows = Reward::cari($q)->filterStatus($status)->latest('id')->get();
+        [$q, $status] = $this->filterTeks($request, 'q', 'status');
+        $rows = $this->queryTerfilter($q, $status)->get();
 
         return $this->streamCsvDownload(
             'katalog-reward',
@@ -55,9 +52,8 @@ class RewardController extends Controller
 
     public function cetakLaporan(Request $request)
     {
-        $q = $request->string('q')->trim()->toString();
-        $status = $request->string('status')->trim()->toString();
-        $items = Reward::cari($q)->filterStatus($status)->latest('id')->get();
+        [$q, $status] = $this->filterTeks($request, 'q', 'status');
+        $items = $this->queryTerfilter($q, $status)->get();
         $totalStok = (int) $items->sum('stok');
         $totalAktif = $items->where('status_aktif', true)->count();
 
@@ -143,8 +139,7 @@ class RewardController extends Controller
 
     public function nasabahIndex(Request $request)
     {
-        $q = $request->string('q')->trim()->toString();
-        $ketersediaan = $request->string('ketersediaan')->trim()->toString();
+        [$q, $ketersediaan] = $this->filterTeks($request, 'q', 'ketersediaan');
 
         $rewards = Reward::aktif()
             ->cari($q)
@@ -164,5 +159,10 @@ class RewardController extends Controller
         }
 
         return view('rewards.show', compact('reward'));
+    }
+
+    private function queryTerfilter(string $q, string $status)
+    {
+        return Reward::cari($q)->filterStatus($status)->latest('id');
     }
 }

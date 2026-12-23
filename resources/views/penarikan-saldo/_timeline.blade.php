@@ -1,4 +1,4 @@
-<div class="panel" style="margin-top:16px;max-width:780px;">
+<div class="panel" style="margin-top:16px;max-width:{{ $lebar ?? '780px' }};">
     <div class="data-toolbar">
         <div>
             <h3>Riwayat Perubahan Status</h3>

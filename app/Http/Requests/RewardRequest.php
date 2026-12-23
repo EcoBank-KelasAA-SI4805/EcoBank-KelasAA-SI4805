@@ -2,8 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\TrimsPayload;
+
 class RewardRequest extends BaseFormRequest
 {
+    use TrimsPayload;
+
+    protected string $nameField = 'nama_reward';
+
     protected array $requiredLabels = [
         'nama_reward' => 'Nama reward',
         'poin_harga'  => 'Poin yang dibutuhkan',
@@ -27,14 +33,5 @@ class RewardRequest extends BaseFormRequest
             'stok'        => ['required', 'integer', 'min:0'],
             'deskripsi'   => ['nullable', 'string', 'max:500'],
         ];
-    }
-
-    public function payload(): array
-    {
-        $validated = $this->validated();
-        $validated['nama_reward'] = trim($validated['nama_reward']);
-        $validated['deskripsi'] = isset($validated['deskripsi']) ? trim($validated['deskripsi']) : null;
-
-        return $validated;
     }
 }

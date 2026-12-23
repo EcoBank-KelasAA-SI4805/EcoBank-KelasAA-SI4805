@@ -25,7 +25,7 @@
         ['PENYESUAIAN', abs($ringkasan['penyesuaian']), '#92400e', $ringkasan['penyesuaian'] > 0 ? '+' : ($ringkasan['penyesuaian'] < 0 ? '−' : '')],
     ] as [$label, $nilai, $warna, $tanda])
         <div style="background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px;">
-            <small style="font-size:10.5px; color:#64748b; font-weight:700;">{{ $label }}</small>
+            <small style="font-size:12px; color:#64748b; font-weight:700;">{{ $label }}</small>
             <strong style="font-size:19px; color:{{ $warna }}; display:block;">{{ $tanda }}{{ number_format($nilai, 2, ',', '.') }} <span style="font-size:12px; font-weight:500;">kg</span></strong>
         </div>
     @endforeach

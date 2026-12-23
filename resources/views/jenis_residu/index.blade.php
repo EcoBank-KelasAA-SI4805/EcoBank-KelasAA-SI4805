@@ -22,15 +22,15 @@
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px;">
     <div class="mini-stat" style="background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px; display:flex; align-items:center; gap:12px;">
         <div class="stat-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5 4 4-10 10H5v-4l10-10z"/></svg></div>
-        <div><small style="font-size:10.5px; color:#64748b; font-weight:700;">TOTAL KLASIFIKASI</small><strong style="font-size:19px; color:#0f172a; display:block;">{{ $jenisResidu->total() }} <span style="font-size:12px; font-weight:500;">jenis</span></strong></div>
+        <div><small style="font-size:12px; color:#64748b; font-weight:700;">TOTAL KLASIFIKASI</small><strong style="font-size:19px; color:#0f172a; display:block;">{{ $jenisResidu->total() }} <span style="font-size:12px; font-weight:500;">jenis</span></strong></div>
     </div>
     <div class="mini-stat" style="background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px; display:flex; align-items:center; gap:12px;">
         <div class="stat-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg></div>
-        <div><small style="font-size:10.5px; color:#64748b; font-weight:700;">PENANGANAN TPA</small><strong style="font-size:19px; color:#1e40af; display:block;">{{ \App\Models\JenisResidu::where('cara_penanganan', 'TPA')->count() }} <span style="font-size:12px; font-weight:500;">jenis</span></strong></div>
+        <div><small style="font-size:12px; color:#64748b; font-weight:700;">PENANGANAN TPA</small><strong style="font-size:19px; color:#1e40af; display:block;">{{ \App\Models\JenisResidu::where('cara_penanganan', 'TPA')->count() }} <span style="font-size:12px; font-weight:500;">jenis</span></strong></div>
     </div>
     <div class="mini-stat" style="background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px; display:flex; align-items:center; gap:12px;">
         <div class="stat-icon orange"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-        <div><small style="font-size:10.5px; color:#64748b; font-weight:700;">PENANGANAN INSINERASI</small><strong style="font-size:19px; color:#9a3412; display:block;">{{ \App\Models\JenisResidu::where('cara_penanganan', 'insinerasi')->count() }} <span style="font-size:12px; font-weight:500;">jenis</span></strong></div>
+        <div><small style="font-size:12px; color:#64748b; font-weight:700;">PENANGANAN INSINERASI</small><strong style="font-size:19px; color:#9a3412; display:block;">{{ \App\Models\JenisResidu::where('cara_penanganan', 'insinerasi')->count() }} <span style="font-size:12px; font-weight:500;">jenis</span></strong></div>
     </div>
 </div>
 
@@ -92,7 +92,7 @@
                                 {{ ucfirst($item->cara_penanganan) }}
                             </span>
                         </td>
-                        <td><strong style="color: #166534; font-size: 13.5px;">Rp {{ number_format($item->biaya_per_kg, 0, ',', '.') }}</strong> <small style="display:inline; color:#64748b;">/ kg</small></td>
+                        <td><strong style="color: #166534; font-size: 13.5px;">Rp&nbsp;{{ number_format($item->biaya_per_kg, 0, ',', '.') }}</strong> <small style="display:inline; color:#64748b;">/ kg</small></td>
                         <td><small style="color: #475569; font-size: 12px;">{{ Str::limit($item->alasan, 55) }}</small></td>
                         <td>
                             <div class="action-group">

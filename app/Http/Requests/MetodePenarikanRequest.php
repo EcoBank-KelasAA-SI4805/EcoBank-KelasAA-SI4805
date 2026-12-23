@@ -2,8 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\TrimsPayload;
+
 class MetodePenarikanRequest extends BaseFormRequest
 {
+    use TrimsPayload;
+
+    protected string $nameField = 'nama_metode';
+
     protected array $requiredLabels = [
         'nama_metode'   => 'Nama metode penarikan',
         'kategori'      => 'Kategori jalur penarikan',
@@ -30,14 +36,5 @@ class MetodePenarikanRequest extends BaseFormRequest
             'minimal_tarik' => ['required', 'numeric', 'min:0'],
             'deskripsi'     => ['nullable', 'string', 'max:500'],
         ];
-    }
-
-    public function payload(): array
-    {
-        $validated = $this->validated();
-        $validated['nama_metode'] = trim($validated['nama_metode']);
-        $validated['deskripsi'] = isset($validated['deskripsi']) ? trim($validated['deskripsi']) : null;
-
-        return $validated;
     }
 }

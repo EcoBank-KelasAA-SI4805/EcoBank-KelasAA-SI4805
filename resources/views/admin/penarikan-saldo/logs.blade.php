@@ -9,12 +9,13 @@
 @section('content')
 <div class="page-heading">
     <div>
+        <div class="eyebrow">PENARIKAN · AUDIT LOG</div>
         <h1>Audit Log Penarikan Saldo</h1>
         <p>Jejak seluruh perubahan status, verifikasi, dan revisi pengajuan penarikan nasabah.</p>
     </div>
     <div class="heading-actions">
         <a class="btn btn-outline" href="{{ route('admin.penarikan-saldo.index') }}">← Kembali ke Daftar</a>
-        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.logs.export-csv', request()->query()) }}">Export CSV Log</a>
+        <a class="btn btn-primary" href="{{ route('admin.penarikan-saldo.logs.export-csv', request()->query()) }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg><span>Export CSV Log</span></a>
     </div>
 </div>
 
@@ -82,7 +83,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards tanpa-sticky tabel-log">
             <thead>
                 <tr>
                     <th>WAKTU</th>
@@ -96,10 +97,10 @@
             <tbody>
                 @forelse($logs as $log)
                     <tr>
-                        <td style="font-size:12px;color:#475569;">{{ $log->created_at?->format('d M Y, H:i') }} WIB</td>
-                        <td>
+                        <td data-label="Waktu" style="font-size:12px;color:#475569;">{{ $log->created_at?->format('d M Y, H:i') }} WIB</td>
+                        <td data-label="Pengajuan">
                             @if($log->penarikanSaldo)
-                                <a href="{{ route('admin.penarikan-saldo.show', $log->penarikanSaldo) }}" style="color:#16865b;font-weight:700;text-decoration:none;">
+                                <a href="{{ route('admin.penarikan-saldo.show', $log->penarikanSaldo) }}" style="color:var(--green-dark);font-weight:700;text-decoration:none;">
                                     #{{ $log->penarikan_saldo_id }}
                                 </a>
                                 <div class="table-subtext">Rp {{ number_format((float) $log->penarikanSaldo->jumlah, 0, ',', '.') }}</div>
@@ -107,17 +108,17 @@
                                 #{{ $log->penarikan_saldo_id }}
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Nasabah">
                             <strong>{{ $log->penarikanSaldo?->nasabah?->nama ?? '-' }}</strong>
                             <div class="table-subtext">{{ $log->penarikanSaldo?->metodePenarikan?->nama_metode ?? '-' }}</div>
                         </td>
-                        <td>
+                        <td data-label="Perubahan Status">
                             <span style="font-size:12px;color:#64748b;">{{ $log->labelStatus($log->status_lama) }}</span>
                             <span style="margin:0 4px;color:#94a3b8;">→</span>
                             <span style="font-size:12px;font-weight:700;color:#0f172a;">{{ $log->labelStatus($log->status_baru) }}</span>
                         </td>
-                        <td>{{ $log->diubahOleh?->nama ?? 'Sistem' }}</td>
-                        <td style="font-size:12px;color:#475569;max-width:260px;">{{ $log->catatan ?: '-' }}</td>
+                        <td data-label="Diubah Oleh">{{ $log->diubahOleh?->nama ?? 'Sistem' }}</td>
+                        <td data-label="Catatan" style="font-size:12px;color:#475569;max-width:260px;">{{ $log->catatan ?: '-' }}</td>
                     </tr>
                 @empty
                     <tr>

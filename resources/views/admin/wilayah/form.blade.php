@@ -24,18 +24,18 @@
 
         <div class="form-grid">
             <label class="form-field">
-                Nomor RW <span style="color:#ef4444;">*</span>
-                <input type="text" name="nama_rw" value="{{ old('nama_rw', $wilayah->nama_rw) }}" required maxlength="100" placeholder="Contoh: 05">
+                <span class="field-title">Nomor RW <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="nama_rw" value="{{ old('nama_rw', $wilayah->nama_rw) }}" required maxlength="100" placeholder="Contoh: 05" @error('nama_rw') aria-invalid="true" aria-describedby="err-nama_rw" @enderror>
                 @error('nama_rw')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-nama_rw" role="alert">{{ $message }}</small>
                 @enderror
             </label>
 
             <label class="form-field">
-                Kelurahan <span style="color:#ef4444;">*</span>
-                <input type="text" name="kelurahan" value="{{ old('kelurahan', $wilayah->kelurahan) }}" required maxlength="100" placeholder="Contoh: Sukamaju">
+                <span class="field-title">Kelurahan <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="kelurahan" value="{{ old('kelurahan', $wilayah->kelurahan) }}" required maxlength="100" placeholder="Contoh: Sukamaju" @error('kelurahan') aria-invalid="true" aria-describedby="err-kelurahan" @enderror>
                 @error('kelurahan')
-                    <small style="color:#ef4444; font-size:11px;">{{ $message }}</small>
+                    <small class="field-error" id="err-kelurahan" role="alert">{{ $message }}</small>
                 @enderror
             </label>
         </div>

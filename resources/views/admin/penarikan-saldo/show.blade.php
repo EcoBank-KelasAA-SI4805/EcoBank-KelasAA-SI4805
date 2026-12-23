@@ -41,7 +41,7 @@
         </div>
         <div class="detail-item">
             <small>JUMLAH PENARIKAN</small>
-            <strong>Rp {{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}</strong>
+            <strong>Rp&nbsp;{{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
             <small>STATUS</small>
@@ -51,7 +51,7 @@
         </div>
         <div class="detail-item">
             <small>SALDO NASABAH SAAT INI</small>
-            <strong style="color:#15803d;">Rp {{ number_format($penarikanSaldo->nasabah->saldo, 0, ',', '.') }}</strong>
+            <strong style="color:#15803d;">Rp&nbsp;{{ number_format($penarikanSaldo->nasabah->saldo, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item detail-full">
             <small>CATATAN PETUGAS</small>
@@ -68,10 +68,10 @@
     </div>
 </div>
 
-@include('penarikan-saldo._timeline', ['penarikanSaldo' => $penarikanSaldo])
+@include('penarikan-saldo._timeline', ['penarikanSaldo' => $penarikanSaldo, 'lebar' => '100%'])
 
 @if($penarikanSaldo->bisaDibatalkan() || $penarikanSaldo->status === 'disetujui')
-<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+<div class="aksi-detail" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
     @if($penarikanSaldo->status === 'diajukan')
         <form method="POST" action="{{ route('admin.penarikan-saldo.setujui', $penarikanSaldo) }}">
             @csrf

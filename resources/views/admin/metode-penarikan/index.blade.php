@@ -9,13 +9,17 @@
 @section('content')
 <div class="page-heading">
     <div>
+        <div class="eyebrow">PENARIKAN · JALUR PENCAIRAN</div>
         <h1>Metode Penarikan</h1>
         <p>Kelola jalur pencairan saldo tabungan nasabah (Transfer Bank, E-Wallet, dan Kasir Tunai).</p>
     </div>
     <div class="heading-actions">
-        <a class="btn btn-outline" href="{{ route('admin.metode-penarikan.export-csv', request()->query()) }}">Export CSV</a>
-        <a class="btn btn-outline" href="{{ route('admin.metode-penarikan.rekap') }}">Rekap Pencairan</a>
-        <a class="btn btn-primary" href="{{ route('admin.metode-penarikan.create') }}">＋ Tambah Metode</a>
+        <a class="btn btn-outline" href="{{ route('admin.metode-penarikan.rekap') }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Rekap Pencairan</span></a>
+        <a class="btn btn-outline" href="{{ route('admin.metode-penarikan.export-csv', request()->query()) }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg><span>Export CSV</span></a>
+        <a class="btn btn-primary" href="{{ route('admin.metode-penarikan.create') }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Tambah Metode</span>
+        </a>
     </div>
 </div>
 
@@ -85,7 +89,7 @@
     </div>
 
     <div class="table-scroll">
-        <table>
+        <table class="table-responsive-cards">
             <thead>
                 <tr>
                     <th>NAMA METODE</th>
@@ -98,46 +102,67 @@
             <tbody>
                 @forelse($metodeList as $item)
                     <tr>
-                        <td>
+                        <td data-label="Nama Metode">
                             <strong>{{ $item->nama_metode }}</strong>
                             @if($item->deskripsi)
                                 <div class="table-subtext">{{ Str::limit($item->deskripsi, 70) }}</div>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Kategori">
                             <span class="kategori-pill {{ $item->kategoriClass() }}">
                                 {{ $item->kategoriLabel() }}
                             </span>
                         </td>
-                        <td><strong>Rp {{ number_format($item->minimal_tarik, 0, ',', '.') }}</strong></td>
-                        <td>
+                        <td data-label="Minimal Tarik"><strong>Rp&nbsp;{{ number_format($item->minimal_tarik, 0, ',', '.') }}</strong></td>
+                        <td data-label="Status">
                             <span class="status {{ $item->status_aktif ? 'success' : 'inactive' }}">
                                 {{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}
                             </span>
                         </td>
-                        <td>
-                            <div class="row-actions">
-                                <a class="action-btn" href="{{ route('admin.metode-penarikan.show', $item) }}">Detail</a>
-                                <a class="action-btn" href="{{ route('admin.metode-penarikan.edit', $item) }}">Edit</a>
-                                <form method="POST" action="{{ route('admin.metode-penarikan.status', $item) }}">
+                        <td data-label="Aksi" class="td-actions">
+                            <div class="action-group">
+                                <a class="act-btn view" href="{{ route('admin.metode-penarikan.show', $item) }}" title="Detail">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span>Detail</span>
+                                </a>
+                                <a class="act-btn edit" href="{{ route('admin.metode-penarikan.edit', $item) }}" title="Edit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                                    <span>Edit</span>
+                                </a>
+                                <form method="POST" action="{{ route('admin.metode-penarikan.status', $item) }}" style="margin:0;display:inline-flex;">
                                     @csrf
                                     @method('PATCH')
-                                    <button class="action-btn {{ $item->status_aktif ? 'warn' : 'activate' }}" type="submit">
-                                        {{ $item->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                    <button class="act-btn {{ $item->status_aktif ? 'status-deactivate' : 'status-activate' }}" type="submit" title="{{ $item->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}">
+                                        @if($item->status_aktif)
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                                            <span>Nonaktifkan</span>
+                                        @else
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                            <span>Aktifkan</span>
+                                        @endif
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.metode-penarikan.destroy', $item) }}"
-                                      data-gracia-confirm="Hapus metode penarikan {{ $item->nama_metode }}?">
+                                      data-gracia-confirm="Hapus metode penarikan {{ $item->nama_metode }}?" style="margin:0;display:inline-flex;">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="action-btn delete" type="submit">Hapus</button>
+                                    <button class="act-btn delete" type="submit" title="Hapus">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                        <span>Hapus</span>
+                                    </button>
                                 </form>
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="empty-table">Belum ada metode penarikan atau data tidak ditemukan.</td>
+                        <td colspan="5" class="empty-table">
+                            <div class="empty-state-box">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                <p>Belum ada metode penarikan atau data tidak ditemukan.</p>
+                                <a class="btn btn-primary btn-sm" href="{{ route('admin.metode-penarikan.create') }}">+ Tambah Data</a>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
