@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PesertaRequest extends FormRequest
 {
@@ -14,7 +15,7 @@ class PesertaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id_nasabah' => ['required', 'integer', 'exists:nasabah,id'],
+            'id_nasabah' => ['required', 'integer', Rule::exists('nasabah', 'id')->where('role', 'Nasabah')],
         ];
     }
 

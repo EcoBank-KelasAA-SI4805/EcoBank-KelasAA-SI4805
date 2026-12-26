@@ -69,17 +69,21 @@
                 </label>
             @else
                 <div class="form-field full" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:12px;color:#475569;">
-                    Nominal (Rp&nbsp;{{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}) dan metode dikunci karena pengajuan sudah berstatus <strong>{{ $penarikanSaldo->statusLabel() }}</strong>.
+                    Nominal (Rp&nbsp;{{ number_format($penarikanSaldo->jumlah, 0, ',', '.') }}), metode, dan status dikunci karena pengajuan sudah berstatus <strong>{{ $penarikanSaldo->statusLabel() }}</strong>.
                 </div>
             @endif
 
             <label class="form-field full">
                 Status Baru <span style="color:#dc2626">*</span>
                 <select name="status" required>
+                    @if($canEditDetail)
                     <option value="diajukan"  {{ old('status', $penarikanSaldo->status) === 'diajukan'  ? 'selected' : '' }}>Diajukan</option>
                     <option value="disetujui" {{ old('status', $penarikanSaldo->status) === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
                     <option value="ditolak"   {{ old('status', $penarikanSaldo->status) === 'ditolak'   ? 'selected' : '' }}>Ditolak</option>
                     <option value="selesai"   {{ old('status', $penarikanSaldo->status) === 'selesai'   ? 'selected' : '' }}>Selesai (saldo nasabah akan dikurangi)</option>
+                    @else
+                        <option value="{{ $penarikanSaldo->status }}" selected>{{ $penarikanSaldo->statusLabel() }} (status akhir)</option>
+                    @endif
                 </select>
                 @error('status')
                     <small class="field-error">{{ $message }}</small>

@@ -114,6 +114,10 @@ class MetodePenarikanController extends Controller
 
     public function destroy(MetodePenarikan $metodePenarikan)
     {
+        if ($metodePenarikan->penarikanSaldo()->exists()) {
+            return back()->with('error', 'Metode penarikan tidak dapat dihapus karena sudah dipakai pada penarikan saldo. Nonaktifkan saja.');
+        }
+
         $nama = $metodePenarikan->nama_metode;
         $metodePenarikan->delete();
 

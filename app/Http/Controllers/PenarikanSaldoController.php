@@ -226,7 +226,9 @@ class PenarikanSaldoController extends Controller
             return back()->with('error', 'Hanya pengajuan berstatus "Diajukan" yang dapat disetujui.');
         }
 
-        $this->service->ubahStatus($penarikanSaldo, 'disetujui', $penarikanSaldo->catatan, Auth::id());
+        if (!$this->service->ubahStatus($penarikanSaldo, 'disetujui', $penarikanSaldo->catatan, Auth::id())) {
+            return back()->with('error', 'Pengajuan ini sudah selesai atau ditolak.');
+        }
 
         return back()->with('success', 'Pengajuan penarikan #' . $penarikanSaldo->id . ' berhasil disetujui.');
     }

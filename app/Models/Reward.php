@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Reward extends Model
 {
@@ -19,6 +20,11 @@ class Reward extends Model
         'stok' => 'integer',
         'status_aktif' => 'boolean',
     ];
+
+    public function penukaran(): HasMany
+    {
+        return $this->hasMany(PenukaranReward::class, 'reward_id');
+    }
 
     public function scopeAktif($query)
     {

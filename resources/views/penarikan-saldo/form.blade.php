@@ -20,7 +20,13 @@
         <small>SALDO TABUNGAN ANDA SAAT INI</small>
         <strong>Rp&nbsp;{{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
     </div>
-    <span>Saldo akan berkurang otomatis setelah petugas menyelesaikan pencairan.</span>
+    <span>
+        @if($saldoTersedia < (float) $nasabah->saldo)
+            Bisa ditarik Rp&nbsp;{{ number_format($saldoTersedia, 0, ',', '.') }}, sisanya sedang diproses di pengajuan lain.
+        @else
+            Saldo akan berkurang otomatis setelah petugas menyelesaikan pencairan.
+        @endif
+    </span>
 </div>
 
 <div class="panel" style="padding:22px;max-width:780px">
@@ -52,10 +58,10 @@
             </label>
 
             <div class="form-field full">
-                <div class="saldo-sim-box" data-saldo-simulator data-saldo-awal="{{ (float) ($nasabah->saldo ?? 0) }}">
+                <div class="saldo-sim-box" data-saldo-simulator data-saldo-awal="{{ $saldoTersedia }}">
                     <div class="saldo-sim-item">
-                        <small>SALDO SAAT INI</small>
-                        <strong>Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+                        <small>SALDO YANG BISA DITARIK</small>
+                        <strong>Rp {{ number_format($saldoTersedia, 0, ',', '.') }}</strong>
                     </div>
                     <div class="saldo-sim-item">
                         <small>NOMINAL PENARIKAN</small>
@@ -63,7 +69,7 @@
                     </div>
                     <div class="saldo-sim-item">
                         <small>ESTIMASI SISA SALDO</small>
-                        <strong data-sim-sisa>Rp {{ number_format($nasabah->saldo ?? 0, 0, ',', '.') }}</strong>
+                        <strong data-sim-sisa>Rp {{ number_format($saldoTersedia, 0, ',', '.') }}</strong>
                     </div>
                     <p class="saldo-sim-warn" data-sim-warn style="display:none;"></p>
                 </div>

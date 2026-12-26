@@ -10,10 +10,11 @@ use Illuminate\Support\Facades\Schema;
 class JenisSampah extends Model
 {
     protected $table = 'jenis_sampah';
-    protected $fillable = ['nama_jenis', 'kategori', 'satuan', 'harga_per_kg', 'stok_kg', 'status_aktif'];
-    protected $casts = ['harga_per_kg' => 'decimal:2', 'stok_kg' => 'decimal:2', 'status_aktif' => 'boolean'];
+    protected $fillable = ['nama_jenis', 'kategori', 'satuan', 'harga_per_kg', 'status_aktif'];
+    protected $casts = ['harga_per_kg' => 'decimal:2', 'status_aktif' => 'boolean'];
 
     public const KATEGORI = ['Plastik', 'Kertas', 'Logam', 'Kaca', 'Lainnya'];
+    public const SATUAN = ['kg', 'pcs', 'liter'];
 
     public function riwayatHarga(): HasMany
     {
@@ -31,15 +32,25 @@ class JenisSampah extends Model
     }
 
     /**
-     * Jenis dianggap "sudah dipakai" jika ada di detail_setoran.
-     * Tabel detail_setoran dibuat PBI Setoran (P-15), jadi dicek dulu agar
-     * kode ini tidak error selama tabel itu belum ada.
+     * Jenis dianggap "sudah dipakai" jika tercatat di setoran, stok gudang,
+     * penjualan ke pengepul, atau promo. Tabelnya dibuat PBI lain, jadi dicek
+     * dulu agar kode ini tidak error selama tabel itu belum ada.
      */
     public function sudahDipakai(): bool
     {
-        return Schema::hasTable('detail_setoran')
-            && DB::table('detail_setoran')->where('jenis_sampah_id', $this->id)->exists()
-            || (Schema::hasTable('mutasi_stok')
-            && DB::table('mutasi_stok')->where('jenis_sampah_id', $this->id)->exists());
+        $pemakai = [
+            'detail_setoran' => 'jenis_sampah_id',
+            'mutasi_stok' => 'jenis_sampah_id',
+            'penjualan_pengepul' => 'jenis_sampah_id',
+            'promo' => 'id_jenis',
+        ];
+
+        foreach ($pemakai as $tabel => $kolom) {
+            if (Schema::hasTable($tabel) && DB::table($tabel)->where($kolom, $this->id)->exists()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

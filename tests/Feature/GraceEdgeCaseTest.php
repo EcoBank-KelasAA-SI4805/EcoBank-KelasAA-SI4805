@@ -235,8 +235,8 @@ class GraceEdgeCaseTest extends TestCase
 
         $this->post(route('penarikan-saldo.public.store'), [
             'metode_penarikan_id' => $this->metode->id,
-            'jumlah'              => 500000,
-            'catatan'             => 'Tarik pas seluruh saldo',
+            'jumlah'              => 475000,
+            'catatan'             => 'Tarik pas seluruh sisa saldo',
         ])->assertRedirect(route('penarikan-saldo.public'));
 
         $today = now()->format('Y-m-d');
@@ -247,6 +247,6 @@ class GraceEdgeCaseTest extends TestCase
         ]))
             ->assertOk()
             ->assertSee('25.000')
-            ->assertSee('500.000');
+            ->assertSee('475.000');
     }
 }

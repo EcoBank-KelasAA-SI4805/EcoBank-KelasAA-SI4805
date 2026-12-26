@@ -43,6 +43,9 @@
                     <td>{{ $item->pencatat?->nama ?? '—' }}</td>
                     <td>
                         <div class="action-group">
+                            @if($item->penjualan_id)
+                                <a class="act-btn view" href="{{ route('admin.penjualan.show', $item->penjualan_id) }}"><span>Detail</span></a>
+                            @else
                             <form method="POST" action="{{ route('admin.stok.destroy', $item) }}" onsubmit="return confirm('Hapus catatan {{ strtolower($item->label_tipe) }} ini? Stok akan dihitung ulang.')" style="margin:0; display:inline-flex;">
                                 @csrf
                                 @method('DELETE')
@@ -51,6 +54,7 @@
                                     <span>Hapus</span>
                                 </button>
                             </form>
+                            @endif
                         </div>
                     </td>
                 </tr>

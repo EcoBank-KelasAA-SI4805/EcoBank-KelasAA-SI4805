@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\JenisSampah;
+use App\Models\MutasiStok;
 use App\Models\Nasabah;
+use App\Models\Promo;
 use App\Models\Setoran;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -14,7 +17,8 @@ use Illuminate\Validation\ValidationException;
  * P-15: CRUD Setoran Sampah
  * Muhamad Malik Zhafran Badarudin – 102022400354
  *
- * C: catat setoran (nasabah, jenis, berat) -> total rupiah dihitung -> saldo nasabah bertambah
+ * C: catat setoran (nasabah, jenis, berat) -> total rupiah dihitung (termasuk bonus promo)
+ *    -> saldo dan poin nasabah bertambah
  * R: daftar + detail setoran, filter tanggal/nasabah
  * U: koreksi berat/jenis -> total dan saldo dihitung ulang
  * D: hapus setoran -> saldo nasabah dikurangi balik
@@ -56,15 +60,17 @@ class SetoranController extends Controller
             'items' => [],
             'nasabahList' => $this->nasabahList(),
             'jenisList' => JenisSampah::aktif()->orderBy('nama_jenis')->get(),
+            'promoList' => $this->promoList(),
         ]);
     }
 
     public function store(Request $request)
     {
         $data = $this->validated($request, true);
-        $items = $this->hitungItems($data['items']);
+        $items = $this->hitungItems($data['items'], $data['tanggal']);
+        $poin = Setoran::hitungPoin($items['total_rupiah']);
 
-        $setoran = DB::transaction(function () use ($data, $items) {
+        $setoran = DB::transaction(function () use ($data, $items, $poin) {
             $nasabah = Nasabah::lockForUpdate()->findOrFail($data['nasabah_id']);
 
             $setoran = Setoran::create([
@@ -73,17 +79,19 @@ class SetoranController extends Controller
                 'tanggal' => $data['tanggal'],
                 'total_berat' => $items['total_berat'],
                 'total_rupiah' => $items['total_rupiah'],
+                'poin' => $poin,
                 'catatan' => $data['catatan'] ?? null,
             ]);
             $setoran->detail()->createMany($items['rows']);
 
             $nasabah->increment('saldo', $items['total_rupiah']);
+            $nasabah->increment('poin', $poin);
 
             return $setoran;
         });
 
         return redirect()->route('admin.setoran.show', $setoran)
-            ->with('success', 'Setoran berhasil dicatat. Saldo nasabah bertambah Rp ' . $this->rupiah($items['total_rupiah']) . '.');
+            ->with('success', 'Setoran berhasil dicatat. Saldo nasabah bertambah Rp ' . $this->rupiah($items['total_rupiah']) . ' dan poin bertambah ' . $this->rupiah($poin) . '.');
     }
 
     public function show(Setoran $setoran)
@@ -109,6 +117,7 @@ class SetoranController extends Controller
             // Jenis yang sudah nonaktif tetap tampil jika sudah dipakai di setoran ini.
             'jenisList' => JenisSampah::where(fn ($q) => $q->where('status_aktif', true)->orWhereIn('id', $dipakai))
                 ->orderBy('nama_jenis')->get(),
+            'promoList' => $this->promoList(),
         ]);
     }
 
@@ -117,15 +126,17 @@ class SetoranController extends Controller
         $setoran->load('detail');
         $data = $this->validated($request, false);
 
-        // Jenis yang sudah ada di setoran ini memakai harga saat transaksi awal,
-        // jenis baru memakai harga terbaru.
-        $hargaLama = $setoran->detail->pluck('harga_per_kg', 'jenis_sampah_id')->map(fn ($h) => (float) $h)->all();
-        $items = $this->hitungItems($data['items'], $hargaLama);
+        // Jenis yang sudah ada di setoran ini memakai harga dan bonus saat transaksi awal,
+        // jenis baru memakai harga terbaru dan promo yang berlaku.
+        $detailLama = $setoran->detail->keyBy('jenis_sampah_id');
+        $items = $this->hitungItems($data['items'], $data['tanggal'], $detailLama);
+        $poin = Setoran::hitungPoin($items['total_rupiah']);
+        $selisihPoin = $poin - (int) $setoran->poin;
 
         $totalLama = (float) $setoran->total_rupiah;
         $selisih = round($items['total_rupiah'] - $totalLama, 2);
 
-        DB::transaction(function () use ($setoran, $data, $items, $selisih) {
+        DB::transaction(function () use ($setoran, $data, $items, $selisih, $poin, $selisihPoin, $detailLama) {
             $nasabah = Nasabah::lockForUpdate()->findOrFail($setoran->nasabah_id);
 
             if ($selisih < 0 && (float) $nasabah->saldo < abs($selisih)) {
@@ -135,14 +146,29 @@ class SetoranController extends Controller
                 ]);
             }
 
+            if ($nasabah->poin + $selisihPoin < 0) {
+                throw ValidationException::withMessages([
+                    'items' => 'Koreksi ditolak: poin dari setoran ini sudah ditukar dengan reward.',
+                ]);
+            }
+
             $setoran->detail()->delete();
             $setoran->detail()->createMany($items['rows']);
+
+            if ($kurang = $this->jenisStokMinus($detailLama->keys()->all())) {
+                throw ValidationException::withMessages([
+                    'items' => "Koreksi ditolak: stok {$kurang} akan menjadi negatif karena sebagian sudah keluar dari gudang.",
+                ]);
+            }
+
             $setoran->update([
                 'tanggal' => $data['tanggal'],
                 'total_berat' => $items['total_berat'],
                 'total_rupiah' => $items['total_rupiah'],
+                'poin' => $poin,
                 'catatan' => $data['catatan'] ?? null,
             ]);
+            $nasabah->increment('poin', $selisihPoin);
 
             if ($selisih > 0) {
                 $nasabah->increment('saldo', $selisih);
@@ -152,31 +178,64 @@ class SetoranController extends Controller
         });
 
         return redirect()->route('admin.setoran.show', $setoran)
-            ->with('success', 'Setoran berhasil dikoreksi. Total dan saldo nasabah sudah dihitung ulang.');
+            ->with('success', 'Setoran berhasil dikoreksi. Total, saldo, dan poin nasabah sudah dihitung ulang.');
     }
 
     public function destroy(Setoran $setoran)
     {
-        $berhasil = DB::transaction(function () use ($setoran) {
-            $nasabah = Nasabah::lockForUpdate()->find($setoran->nasabah_id);
-            $total = (float) $setoran->total_rupiah;
+        try {
+            DB::transaction(function () use ($setoran) {
+                $nasabah = Nasabah::lockForUpdate()->findOrFail($setoran->nasabah_id);
+                $total = (float) $setoran->total_rupiah;
+                $jenisIds = $setoran->detail()->pluck('jenis_sampah_id')->all();
 
-            if ($nasabah && (float) $nasabah->saldo < $total) {
-                return false;
-            }
+                if ((float) $nasabah->saldo < $total) {
+                    throw new \DomainException('saldo nasabah sudah tidak cukup untuk dikurangi kembali (sebagian sudah ditarik).');
+                }
 
-            $nasabah?->decrement('saldo', $total);
-            $setoran->delete();
+                if ($nasabah->poin < (int) $setoran->poin) {
+                    throw new \DomainException('poin dari setoran ini sudah ditukar dengan reward.');
+                }
 
-            return true;
-        });
+                $nasabah->decrement('saldo', $total);
+                $nasabah->decrement('poin', (int) $setoran->poin);
+                $setoran->detail()->delete();
+                $setoran->delete();
 
-        if (! $berhasil) {
-            return back()->with('error', 'Setoran tidak dapat dihapus karena saldo nasabah sudah tidak cukup untuk dikurangi kembali (sebagian sudah ditarik).');
+                if ($kurang = $this->jenisStokMinus($jenisIds)) {
+                    throw new \DomainException("stok {$kurang} akan menjadi negatif (sebagian sudah keluar dari gudang).");
+                }
+            });
+        } catch (\DomainException $e) {
+            return back()->with('error', 'Setoran tidak dapat dihapus karena ' . $e->getMessage());
         }
 
         return redirect()->route('admin.setoran.index')
-            ->with('success', 'Setoran berhasil dihapus dan saldo nasabah sudah dikurangi kembali.');
+            ->with('success', 'Setoran berhasil dihapus. Saldo dan poin nasabah sudah dikurangi kembali.');
+    }
+
+    /** Nama jenis pertama yang stok gudangnya menjadi negatif, atau null bila aman. */
+    private function jenisStokMinus(array $jenisIds): ?string
+    {
+        foreach ($jenisIds as $id) {
+            if (MutasiStok::stokSaatIni((int) $id) < 0) {
+                return JenisSampah::whereKey($id)->value('nama_jenis');
+            }
+        }
+
+        return null;
+    }
+
+    /** Data promo untuk estimasi subtotal di form. */
+    private function promoList()
+    {
+        return Promo::get()->map(fn (Promo $p) => [
+            'jenis' => $p->id_jenis,
+            'tipe' => $p->tipe_bonus,
+            'nilai' => (float) $p->nilai_bonus,
+            'mulai' => $p->tgl_mulai->format('Y-m-d'),
+            'selesai' => $p->tgl_selesai->format('Y-m-d'),
+        ])->values();
     }
 
     private function nasabahList()
@@ -210,13 +269,17 @@ class SetoranController extends Controller
     }
 
     /**
-     * Hitung subtotal tiap baris dan total setoran.
+     * Hitung subtotal tiap baris (harga + bonus promo) dan total setoran.
+     * Bila ada beberapa promo untuk jenis yang sama, dipakai bonus terbesar.
      *
-     * @param  array<int, float>  $hargaLama  harga per kg yang sudah tercatat (jenis_id => harga)
+     * @param  Collection|null  $detailLama  detail yang sudah tercatat, dikunci per jenis_sampah_id
      */
-    private function hitungItems(array $items, array $hargaLama = []): array
+    private function hitungItems(array $items, string $tanggal, ?Collection $detailLama = null): array
     {
-        $jenis = JenisSampah::whereIn('id', collect($items)->pluck('jenis_sampah_id'))->get()->keyBy('id');
+        $detailLama ??= collect();
+        $jenisIds = collect($items)->pluck('jenis_sampah_id');
+        $jenis = JenisSampah::whereIn('id', $jenisIds)->get()->keyBy('id');
+        $promo = Promo::whereIn('id_jenis', $jenisIds)->berlakuPada($tanggal)->get()->groupBy('id_jenis');
         $rows = [];
         $totalBerat = 0;
         $totalRupiah = 0;
@@ -225,20 +288,26 @@ class SetoranController extends Controller
             $jenisId = (int) $item['jenis_sampah_id'];
             $j = $jenis[$jenisId];
 
-            if (! array_key_exists($jenisId, $hargaLama) && ! $j->status_aktif) {
+            $lama = $detailLama->get($jenisId);
+
+            if (! $lama && ! $j->status_aktif) {
                 throw ValidationException::withMessages([
                     "items.$i.jenis_sampah_id" => "Jenis \"{$j->nama_jenis}\" sedang nonaktif dan tidak bisa dipakai untuk setoran.",
                 ]);
             }
 
             $berat = round((float) $item['berat'], 2);
-            $harga = $hargaLama[$jenisId] ?? (float) $j->harga_per_kg;
-            $subtotal = round($berat * $harga, 2);
+            $harga = (float) ($lama ? $lama->harga_per_kg : $j->harga_per_kg);
+            $bonus = $lama
+                ? (float) $lama->bonus_per_kg
+                : (float) $promo->get($jenisId, collect())->max(fn (Promo $p) => $p->bonusPerKg($harga));
+            $subtotal = round($berat * ($harga + $bonus), 2);
 
             $rows[] = [
                 'jenis_sampah_id' => $jenisId,
                 'berat' => $berat,
                 'harga_per_kg' => $harga,
+                'bonus_per_kg' => $bonus,
                 'subtotal' => $subtotal,
             ];
             $totalBerat += $berat;

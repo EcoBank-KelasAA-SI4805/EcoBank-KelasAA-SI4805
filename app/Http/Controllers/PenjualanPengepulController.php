@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ExportsCsv;
 use App\Models\JenisSampah;
+use App\Models\MutasiStok;
 use App\Models\Pengepul;
 use App\Models\PenjualanPengepul;
 use Illuminate\Http\Request;
@@ -47,16 +48,42 @@ class PenjualanPengepulController extends Controller
         ]);
     }
 
-    private function kurangiStok(JenisSampah $jenisSampah, float $beratKg): void
+    /**
+     * Catat penjualan sebagai stok keluar di Stok Gudang (P-19), supaya stok hanya
+     * punya satu sumber. Catatan lama penjualan yang sama diganti.
+     */
+    private function catatStokKeluar(PenjualanPengepul $penjualan): void
     {
-        if ((float) $jenisSampah->stok_kg < $beratKg) {
+        JenisSampah::lockForUpdate()->findOrFail($penjualan->jenis_sampah_id);
+        MutasiStok::where('penjualan_id', $penjualan->id)->delete();
+
+        $stok = MutasiStok::stokSaatIni((int) $penjualan->jenis_sampah_id);
+        $berat = round((float) $penjualan->berat_kg, 2);
+
+        if ($stok < $berat) {
             throw ValidationException::withMessages([
                 'berat_kg' => 'Stok gudang tidak mencukupi. Stok tersedia: '
-                    . number_format((float) $jenisSampah->stok_kg, 2, ',', '.') . ' kg.',
+                    . number_format($stok, 2, ',', '.') . ' kg.',
             ]);
         }
 
-        $jenisSampah->decrement('stok_kg', $beratKg);
+        MutasiStok::create([
+            'jenis_sampah_id' => $penjualan->jenis_sampah_id,
+            'tipe' => MutasiStok::TIPE_KELUAR,
+            'berat' => $berat,
+            'perubahan' => -$berat,
+            'stok_sebelum' => $stok,
+            'stok_sesudah' => round($stok - $berat, 2),
+            'alasan' => 'Penjualan ke pengepul #' . $penjualan->id,
+            'tanggal' => $penjualan->tanggal_penjualan,
+            'dicatat_oleh' => Auth::id(),
+            'penjualan_id' => $penjualan->id,
+        ]);
+    }
+
+    private function stokMap()
+    {
+        return MutasiStok::ringkasanPerJenis()->map(fn ($r) => $r['stok']);
     }
 
     private function payloadPenjualan(array $data, ?int $petugasId = null): array
@@ -103,6 +130,7 @@ class PenjualanPengepulController extends Controller
         return view('admin.penjualan.form', [
             'penjualan' => new PenjualanPengepul(['tanggal_penjualan' => now()->format('Y-m-d')]),
             'isEdit' => false,
+            'stokMap' => $this->stokMap(),
             'daftarPengepul' => Pengepul::orderBy('nama')->get(),
             'daftarJenisSampah' => JenisSampah::aktif()->orderBy('nama_jenis')->get(),
         ]);
@@ -113,9 +141,7 @@ class PenjualanPengepulController extends Controller
         $data = $this->validatePenjualan($request);
 
         DB::transaction(function () use ($data) {
-            $jenisSampah = JenisSampah::lockForUpdate()->findOrFail($data['jenis_sampah_id']);
-            $this->kurangiStok($jenisSampah, (float) $data['berat_kg']);
-            PenjualanPengepul::create($this->payloadPenjualan($data, Auth::id()));
+            $this->catatStokKeluar(PenjualanPengepul::create($this->payloadPenjualan($data, Auth::id())));
         });
 
         return redirect()
@@ -135,6 +161,7 @@ class PenjualanPengepulController extends Controller
         return view('admin.penjualan.form', [
             'penjualan' => $penjualan,
             'isEdit' => true,
+            'stokMap' => $this->stokMap(),
             'daftarPengepul' => Pengepul::orderBy('nama')->get(),
             'daftarJenisSampah' => JenisSampah::orderBy('nama_jenis')->get(),
         ]);
@@ -145,15 +172,8 @@ class PenjualanPengepulController extends Controller
         $data = $this->validatePenjualan($request);
 
         DB::transaction(function () use ($data, $penjualan) {
-            $jenisLama = JenisSampah::lockForUpdate()->findOrFail($penjualan->jenis_sampah_id);
-            $jenisLama->increment('stok_kg', (float) $penjualan->berat_kg);
-
-            $jenisBaru = ((int) $data['jenis_sampah_id'] === (int) $jenisLama->id)
-                ? $jenisLama->fresh()
-                : JenisSampah::lockForUpdate()->findOrFail($data['jenis_sampah_id']);
-
-            $this->kurangiStok($jenisBaru, (float) $data['berat_kg']);
             $penjualan->update($this->payloadPenjualan($data));
+            $this->catatStokKeluar($penjualan);
         });
 
         return redirect()
@@ -164,11 +184,7 @@ class PenjualanPengepulController extends Controller
     public function destroy(PenjualanPengepul $penjualan)
     {
         DB::transaction(function () use ($penjualan) {
-            $jenisSampah = JenisSampah::lockForUpdate()->find($penjualan->jenis_sampah_id);
-            if ($jenisSampah) {
-                $jenisSampah->increment('stok_kg', (float) $penjualan->berat_kg);
-            }
-
+            MutasiStok::where('penjualan_id', $penjualan->id)->delete();
             $penjualan->delete();
         });
 

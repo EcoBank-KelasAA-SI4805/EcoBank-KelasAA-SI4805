@@ -15,7 +15,7 @@ class MutasiStok extends Model
 
     protected $fillable = [
         'jenis_sampah_id', 'tipe', 'berat', 'perubahan', 'stok_sebelum',
-        'stok_sesudah', 'stok_fisik', 'alasan', 'tanggal', 'dicatat_oleh',
+        'stok_sesudah', 'stok_fisik', 'alasan', 'tanggal', 'dicatat_oleh', 'penjualan_id',
     ];
 
     protected $casts = [

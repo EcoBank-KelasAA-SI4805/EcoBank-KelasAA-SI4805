@@ -41,6 +41,7 @@
                     <th>TIPE BONUS</th>
                     <th>NILAI BONUS</th>
                     <th>PERIODE PROMO</th>
+                    <th>STATUS</th>
                     <th class="align-right">AKSI</th>
                 </tr>
             </thead>
@@ -72,6 +73,10 @@
                         {{ $item->tgl_selesai->format('d/m/Y') }}
                     </td>
 
+                    <td data-label="Status">
+                        <span class="status {{ $item->statusClass() }}">{{ $item->statusLabel() }}</span>
+                    </td>
+
                     <td data-label="Aksi" class="td-actions">
                         <div class="action-group">
                             <a class="act-btn view" href="{{ route('admin.promo.show', $item) }}" title="Detail">
@@ -101,7 +106,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="empty-table">
+                    <td colspan="7" class="empty-table">
                             <div class="empty-state-box">
                                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
                                 <p>Belum ada data promo.</p>

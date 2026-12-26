@@ -21,6 +21,7 @@ class JenisSampahController extends Controller
         'nama_jenis.max' => 'Nama jenis sampah maksimal 100 karakter.',
         'kategori.required' => 'Kategori wajib dipilih.',
         'kategori.in' => 'Kategori tidak valid.',
+        'satuan.in' => 'Satuan tidak valid.',
         'harga_awal.required' => 'Harga awal wajib diisi.',
         'harga_awal.numeric' => 'Harga awal harus berupa angka.',
         'harga_awal.gt' => 'Harga awal harus lebih dari 0.',
@@ -47,7 +48,7 @@ class JenisSampahController extends Controller
 
     public function create()
     {
-        return view('admin.jenis-sampah.form', ['jenis' => new JenisSampah(['status_aktif' => true]), 'isEdit' => false]);
+        return view('admin.jenis-sampah.form', ['jenis' => new JenisSampah(['satuan' => 'kg', 'status_aktif' => true]), 'isEdit' => false]);
     }
 
     public function store(Request $request)
@@ -55,6 +56,7 @@ class JenisSampahController extends Controller
         $data = $request->validate([
             'nama_jenis' => ['required', 'string', 'max:100', 'unique:jenis_sampah,nama_jenis'],
             'kategori' => ['required', Rule::in(JenisSampah::KATEGORI)],
+            'satuan' => ['nullable', Rule::in(JenisSampah::SATUAN)],
             'harga_awal' => ['required', 'numeric', 'gt:0', 'max:9999999999'],
         ], self::MESSAGES);
 
@@ -62,7 +64,7 @@ class JenisSampahController extends Controller
             $jenis = JenisSampah::create([
                 'nama_jenis' => trim($data['nama_jenis']),
                 'kategori' => $data['kategori'],
-                'satuan' => 'kg',
+                'satuan' => $data['satuan'] ?? 'kg',
                 'harga_per_kg' => $data['harga_awal'],
                 'status_aktif' => $request->boolean('status_aktif', true),
             ]);
@@ -96,11 +98,22 @@ class JenisSampahController extends Controller
         $data = $request->validate([
             'nama_jenis' => ['required', 'string', 'max:100', Rule::unique('jenis_sampah', 'nama_jenis')->ignore($jenisSampah->id)],
             'kategori' => ['required', Rule::in(JenisSampah::KATEGORI)],
+            'satuan' => ['nullable', Rule::in(JenisSampah::SATUAN)],
         ], self::MESSAGES);
+
+        $satuan = $data['satuan'] ?? $jenisSampah->satuan;
+
+        // Mengganti satuan akan mengubah arti berat dan harga transaksi lama.
+        if ($satuan !== $jenisSampah->satuan && $jenisSampah->sudahDipakai()) {
+            return back()->withInput()->withErrors([
+                'satuan' => 'Satuan tidak dapat diubah karena jenis sampah ini sudah dipakai.',
+            ]);
+        }
 
         $jenisSampah->update([
             'nama_jenis' => trim($data['nama_jenis']),
             'kategori' => $data['kategori'],
+            'satuan' => $satuan,
             'status_aktif' => $request->boolean('status_aktif'),
         ]);
 
@@ -122,7 +135,7 @@ class JenisSampahController extends Controller
     public function destroy(JenisSampah $jenisSampah)
     {
         if ($jenisSampah->sudahDipakai()) {
-            return back()->with('error', 'Jenis sampah tidak dapat dihapus karena sudah dipakai pada setoran atau stok gudang. Nonaktifkan saja.');
+            return back()->with('error', 'Jenis sampah tidak dapat dihapus karena sudah dipakai pada setoran, stok gudang, penjualan, atau promo. Nonaktifkan saja.');
         }
 
         $jenisSampah->delete(); // riwayat_harga ikut terhapus (cascade)

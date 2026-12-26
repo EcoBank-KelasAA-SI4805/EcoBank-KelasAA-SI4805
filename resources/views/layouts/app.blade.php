@@ -169,6 +169,16 @@
                        href="{{ route('admin.drop-points.index') }}">
                         <i class="bi bi-geo-alt-fill me-2"></i>Drop Points
                     </a>
+                    @if(Auth::user()?->isAdmin())
+                    <a class="nav-link {{ request()->routeIs('admin.promo.*') ? 'active' : '' }}"
+                       href="{{ route('admin.promo.index') }}">
+                        <i class="bi bi-percent me-2"></i>Promo
+                    </a>
+                    @endif
+                    <a class="nav-link {{ request()->routeIs('jenis-residu.*') ? 'active' : '' }}"
+                       href="{{ route('jenis-residu.index') }}">
+                        <i class="bi bi-list-ul me-2"></i>Jenis Residu
+                    </a>
                     <a class="nav-link {{ request()->routeIs('admin.wilayah.*') ? 'active' : '' }}"
                        href="{{ route('admin.wilayah.index') }}">
                         <i class="bi bi-map-fill me-2"></i>Wilayah/RW
@@ -179,6 +189,14 @@
                     </a>
 
                     <div class="sidebar-heading mt-2">OPERASIONAL</div>
+                    <a class="nav-link {{ request()->routeIs('residu.*') ? 'active' : '' }}"
+                       href="{{ route('residu.index') }}">
+                        <i class="bi bi-trash-fill me-2"></i>Residu
+                    </a>
+                    <a class="nav-link {{ request()->routeIs('kegiatan.*') ? 'active' : '' }}"
+                       href="{{ route('kegiatan.index') }}">
+                        <i class="bi bi-person-check-fill me-2"></i>Kegiatan Penyuluhan
+                    </a>
                     <a class="nav-link {{ request()->routeIs('admin.pengeluaran.*') ? 'active' : '' }}"
                        href="{{ route('admin.pengeluaran.index') }}">
                         <i class="bi bi-cash-stack me-2"></i>Pengeluaran

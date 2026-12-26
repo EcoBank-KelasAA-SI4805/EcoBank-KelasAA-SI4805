@@ -224,6 +224,10 @@ class StokGudangController extends Controller
     // D — hapus catatan mutasi stok
     public function destroy(MutasiStok $mutasi)
     {
+        if ($mutasi->penjualan_id) {
+            return back()->with('error', 'Catatan ini berasal dari penjualan ke pengepul. Ubah atau hapus lewat menu Penjualan ke Pengepul.');
+        }
+
         $jenisSampahId = $mutasi->jenis_sampah_id;
         $stokSetelahHapus = round(MutasiStok::stokSaatIni($jenisSampahId) - (float) $mutasi->perubahan, 2);
 

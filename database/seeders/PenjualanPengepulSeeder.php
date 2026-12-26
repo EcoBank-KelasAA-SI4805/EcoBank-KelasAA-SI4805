@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\JenisSampah;
+use App\Models\MutasiStok;
 use App\Models\Nasabah;
 use App\Models\Pengepul;
 use App\Models\PenjualanPengepul;
@@ -28,14 +29,26 @@ class PenjualanPengepulSeeder extends Seeder
 
         foreach ($jenisList as $index => $jenis) {
             // Pastikan ada stok awal gudang
-            if ((float) $jenis->stok_kg < 50) {
-                $jenis->update(['stok_kg' => 100]);
+            $stok = MutasiStok::stokSaatIni($jenis->id);
+            if ($stok < 50) {
+                MutasiStok::create([
+                    'jenis_sampah_id' => $jenis->id,
+                    'tipe' => MutasiStok::TIPE_MASUK,
+                    'berat' => 100,
+                    'perubahan' => 100,
+                    'stok_sebelum' => $stok,
+                    'stok_sesudah' => $stok + 100,
+                    'alasan' => 'Stok awal gudang',
+                    'tanggal' => now()->subDays(7)->toDateString(),
+                    'dicatat_oleh' => $petugas?->id,
+                ]);
+                $stok += 100;
             }
 
             $berat = $index === 0 ? 15.5 : 10.0;
             $hargaJual = max((float) $jenis->harga_per_kg + 500, 3000);
 
-            PenjualanPengepul::create([
+            $penjualan = PenjualanPengepul::create([
                 'pengepul_id' => $pengepul->id,
                 'jenis_sampah_id' => $jenis->id,
                 'petugas_id' => $petugas?->id,
@@ -44,6 +57,19 @@ class PenjualanPengepulSeeder extends Seeder
                 'harga_jual_per_kg' => $hargaJual,
                 'total_pendapatan' => round($berat * $hargaJual, 2),
                 'catatan' => 'Penjualan rutin ke pengepul mitra.',
+            ]);
+
+            MutasiStok::create([
+                'jenis_sampah_id' => $jenis->id,
+                'tipe' => MutasiStok::TIPE_KELUAR,
+                'berat' => $berat,
+                'perubahan' => -$berat,
+                'stok_sebelum' => $stok,
+                'stok_sesudah' => $stok - $berat,
+                'alasan' => 'Penjualan ke pengepul #' . $penjualan->id,
+                'tanggal' => $penjualan->tanggal_penjualan,
+                'dicatat_oleh' => $petugas?->id,
+                'penjualan_id' => $penjualan->id,
             ]);
         }
     }

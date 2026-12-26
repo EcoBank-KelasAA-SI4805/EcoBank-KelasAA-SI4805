@@ -16,6 +16,10 @@
                 <input name="jenis" value="{{ old('jenis',$kendaraan->jenis) }}" required @error('jenis') aria-invalid="true" aria-describedby="err-jenis" @enderror>@error('jenis')
                     <small class="field-error" id="err-jenis" role="alert">{{ $message }}</small>
                 @enderror</label><label class="form-field">
+                <span class="field-title">Kapasitas (kg)</span>
+                <input type="number" name="kapasitas_kg" value="{{ old('kapasitas_kg',$kendaraan->kapasitas_kg) }}" min="0.01" step="0.01" placeholder="Contoh: 1500" @error('kapasitas_kg') aria-invalid="true" aria-describedby="err-kapasitas_kg" @enderror>@error('kapasitas_kg')
+                    <small class="field-error" id="err-kapasitas_kg" role="alert">{{ $message }}</small>
+                @enderror</label><label class="form-field">
                 <span class="field-title">Status</span>
                 <select name="status" required @error('status') aria-invalid="true" aria-describedby="err-status" @enderror><option value="tersedia" @selected(old('status',$kendaraan->status ?: 'tersedia')==='tersedia')>Tersedia</option><option value="servis" @selected(old('status',$kendaraan->status)==='servis')>Servis</option></select>@error('status')
                     <small class="field-error" id="err-status" role="alert">{{ $message }}</small>

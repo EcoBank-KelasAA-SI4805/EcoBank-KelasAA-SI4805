@@ -70,6 +70,11 @@
                     <th>Tanggal Selesai</th>
                     <td>{{ $promo->tgl_selesai->format('d F Y') }}</td>
                 </tr>
+
+                <tr>
+                    <th>Status</th>
+                    <td><span class="status {{ $promo->statusClass() }}">{{ $promo->statusLabel() }}</span></td>
+                </tr>
             </tbody>
         </table>
     </div>

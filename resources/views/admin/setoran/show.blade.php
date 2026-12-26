@@ -48,6 +48,10 @@
             <strong style="color: #166534; font-size: 15px;">Rp&nbsp;{{ number_format($setoran->total_rupiah, 0, ',', '.') }}</strong>
         </div>
         <div class="detail-item">
+            <small>POIN DIDAPAT</small>
+            <strong>{{ number_format($setoran->poin, 0, ',', '.') }} poin</strong>
+        </div>
+        <div class="detail-item">
             <small>CATATAN</small>
             <strong>{{ $setoran->catatan ?: '-' }}</strong>
         </div>
@@ -64,7 +68,8 @@
                     <th>JENIS SAMPAH</th>
                     <th>KATEGORI</th>
                     <th>BERAT</th>
-                    <th>HARGA / KG</th>
+                    <th>HARGA / SATUAN</th>
+                    <th>BONUS PROMO</th>
                     <th class="align-right">SUBTOTAL</th>
                 </tr>
             </thead>
@@ -75,13 +80,14 @@
                         <td>{{ $d->jenisSampah?->kategori ?? '-' }}</td>
                         <td>{{ number_format($d->berat, 2, ',', '.') }} kg</td>
                         <td>Rp&nbsp;{{ number_format($d->harga_per_kg, 0, ',', '.') }}</td>
+                        <td>{{ (float) $d->bonus_per_kg > 0 ? '+Rp ' . number_format($d->bonus_per_kg, 0, ',', '.') : '-' }}</td>
                         <td class="align-right">Rp&nbsp;{{ number_format($d->subtotal, 0, ',', '.') }}</td>
                     </tr>
                 @endforeach
                 <tr>
                     <td colspan="2"><strong>TOTAL</strong></td>
                     <td><strong>{{ number_format($setoran->total_berat, 2, ',', '.') }} kg</strong></td>
-                    <td></td>
+                    <td colspan="2"></td>
                     <td class="align-right"><strong style="color: #166534;">Rp&nbsp;{{ number_format($setoran->total_rupiah, 0, ',', '.') }}</strong></td>
                 </tr>
             </tbody>

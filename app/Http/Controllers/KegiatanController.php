@@ -48,7 +48,8 @@ class KegiatanController extends Controller
 
         // Nasabah yang belum terdaftar di kegiatan ini
         $terdaftarIds = $pesertaList->pluck('id_nasabah');
-        $nasabahList = \App\Models\Nasabah::whereNotIn('id', $terdaftarIds)
+        $nasabahList = \App\Models\Nasabah::where('role', 'Nasabah')
+            ->whereNotIn('id', $terdaftarIds)
             ->orderBy('nama')
             ->get();
 

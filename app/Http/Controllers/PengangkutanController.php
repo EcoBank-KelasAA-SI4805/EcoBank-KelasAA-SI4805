@@ -7,6 +7,7 @@ use App\Models\Pengepul;
 use App\Models\KendaraanPengangkut;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PengangkutanController extends Controller
 {
@@ -103,7 +104,7 @@ class PengangkutanController extends Controller
         // kendaraan yang sudah tercatat pada data pengangkutan yang sedang diedit.
         $kendaraanLama = $angkut?->id_kendaraan;
 
-        return $request->validate([
+        $data = $request->validate([
             'id_pengepul' => ['required', 'integer', 'exists:pengepul,id'],
             'id_kendaraan' => [
                 'required',
@@ -124,5 +125,16 @@ class PengangkutanController extends Controller
         ], [
             'id_kendaraan.exists' => 'Kendaraan tidak terdaftar atau sedang servis.',
         ]);
+
+        // Kendaraan yang kapasitasnya belum diisi tidak dibatasi.
+        $kapasitas = KendaraanPengangkut::whereKey($data['id_kendaraan'])->value('kapasitas_kg');
+
+        if ($kapasitas !== null && (float) $data['muatan_kg'] > (float) $kapasitas) {
+            throw ValidationException::withMessages([
+                'muatan_kg' => 'Muatan melebihi kapasitas kendaraan (' . number_format((float) $kapasitas, 0, ',', '.') . ' kg).',
+            ]);
+        }
+
+        return $data;
     }
 }

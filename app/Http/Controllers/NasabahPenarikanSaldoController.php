@@ -50,7 +50,9 @@ class NasabahPenarikanSaldoController extends Controller
         $nasabah = Auth::user();
         $metodeList = MetodePenarikan::where('status_aktif', true)->orderBy('minimal_tarik')->get();
 
-        return view('penarikan-saldo.form', compact('nasabah', 'metodeList'));
+        $saldoTersedia = $this->service->saldoTersedia($nasabah);
+
+        return view('penarikan-saldo.form', compact('nasabah', 'metodeList', 'saldoTersedia'));
     }
 
     public function nasabahStore(PenarikanSaldoRequest $request)

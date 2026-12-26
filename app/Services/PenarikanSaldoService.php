@@ -10,19 +10,39 @@ use Illuminate\Support\Facades\DB;
 
 class PenarikanSaldoService
 {
+    /**
+     * Saldo yang masih bisa diajukan: saldo dikurangi pengajuan lain yang
+     * belum selesai (diajukan atau disetujui).
+     */
+    public function saldoTersedia(Nasabah $nasabah, ?int $kecualiId = null): float
+    {
+        $tertunda = (float) PenarikanSaldo::where('nasabah_id', $nasabah->id)
+            ->whereIn('status', ['diajukan', 'disetujui'])
+            ->when($kecualiId, fn ($q) => $q->where('id', '!=', $kecualiId))
+            ->sum('jumlah');
+
+        return max(0, round((float) $nasabah->saldo - $tertunda, 2));
+    }
+
+    private function pesanSaldoKurang(Nasabah $nasabah, float $tersedia): string
+    {
+        return 'Saldo nasabah tidak mencukupi (saldo: ' . $this->rupiah($nasabah->saldo)
+            . ', bisa ditarik: ' . $this->rupiah($tersedia) . ' setelah dikurangi pengajuan yang masih diproses).';
+    }
+
+    /** Kunci baris lalu samakan model dengan isi database, supaya status yang dicek selalu terbaru. */
+    private function kunci(PenarikanSaldo $penarikanSaldo): void
+    {
+        $terbaru = PenarikanSaldo::lockForUpdate()->findOrFail($penarikanSaldo->id);
+        $penarikanSaldo->setRawAttributes($terbaru->getAttributes(), true);
+    }
+
     public function ajukan(Nasabah $nasabah, array $data, ?int $actorId = null): array
     {
         $metode = MetodePenarikan::findOrFail($data['metode_penarikan_id']);
 
         if (!$metode->status_aktif) {
             return ['error' => 'Metode penarikan yang dipilih sedang nonaktif.', 'penarikan' => null];
-        }
-
-        if ($nasabah->saldo < $data['jumlah']) {
-            return [
-                'error' => 'Saldo nasabah tidak mencukupi (saldo: Rp ' . number_format($nasabah->saldo, 0, ',', '.') . ').',
-                'penarikan' => null,
-            ];
         }
 
         if ($data['jumlah'] < $metode->minimal_tarik) {
@@ -32,7 +52,14 @@ class PenarikanSaldoService
             ];
         }
 
-        $penarikan = DB::transaction(function () use ($nasabah, $metode, $data, $actorId) {
+        return DB::transaction(function () use ($nasabah, $metode, $data, $actorId) {
+            $nasabah = Nasabah::lockForUpdate()->findOrFail($nasabah->id);
+            $tersedia = $this->saldoTersedia($nasabah);
+
+            if ($tersedia < $data['jumlah']) {
+                return ['error' => $this->pesanSaldoKurang($nasabah, $tersedia), 'penarikan' => null];
+            }
+
             $catatan = isset($data['catatan']) ? trim($data['catatan']) : null;
 
             $item = PenarikanSaldo::create([
@@ -51,17 +78,21 @@ class PenarikanSaldoService
                 'catatan'            => $catatan ?: 'Pengajuan penarikan saldo dibuat.',
             ]);
 
-            return $item;
+            return ['error' => null, 'penarikan' => $item];
         });
-
-        return ['error' => null, 'penarikan' => $penarikan];
     }
 
     public function ubahStatus(PenarikanSaldo $penarikanSaldo, string $newStatus, ?string $catatan, ?int $actorId = null): bool
     {
-        $oldStatus = $penarikanSaldo->status;
+        return DB::transaction(function () use ($penarikanSaldo, $newStatus, $catatan, $actorId) {
+            $this->kunci($penarikanSaldo);
+            $oldStatus = $penarikanSaldo->status;
 
-        return DB::transaction(function () use ($penarikanSaldo, $oldStatus, $newStatus, $catatan, $actorId) {
+            // Selesai dan Ditolak adalah status akhir.
+            if ($oldStatus !== $newStatus && !$penarikanSaldo->bisaDiedit()) {
+                return false;
+            }
+
             if ($newStatus === 'selesai' && $oldStatus !== 'selesai') {
                 $nasabah = Nasabah::where('id', $penarikanSaldo->nasabah_id)->lockForUpdate()->firstOrFail();
                 if ($nasabah->saldo < $penarikanSaldo->jumlah) {
@@ -95,15 +126,24 @@ class PenarikanSaldoService
     {
         $editDetailRequested = array_key_exists('metode_penarikan_id', $data) || array_key_exists('jumlah', $data);
 
-        if ($editDetailRequested && !$penarikanSaldo->bisaDiedit()) {
-            $galat = $this->cekDetailTerkunci($penarikanSaldo, $data);
-            if ($galat) {
-                return $galat;
-            }
-        }
-
         return DB::transaction(function () use ($penarikanSaldo, $data, $actorId, $editDetailRequested) {
+            $this->kunci($penarikanSaldo);
             $newStatus = $data['status'];
+
+            if (!$penarikanSaldo->bisaDiedit()) {
+                $galat = $editDetailRequested ? $this->cekDetailTerkunci($penarikanSaldo, $data) : null;
+                if ($galat) {
+                    return $galat;
+                }
+
+                if ($newStatus !== $penarikanSaldo->status) {
+                    return [
+                        'error' => 'Status tidak dapat diubah karena pengajuan sudah ' . strtolower($penarikanSaldo->statusLabel()) . '.',
+                        'field' => 'status',
+                    ];
+                }
+            }
+
             $catatan   = array_key_exists('catatan', $data) ? $data['catatan'] : null;
 
             if ($editDetailRequested && $penarikanSaldo->bisaDiedit()) {
@@ -201,8 +241,13 @@ class PenarikanSaldoService
 
         $nasabah = Nasabah::where('id', $penarikanSaldo->nasabah_id)->lockForUpdate()->firstOrFail();
 
-        if ($newStatus !== 'ditolak' && $nasabah->saldo < $jumlah) {
-            return ['error' => 'Saldo nasabah tidak mencukupi (saldo: ' . $this->rupiah($nasabah->saldo) . ').', 'field' => 'jumlah'];
+        // Menaikkan nominal dihitung bersama pengajuan lain yang masih diproses.
+        $batas = $jumlah > (float) $penarikanSaldo->jumlah
+            ? $this->saldoTersedia($nasabah, $penarikanSaldo->id)
+            : (float) $nasabah->saldo;
+
+        if ($newStatus !== 'ditolak' && $batas < $jumlah) {
+            return ['error' => $this->pesanSaldoKurang($nasabah, $batas), 'field' => 'jumlah'];
         }
 
         return null;

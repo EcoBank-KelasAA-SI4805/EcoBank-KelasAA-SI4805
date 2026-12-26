@@ -13,13 +13,13 @@
         </form>
     </div>
     <div class="table-scroll"><table class="table-responsive-cards">
-        <thead><tr><th>JENIS SAMPAH</th><th>KATEGORI</th><th>HARGA / KG</th><th>DIPERBARUI</th></tr></thead>
+        <thead><tr><th>JENIS SAMPAH</th><th>KATEGORI</th><th>HARGA / SATUAN</th><th>DIPERBARUI</th></tr></thead>
         <tbody>
         @forelse($jenis as $item)
         <tr>
             <td data-label="Jenis Sampah"><strong>{{ $item->nama_jenis }}</strong></td>
             <td data-label="Kategori">{{ $item->kategori }}</td>
-            <td data-label="Harga / KG"><strong>Rp&nbsp;{{ number_format($item->harga_per_kg,0,',','.') }}</strong></td>
+            <td data-label="Harga / Satuan"><strong>Rp&nbsp;{{ number_format($item->harga_per_kg,0,',','.') }}</strong> / {{ $item->satuan }}</td>
             <td data-label="Diperbarui">{{ $item->harga_diperbarui_pada ? \Illuminate\Support\Carbon::parse($item->harga_diperbarui_pada)->format('d M Y') : $item->created_at?->format('d M Y') }}</td>
         </tr>
         @empty

@@ -9,10 +9,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DetailSetoran extends Model
 {
     protected $table = 'detail_setoran';
-    protected $fillable = ['setoran_id', 'jenis_sampah_id', 'berat', 'harga_per_kg', 'subtotal'];
+    protected $fillable = ['setoran_id', 'jenis_sampah_id', 'berat', 'harga_per_kg', 'bonus_per_kg', 'subtotal'];
     protected $casts = [
         'berat' => 'decimal:2',
         'harga_per_kg' => 'decimal:2',
+        'bonus_per_kg' => 'decimal:2',
         'subtotal' => 'decimal:2',
     ];
 

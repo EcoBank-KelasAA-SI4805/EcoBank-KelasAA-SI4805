@@ -130,6 +130,10 @@ class RewardController extends Controller
 
     public function destroy(Reward $reward)
     {
+        if ($reward->penukaran()->exists()) {
+            return back()->with('error', 'Reward tidak dapat dihapus karena sudah pernah ditukar nasabah. Nonaktifkan saja.');
+        }
+
         $nama = $reward->nama_reward;
         $reward->delete();
 

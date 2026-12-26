@@ -20,7 +20,7 @@ class Nasabah extends Authenticatable
         'no_hp',
         'rw',
         'saldo',
-        'point',
+        'poin',
     ];
 
     protected $hidden = [
@@ -64,6 +64,26 @@ class Nasabah extends Authenticatable
     public function setNameAttribute($value): void
     {
         $this->attributes['nama'] = $value;
+    }
+
+    public function setoran(): HasMany
+    {
+        return $this->hasMany(Setoran::class, 'nasabah_id');
+    }
+
+    public function peserta(): HasMany
+    {
+        return $this->hasMany(Peserta::class, 'id_nasabah');
+    }
+
+    /** Nasabah yang masih punya saldo atau riwayat tidak boleh dihapus. */
+    public function punyaSaldoAtauRiwayat(): bool
+    {
+        return (float) $this->saldo > 0
+            || $this->setoran()->exists()
+            || $this->penarikanSaldo()->exists()
+            || $this->penukaranReward()->exists()
+            || $this->peserta()->exists();
     }
 
     public function penukaranReward(): HasMany

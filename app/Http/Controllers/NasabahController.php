@@ -73,6 +73,10 @@ class NasabahController extends Controller
 
     public function destroy(Nasabah $nasabah)
     {
+        if ($nasabah->punyaSaldoAtauRiwayat()) {
+            return back()->with('error', 'Nasabah tidak dapat dihapus karena masih memiliki saldo atau riwayat transaksi.');
+        }
+
         $nasabah->delete();
 
         return redirect()->route('admin.nasabah.index')->with('success', 'Data nasabah berhasil dihapus.');

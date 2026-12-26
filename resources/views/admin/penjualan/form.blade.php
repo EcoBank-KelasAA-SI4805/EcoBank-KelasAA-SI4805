@@ -62,8 +62,8 @@
                 <select name="jenis_sampah_id" id="jenis_sampah_id" required @error('jenis_sampah_id') aria-invalid="true" aria-describedby="err-jenis_sampah_id" @enderror>
                     <option value="">-- Pilih Jenis Sampah --</option>
                     @foreach($daftarJenisSampah as $j)
-                        <option value="{{ $j->id }}" data-harga="{{ $j->harga_per_kg }}" data-stok="{{ $j->stok_kg }}" {{ (string) old('jenis_sampah_id', $penjualan->jenis_sampah_id) === (string) $j->id ? 'selected' : '' }}>
-                            {{ $j->nama_jenis }} (Stok: {{ number_format((float) $j->stok_kg, 2, ',', '.') }} kg)
+                        <option value="{{ $j->id }}" data-harga="{{ $j->harga_per_kg }}" data-stok="{{ $stokMap[$j->id] ?? 0 }}" {{ (string) old('jenis_sampah_id', $penjualan->jenis_sampah_id) === (string) $j->id ? 'selected' : '' }}>
+                            {{ $j->nama_jenis }} (Stok: {{ number_format((float) ($stokMap[$j->id] ?? 0), 2, ',', '.') }} kg)
                         </option>
                     @endforeach
                 </select>

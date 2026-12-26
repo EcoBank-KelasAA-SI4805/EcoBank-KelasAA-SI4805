@@ -59,7 +59,7 @@
                     <select name="id_kendaraan" id="id_kendaraan" required @error('id_kendaraan') aria-invalid="true" aria-describedby="err-id_kendaraan" @enderror>
                         <option value="">-- Pilih Kendaraan --</option>
                         @foreach($kendaraan as $k)
-                            <option value="{{ $k->id }}" @selected(old('id_kendaraan', $angkut->id_kendaraan) == $k->id) @disabled($k->status !== 'tersedia' && $angkut->id_kendaraan != $k->id)>{{ $k->nama }} - {{ $k->nomor_polisi }}{{ $k->status !== 'tersedia' ? ' (servis)' : '' }}</option>
+                            <option value="{{ $k->id }}" @selected(old('id_kendaraan', $angkut->id_kendaraan) == $k->id) @disabled($k->status !== 'tersedia' && $angkut->id_kendaraan != $k->id)>{{ $k->nama }} - {{ $k->nomor_polisi }}{{ $k->kapasitas_kg ? ' (maks. ' . number_format((float) $k->kapasitas_kg, 0, ',', '.') . ' kg)' : '' }}{{ $k->status !== 'tersedia' ? ' (servis)' : '' }}</option>
                         @endforeach
                     </select>
                     @error('id_kendaraan')
