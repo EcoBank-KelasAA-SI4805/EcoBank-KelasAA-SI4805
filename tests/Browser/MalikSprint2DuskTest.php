@@ -5,7 +5,7 @@ namespace Tests\Browser;
 use App\Models\JenisSampah;
 use App\Models\Nasabah;
 use App\Models\Setoran;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
@@ -20,7 +20,7 @@ use Tests\DuskTestCase;
  */
 class MalikSprint2DuskTest extends DuskTestCase
 {
-    use DatabaseMigrations;
+    use DatabaseTruncation;
 
     private Nasabah $petugas;
     private Nasabah $nasabah;
@@ -105,7 +105,7 @@ class MalikSprint2DuskTest extends DuskTestCase
                 ->visit(route('admin.setoran.index'))
                 ->assertSee('Setoran Sampah')
                 ->assertSee('Riwayat Setoran')
-                ->assertSee('Belum ada setoran');
+                ->assertSee('Belum ada data setoran sampah.');
         });
     }
 
@@ -217,7 +217,7 @@ class MalikSprint2DuskTest extends DuskTestCase
                 ->click('.table-scroll button.act-btn.delete')
                 ->acceptDialog()
                 ->waitForText('Setoran berhasil dihapus')
-                ->assertSee('Belum ada setoran');
+                ->assertSee('Belum ada data setoran sampah.');
         });
 
         $this->assertDatabaseMissing('setoran', ['id' => $setoran->id]);

@@ -14,8 +14,9 @@ class ExampleTest extends DuskTestCase
     public function test_basic_example(): void
     {
         $this->browse(function (Browser $browser) {
-            $browser->visit('/')
-                ->waitForText("Let's get started");
+            $browser->logout()
+                ->visit('/')
+                ->waitForText('Selamat Datang Kembali');
         });
     }
 }

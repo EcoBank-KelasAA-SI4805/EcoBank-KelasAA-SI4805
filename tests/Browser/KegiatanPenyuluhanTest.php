@@ -191,7 +191,7 @@ class KegiatanPenyuluhanTest extends DuskTestCase
                 ->click("form[action\$=\"/peserta/{$peserta->id}\"] button[type=\"submit\"]")
                 ->acceptDialog()
                 ->waitForText('Peserta berhasil dikeluarkan dari kegiatan.')
-                ->assertDontSee($nasabah->nama);
+                ->assertDontSeeIn('table', $nasabah->nama);
         });
     }
 

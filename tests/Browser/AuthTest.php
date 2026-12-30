@@ -13,7 +13,7 @@ class AuthTest extends DuskTestCase
             $browser->logout()
                 ->visit('/login')
                 ->assertSee('Selamat Datang Kembali')
-                ->assertSee('Masuk ke Sistem');
+                ->assertSee('Masuk ke EcoBank');
         });
     }
 
@@ -26,7 +26,7 @@ class AuthTest extends DuskTestCase
                 ->visit('/login')
                 ->type('email', $admin->email)
                 ->type('password', 'password')
-                ->press('Masuk ke Sistem')
+                ->press('Masuk ke EcoBank')
                 ->waitForLocation('/admin/dashboard')
                 ->assertSee('Dashboard Utama');
         });
@@ -41,7 +41,7 @@ class AuthTest extends DuskTestCase
                 ->visit('/login')
                 ->type('email', $admin->email)
                 ->type('password', 'salah-password')
-                ->press('Masuk ke Sistem')
+                ->press('Masuk ke EcoBank')
                 ->waitForText('Kombinasi email dan password tidak sesuai.')
                 ->assertPathIs('/login');
         });
@@ -88,7 +88,10 @@ class AuthTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($admin) {
             $browser->loginAs($admin)
-                ->visit('/logout')
+                ->visit('/admin/dashboard')
+                ->click('#userMenuBtn')
+                ->waitFor('#userDropdown.open')
+                ->press('Keluar dari Akun')
                 ->waitForLocation('/login')
                 ->assertSee('Anda telah berhasil keluar dari sistem.');
         });

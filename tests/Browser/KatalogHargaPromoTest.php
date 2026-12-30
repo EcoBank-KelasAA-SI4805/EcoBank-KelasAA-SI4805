@@ -16,7 +16,7 @@ class KatalogHargaPromoTest extends DuskTestCase
         $this->browse(function (Browser $browser) use ($admin, $namaJenis) {
             $browser->loginAs($admin)
                 ->visit('/admin/jenis-sampah')
-                ->clickLink('＋ Tambah jenis')
+                ->clickLink('Tambah Jenis')
                 ->assertPathIs('/admin/jenis-sampah/create')
                 ->type('nama_jenis', $namaJenis)
                 ->select('kategori', 'Plastik')
