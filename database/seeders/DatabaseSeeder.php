@@ -85,6 +85,7 @@ class DatabaseSeeder extends Seeder
                 'no_hp' => '081234567899',
                 'rw' => '01',
                 'saldo' => 120000.00,
+                'poin' => 500,
             ]
         );
 
@@ -100,6 +101,7 @@ class DatabaseSeeder extends Seeder
                 'no_hp' => '081234567890',
                 'rw' => '05',
                 'saldo' => 150000.00,
+                'poin' => 800,
             ]
         );
 
@@ -115,6 +117,7 @@ class DatabaseSeeder extends Seeder
                 'no_hp' => '082198765432',
                 'rw' => '03',
                 'saldo' => 275000.00,
+                'poin' => 1200,
             ]
         );
 
@@ -130,6 +133,7 @@ class DatabaseSeeder extends Seeder
                 'no_hp' => '085712349876',
                 'rw' => '02',
                 'saldo' => 85000.00,
+                'poin' => 350,
             ]
         );
 
